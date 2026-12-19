@@ -373,8 +373,8 @@ SeatDeck is an independent project and is neither endorsed nor supported by RSI 
 
 ## Support
 
-SeatDeck is free and always will be. If you'd like to help with development, you can
-[buy LawnD4rt a coffee](https://buymeacoffee.com/lawnd4rt).
+SeatDeck is free and always will be. If you'd like to help with development, you can support LawnD4rt on
+[Patreon](https://www.patreon.com/cw/LawnD4rt) or [buy a coffee](https://buymeacoffee.com/lawnd4rt).
 
 Donations go to LawnD4rt, the developer of SeatDeck. They are voluntary and get you nothing extra: no early access,
 no priority support, no special features. Roberts Space Industries and Cloud Imperium Games neither collect nor
