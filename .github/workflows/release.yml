@@ -2,8 +2,8 @@
 #   git tag v0.25.0-beta && git push origin v0.25.0-beta
 # or from the Actions tab: Release > Run workflow > enter the tag (the tag is created on the current main).
 # Tags with a hyphen (-beta, -rc1) become pre-releases. The release gets the .streamDeckPlugin installer and the
-# User Guide PDF, its notes come from CHANGELOG.md, and a message goes to Discord when the DISCORD_WEBHOOK_URL
-# repository secret is set (Settings > Secrets and variables > Actions).
+# User Guide PDF, its notes come from CHANGELOG.md, and a message goes to each Discord channel whose webhook is set
+# as a repository secret, DISCORD_WEBHOOK_URL and/or DISCORD_WEBHOOK_URL_2 (Settings > Secrets and variables > Actions).
 name: Release
 
 on:
@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_URL_2: ${{ secrets.DISCORD_WEBHOOK_URL_2 }}
       TAG_NAME: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +79,7 @@ jobs:
           gh release create "$TAG_NAME" dist/* --target "$GITHUB_SHA" --title "SeatDeck $TAG" --notes-file notes.md $PRE
 
       - name: Post to Discord
-        if: env.DISCORD_WEBHOOK_URL != ''
+        if: env.DISCORD_WEBHOOK_URL != '' || env.DISCORD_WEBHOOK_URL_2 != ''
         run: |
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG_NAME}"
           SUMMARY=$(head -c 1500 notes.md)
@@ -87,4 +88,7 @@ jobs:
             embeds: [{ title: $title, url: $url, description: $desc, color: 3447003,
                        footer: { text: "Independent project; not endorsed by RSI or Cloud Imperium Games." } }]
           }' > discord.json
-          curl -fsS -H "Content-Type: application/json" -d @discord.json "$DISCORD_WEBHOOK_URL"
+          for HOOK in "$DISCORD_WEBHOOK_URL" "$DISCORD_WEBHOOK_URL_2"; do
+            [ -n "$HOOK" ] && curl -fsS -H "Content-Type: application/json" -d @discord.json "$HOOK"
+          done
+          true
