@@ -2,6 +2,13 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.25.1 (beta)
+
+- **New SeatDeck icon**: the dart-in-hexagon mark as the plugin icon, and a white version for the Stream Deck
+  action list.
+- Support links: Patreon and Buy Me a Coffee in the README and the repository's Sponsor button.
+- Release announcements can go to more than one Discord channel.
+
 ## 0.25.0 (beta), first public release
 
 SC Deck is now **SeatDeck**.
