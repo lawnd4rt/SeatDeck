@@ -8,6 +8,7 @@ import { GameActions } from "./telemetry/actions";
 import { DashboardFeed } from "./feed/server";
 import { COMMANDS, COMMAND_BY_ACTION } from "./data/commands";
 import { ShipCatalog } from "./fleetyards/ships";
+import { FleetYardsAccount } from "./fleetyards/account";
 import { DeathCounter } from "./feed/deaths";
 import { readFileSync } from "node:fs";
 import { pick } from "./telemetry/hub";
@@ -61,11 +62,29 @@ hub.on("gameEvent", (t: string) => deaths.gameEvent(t));
 hub.on("status", (st: { state: string }) => deaths.link(st.state));
 feed.deaths = deaths;
 
+/** Sign in with FleetYards (optional): the user's own hangar and fleets, read-only, matched on this PC. */
+export const fyAccount = new FleetYardsAccount(version, log);
+void fyAccount.load();
+
 hub.enrich = (f) => {
 	(f as Record<string, unknown>).sc_deaths = deaths.state;
+	const acct = fyAccount.data;
+	if (acct) {
+		const mine = fyAccount.match(pick(f, "vehicle.state.class_name"));
+		const flag = acct.ships.find((x) => x.flagship);
+		(f as Record<string, unknown>).fleetyards_account = {
+			username: acct.username,
+			ships: acct.ships.length,
+			wishlist: acct.wishlist,
+			fleets: acct.fleets.map((x) => x.name),
+			flagship: flag ? { name: flag.name ?? null, model: flag.model } : null,
+			thisShip: mine ? { owned: true, name: mine.name ?? null, model: mine.model, serial: mine.serial ?? null, flagship: mine.flagship, loaner: mine.loaner } : pick(f, "vehicle.state.class_name") ? { owned: false } : null,
+		};
+	} else (f as Record<string, unknown>).fleetyards_account = null;
 	const y = ships.lookup(pick(f, "vehicle.state.class_name"));
 	(f as Record<string, unknown>).fleetyards = y ? { ...y, image: undefined, picture: y.hasImage ? `/ship-image/${y.sc}` : null } : null;
 };
 feed.ships = ships;
+feed.account = fyAccount;
 
 setFastWavPlayer((file) => sound.playWav(file));

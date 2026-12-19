@@ -11,6 +11,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { TelemetryHub } from "../telemetry/hub";
 import type { ShipCatalog } from "../fleetyards/ships";
+import type { FleetYardsAccount } from "../fleetyards/account";
 import type { DeathCounter } from "./deaths";
 import { SessionTracker } from "./session";
 import { dataPath } from "../datadir";
@@ -164,6 +165,7 @@ export class DashboardFeed {
 	#taps: number[] = [];
 	/** FleetYards ship details (set by the plugin). */
 	ships?: ShipCatalog;
+	account?: FleetYardsAccount;
 	#deaths?: DeathCounter;
 	/** Death counter (set by the plugin); pushed to pages as "deaths" events. */
 	set deaths(d: DeathCounter) {
@@ -367,8 +369,32 @@ export class DashboardFeed {
 				return void res.writeHead(204, cors).end();
 			}
 			if (req.url === "/fleetyards" && req.method === "GET") {
-				res.writeHead(200, { ...cors, "Content-Type": "application/json", "Cache-Control": "no-cache" }).end(JSON.stringify(this.ships?.status() ?? { enabled: false }));
+				res.writeHead(200, { ...cors, "Content-Type": "application/json", "Cache-Control": "no-cache" }).end(JSON.stringify({ ...(this.ships?.status() ?? { enabled: false }), account: this.account?.status() ?? null }));
 				return;
+			}
+			// Sign in with FleetYards: a top-level navigation from SeatDeck's main page to FleetYards and back.
+			if (req.method === "GET" && req.url === "/fleetyards/login") {
+				if (!this.account) return void res.writeHead(404, cors).end();
+				return void res.writeHead(302, { Location: this.account.loginUrl(), "Cache-Control": "no-store" }).end();
+			}
+			if (req.method === "GET" && req.url?.startsWith("/fleetyards/callback")) {
+				if (!this.account) return void res.writeHead(404, cors).end();
+				const q = new URLSearchParams(req.url.split("?")[1] ?? "");
+				void this.account.callback(q).then((err) => {
+					const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+					const body = err ? `<h1>Not signed in</h1><p>${esc(err)}</p>` : `<h1>Signed in to FleetYards</h1><p>SeatDeck is reading your hangar and fleets. You can close this tab.</p>`;
+					res.writeHead(err ? 400 : 200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }).end(
+						`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SeatDeck · FleetYards</title><style>body{background:#0b0f13;color:#dfe8ef;font:16px system-ui,sans-serif;padding:40px}a{color:#4fc3f7}</style></head><body>${body}<p><a href="/">Back to SeatDeck</a></p></body></html>`,
+					);
+				});
+				return;
+			}
+			if (req.method === "POST" && (req.url === "/fleetyards/signout" || req.url === "/fleetyards/account/refresh")) {
+				if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return void res.writeHead(415, cors).end();
+				if (!this.account) return void res.writeHead(404, cors).end();
+				if (req.url.endsWith("/signout")) void this.account.signOut();
+				else void this.account.refresh();
+				return void res.writeHead(202, cors).end();
 			}
 			if (req.method === "POST" && (req.url === "/fleetyards/images/download" || req.url === "/fleetyards/images/delete" || req.url === "/fleetyards/refresh")) {
 				// From pages on this PC only (origin checked above); JSON only, so a plain form on another site can't trigger it.

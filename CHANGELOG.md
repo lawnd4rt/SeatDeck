@@ -2,6 +2,15 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.26.0 (beta)
+
+- **Sign in with FleetYards** (optional, main page): SeatDeck reads your own FleetYards profile, hangar and fleets
+  (read-only) and matches your hangar to the ship you're in on your PC. Nothing from the game is sent to FleetYards.
+- New key items: **My ship's name** (the name you gave it, flagship or loaner) and **My hangar size**.
+- New dashboard/OBS panel **My hangar** (`hangar`): account, ships, fleets, wishlist, flagship, and the ship you're
+  flying. The *Ship details* panel shows "in your hangar" with your ship's name.
+- *Sign out* deletes the sign-in and the hangar copy from your PC.
+
 ## 0.25.1 (beta)
 
 - **New SeatDeck icon**: the dart-in-hexagon mark as the plugin icon, and a white version for the Stream Deck

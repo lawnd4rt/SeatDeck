@@ -884,6 +884,28 @@ export const ITEMS: Item[] = [
 		name: "Ship SCM / max speed (FleetYards)",
 		read: (f) => { const y = pick(f, "fleetyards") as any; return y && typeof y.scm === "number" ? { lines: [`SCM ${Math.round(y.scm)}`, typeof y.max === "number" ? `MAX ${Math.round(y.max)}` : "m/s"], state: "info" } : undefined; },
 	},
+	// ---- Sign in with FleetYards (optional; the user's own hangar, read-only, matched on this PC)
+	{
+		id: "fy.myship",
+		icon: "ship",
+		group: "ship",
+		label: "MY SHIP",
+		name: "My ship's name (FleetYards hangar)",
+		read: (f) => {
+			const a = pick(f, "fleetyards_account") as any, t = a && a.thisShip;
+			if (!t) return undefined;
+			if (!t.owned) return { lines: ["NOT IN", "MY HANGAR"], state: "off" };
+			return { lines: [t.flagship ? "FLAGSHIP" : t.loaner ? "LOANER" : "MY SHIP", String(t.name || t.model).toUpperCase().slice(0, 14)], state: "info" };
+		},
+	},
+	{
+		id: "fy.hangar",
+		icon: "ship",
+		group: "ship",
+		label: "HANGAR",
+		name: "My hangar size (FleetYards)",
+		read: (f) => { const a = pick(f, "fleetyards_account") as any; return a ? { lines: ["HANGAR", `${a.ships} SHIPS`], state: "info" } : undefined; },
+	},
 ];
 
 /** Game actions per item (TriggerGameAction names; an action the game does not offer shows on the key when pressed). */

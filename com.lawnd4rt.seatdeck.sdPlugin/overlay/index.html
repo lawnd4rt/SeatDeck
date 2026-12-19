@@ -17,6 +17,7 @@
 	.url { display: flex; gap: 8px; margin-top: 10px; }
 	.url input { flex: 1; background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 6px 8px; font: 13px Consolas, monospace; }
 	button { background: #1f6f9f; color: #fff; border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+	a.btn { display: inline-block; background: #1f6f9f; color: #fff; border-radius: 4px; padding: 6px 12px; text-decoration: none; font-size: 13.3px; }
 	.size { color: #8aa2b6; font-size: 13px; margin-top: 6px; }
 	label input[data-scene] { width: 100%; box-sizing: border-box; margin-top: 4px; background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 6px 8px; }
 	.how { margin-top: 26px; color: #9fb3c4; line-height: 1.6; max-width: 1000px; }
@@ -128,6 +129,14 @@
 				<button class="alt" id="fy-del">Delete the pictures</button>
 			</div>
 			<p class="note">Turn on <b>Ship details</b> in the Telemetry Link key's settings. SeatDeck then downloads FleetYards' public list of every ship, keeps it on this PC and refreshes it weekly; nothing from the game is sent. It adds key items (model, maker, role, crew, cargo, speed) and a <b>Ship details</b> panel for the dashboard and OBS.</p>
+			<h3 style="margin:18px 0 6px">Your hangar (optional)</h3>
+			<p class="note" style="margin-top:0" id="fya-status">Checking…</p>
+			<div class="btns">
+				<a class="btn" id="fya-in" href="/fleetyards/login">Sign in with FleetYards</a>
+				<button class="alt" id="fya-refresh">Update my hangar now</button>
+				<button class="alt" id="fya-out">Sign out</button>
+			</div>
+			<p class="note">Sign in to see your own ships: the name you gave the ship you're flying, your flagship, hangar size and fleets, as key items and a <b>My hangar</b> panel. SeatDeck only <b>reads</b> your FleetYards profile, hangar and fleets, every 30 minutes; it keeps them on this PC and never sends anything from the game to FleetYards. Sign out deletes the sign-in and the copy on this PC. Works without turning on Ship details.</p>
 			<p class="note"><b>Pictures</b> are optional and never come with SeatDeck: the button downloads every ship's top view (a few MB) onto this PC, so FleetYards never learns which ship you fly. Ship renders belong to Cloud Imperium; FleetYards allows them for private, non-commercial use. SeatDeck is not affiliated with FleetYards.net or Cloud Imperium.</p>
 		</div>
 	</div>
@@ -416,6 +425,19 @@
 	$("fy-refresh").onclick = async () => { await fyPost("/fleetyards/refresh"); setTimeout(fyStatus, 4000); };
 	$("fy-dl").onclick = async () => { await fyPost("/fleetyards/images/download"); fyStatus(); };
 	$("fy-del").onclick = async () => { if (confirm("Delete the downloaded ship pictures from this PC?")) { await fyPost("/fleetyards/images/delete"); setTimeout(fyStatus, 500); } };
+	function fyaShow(a) {
+		const el = $("fya-status");
+		$("fya-in").style.display = a && !a.signedIn ? "" : "none";
+		$("fya-refresh").style.display = $("fya-out").style.display = a && a.signedIn ? "" : "none";
+		if (!a) el.textContent = "SeatDeck isn't reachable.";
+		else if (!a.signedIn) el.textContent = a.error ? `Not signed in (${a.error}).` : "Not signed in.";
+		else if (!a.fetchedAt) el.textContent = `Signed in. Reading your hangar…`;
+		else el.textContent = `Signed in as ${a.username} · ${a.ships} ships · ${a.fleets} fleets · updated ${new Date(a.fetchedAt).toLocaleTimeString()}` + (a.error ? ` · last update failed: ${a.error}` : "");
+	}
+	$("fya-refresh").onclick = async () => { await fyPost("/fleetyards/account/refresh"); setTimeout(fyStatus, 3000); };
+	$("fya-out").onclick = async () => { if (confirm("Sign out of FleetYards and delete your hangar copy from this PC?")) { await fyPost("/fleetyards/signout"); setTimeout(fyStatus, 500); } };
+	const _fyStatus = fyStatus;
+	fyStatus = async () => { const st = await _fyStatus(); fyaShow(st ? st.account : null); return st; };
 	fyStatus(); setInterval(fyStatus, 3000);
 
 	document.getElementById("bg").onchange = render;

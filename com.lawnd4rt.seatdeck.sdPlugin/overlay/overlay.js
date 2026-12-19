@@ -686,14 +686,17 @@
 				const pic = el(`<img alt="" style="position:absolute;right:18px;top:18px;width:200px;height:200px;object-fit:contain;opacity:.9;display:none">`); p.appendChild(pic);
 				const credit = el(`<div style="position:absolute;right:20px;bottom:8px;font-size:11px;letter-spacing:1px;color:var(--off);display:none">RENDER © CLOUD IMPERIUM · FLEETYARDS.NET</div>`); p.appendChild(credit);
 				const name = el(`<div class="name" style="margin-top:4px">—</div>`), sub = el(`<div class="cls">&nbsp;</div>`); p.appendChild(name); p.appendChild(sub);
+				const own = el(`<div class="cls" style="color:var(--info);display:none"></div>`); p.appendChild(own);
 				const grid = el(`<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:12px;max-width:360px;white-space:nowrap"></div>`); p.appendChild(grid);
 				const cell = (l) => { const d = el(`<div><b>—</b><span>${l}</span></div>`); grid.appendChild(d); return d.querySelector("b"); };
 				const crew = cell("CREW"), cargo = cell("CARGO SCU"), size = cell("SIZE"), scm = cell("SCM M/S"), max = cell("MAX M/S"), dims = cell("L×B×H M");
 				let last = "";
 				return (f) => {
-					const y = f && f.fleetyards;
-					const key = y ? y.sc + (y.picture || "") : "";
+					const y = f && f.fleetyards, t = f && f.fleetyards_account && f.fleetyards_account.thisShip;
+					const ownTxt = t && t.owned ? ["IN YOUR HANGAR", t.name ? `“${t.name}”` : "", t.flagship ? "FLAGSHIP" : "", t.loaner ? "LOANER" : ""].filter(Boolean).join(" · ") : "";
+					const key = (y ? y.sc + (y.picture || "") : "") + "|" + ownTxt;
 					if (key === last) return; last = key;
+					own.textContent = ownTxt; own.style.display = ownTxt ? "" : "none";
 					if (!y) {
 						name.textContent = pick(f, `${V}.class_name`) ? "NOT IN SHIP LIST" : "—"; sub.innerHTML = pick(f, `${V}.class_name`) ? "Turn on Ship details in SeatDeck, or this ship isn't on FleetYards.net" : "&nbsp;";
 						[crew, cargo, scm, max, size, dims].forEach((b) => (b.textContent = "—")); pic.style.display = credit.style.display = "none"; return;
@@ -705,6 +708,29 @@
 					size.textContent = y.size ? String(y.size).toUpperCase() : "—";
 					dims.textContent = [y.length, y.beam, y.height].every((v) => typeof v === "number") ? [y.length, y.beam, y.height].map((v) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10)).join("×") : "—";
 					if (y.picture) { pic.src = y.picture; pic.style.display = credit.style.display = "block"; } else pic.style.display = credit.style.display = "none";
+				};
+			},
+		},
+		hangar: {
+			w: 600, h: 240, name: "My hangar (FleetYards.net sign-in)",
+			build: (p) => {
+				p.appendChild(el(`<div class="title">My hangar</div>`));
+				const user = el(`<div class="name" style="margin-top:4px">—</div>`), cur = el(`<div class="cls">&nbsp;</div>`); p.appendChild(user); p.appendChild(cur);
+				const grid = el(`<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:12px;white-space:nowrap"></div>`); p.appendChild(grid);
+				const cell = (l) => { const d = el(`<div><b>—</b><span>${l}</span></div>`); grid.appendChild(d); return d.querySelector("b"); };
+				const ships = cell("SHIPS"), fleets = cell("FLEETS"), wish = cell("WISHLIST");
+				const flag = el(`<div class="cls" style="margin-top:12px">&nbsp;</div>`); p.appendChild(flag);
+				let last = "";
+				return (f) => {
+					const a = f && f.fleetyards_account;
+					const key = JSON.stringify(a || null);
+					if (key === last) return; last = key;
+					if (!a) { user.textContent = "NOT SIGNED IN"; cur.textContent = "Sign in with FleetYards on SeatDeck's main page"; [ships, fleets, wish].forEach((b) => (b.textContent = "—")); flag.innerHTML = "&nbsp;"; return; }
+					user.textContent = String(a.username).toUpperCase();
+					const t = a.thisShip;
+					cur.textContent = !t ? "Not in a ship" : t.owned ? `Flying your ${t.model}${t.name ? ` “${t.name}”` : ""}${t.loaner ? " (loaner)" : ""}` : "This ship isn't in your hangar";
+					ships.textContent = String(a.ships); fleets.textContent = String(a.fleets.length); wish.textContent = String(a.wishlist);
+					flag.textContent = [a.flagship ? `FLAGSHIP: ${a.flagship.name ? `${a.flagship.name} (${a.flagship.model})` : a.flagship.model}` : "", a.fleets.length ? `FLEETS: ${a.fleets.join(", ")}` : ""].filter(Boolean).join(" · ") || "\u00a0";
 				};
 			},
 		},
@@ -892,7 +918,7 @@
 		const N = "ANNUNCIATOR_STATE_NOMINAL", OFF = "ANNUNCIATOR_STATE_OFF";
 		const fake = () => { t += 0.5; v = Math.max(0, v + (Math.sin(t / 9) * 60 + Math.sin(t / 2.3) * 25) * 0.25); a = Math.max(50, a + Math.sin(t / 14) * 40);
 			const g = 1 + Math.sin(t / 3.1) * 2.2 + Math.sin(t / 1.3) * 1.1, hit = Math.sin(t / 7) > 0.9;
-			return { game: { state: "GAME_STATE_IN_GAME", debug: { fps: 62 + Math.sin(t / 4) * 14, frame_time_ms: 1000 / (62 + Math.sin(t / 4) * 14), main_thread_ms: 11.2, render_thread_ms: 9.8, gpu_ms: 13.4, vram: { used_mb: 9830, budget_mb: 11878 }, network: { ping_ms: 48 + Math.sin(t / 3) * 20, packet_loss_percent: 0.2, bits_per_second_in: 1450000, bits_per_second_out: 210000 }, server: { fps: 28, min_frame_time_ms: 22, max_frame_time_ms: 61, hitch_count: 3 }, shard_name: "US-East · use1b-sc-alpha-500", universe_time_unix_ms: String(Date.now()) } }, sc_deaths: { deaths: 3, downs: 5, since: Date.now() - 5400000 }, fleetyards: { sc: "anvl_hornet_f7c_mk2", name: "F7C Hornet Mk II", maker: "Anvil Aerospace", makerCode: "ANVL", role: "Medium Fighter", crewMin: 1, crewMax: 1, cargo: 2, scm: 215, max: 1170, size: "Small", length: 22.5, beam: 22, height: 6.5, picture: q.get("demopic") ? `/ship-image/${encodeURIComponent(q.get("demopic"))}` : null }, vehicle: { state: { class_name: "ANVL_Hornet_F7CM", health: 0.86, master_mode: { mode: "VEHICLE_MASTER_MODE_SCM" }, shields: { level: 0.72, faces: [0.95, 0.4, 0.68, hit ? 0.12 : 0.85] }, quantum_travel: { state: "QUANTUM_TRAVEL_STATE_TRAVELING", eta_seconds: Math.max(0, 300 - (t % 300)), remaining_distance_m: Math.max(0, 300 - (t % 300)) * 9e4, destination: { display_name: "Orison" } }, annunciators: { pwr: N, thr: N, shld: hit ? "ANNUNCIATOR_STATE_MINOR_ON" : N, wpn: N, qdrv: OFF, cool: OFF, radr: N, hit: hit ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : OFF, misl: OFF, prox: OFF },
+			return { game: { state: "GAME_STATE_IN_GAME", debug: { fps: 62 + Math.sin(t / 4) * 14, frame_time_ms: 1000 / (62 + Math.sin(t / 4) * 14), main_thread_ms: 11.2, render_thread_ms: 9.8, gpu_ms: 13.4, vram: { used_mb: 9830, budget_mb: 11878 }, network: { ping_ms: 48 + Math.sin(t / 3) * 20, packet_loss_percent: 0.2, bits_per_second_in: 1450000, bits_per_second_out: 210000 }, server: { fps: 28, min_frame_time_ms: 22, max_frame_time_ms: 61, hitch_count: 3 }, shard_name: "US-East · use1b-sc-alpha-500", universe_time_unix_ms: String(Date.now()) } }, sc_deaths: { deaths: 3, downs: 5, since: Date.now() - 5400000 }, fleetyards_account: { username: "demo_pilot", ships: 7, wishlist: 2, fleets: ["Demo Fleet"], flagship: { name: "Wanderer", model: "Carrack" }, thisShip: { owned: true, name: "Stinger", model: "F7C Hornet Mk II", serial: null, flagship: false, loaner: false } }, fleetyards: { sc: "anvl_hornet_f7c_mk2", name: "F7C Hornet Mk II", maker: "Anvil Aerospace", makerCode: "ANVL", role: "Medium Fighter", crewMin: 1, crewMax: 1, cargo: 2, scm: 215, max: 1170, size: "Small", length: 22.5, beam: 22, height: 6.5, picture: q.get("demopic") ? `/ship-image/${encodeURIComponent(q.get("demopic"))}` : null }, vehicle: { state: { class_name: "ANVL_Hornet_F7CM", health: 0.86, master_mode: { mode: "VEHICLE_MASTER_MODE_SCM" }, shields: { level: 0.72, faces: [0.95, 0.4, 0.68, hit ? 0.12 : 0.85] }, quantum_travel: { state: "QUANTUM_TRAVEL_STATE_TRAVELING", eta_seconds: Math.max(0, 300 - (t % 300)), remaining_distance_m: Math.max(0, 300 - (t % 300)) * 9e4, destination: { display_name: "Orison" } }, annunciators: { pwr: N, thr: N, shld: hit ? "ANNUNCIATOR_STATE_MINOR_ON" : N, wpn: N, qdrv: OFF, cool: OFF, radr: N, hit: hit ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : OFF, misl: OFF, prox: OFF },
 				power: { engines: true, weapons: true, shield_generators: true, coolers: true }, flight: { state: { gear: "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED" }, settings: { ifcs_coupled: { enabled: true, active: true }, ifcs_g_safe: { enabled: false }, ifcs_esp: { enabled: true, active: true } },
 				instruments: { speed: v, altitude: a, radar_altitude: Math.max(0, a - 1060), vertical_speed_indicator: Math.cos(t / 14) * 20, heading: (t * 6) % 360, g_meter: { current: g }, boost: { reserves: 0.55 + Math.sin(t / 6) * 0.45 } } } } },
 				weapons: { weapons: [{ ready_to_fire: true }, { ready_to_fire: true }, { ready_to_fire: Math.sin(t) > 0 }], countermeasures: [{ type: "COUNTERMEASURE_TYPE_DECOY", amount: 16 }, { type: "COUNTERMEASURE_TYPE_NOISE", amount: 4 }] },
@@ -933,7 +959,7 @@
 		const fake = () => {
 			t += 0.5; v = Math.max(0, v + (Math.sin(t / 9) * 60 + Math.sin(t / 2.3) * 25) * 0.25); a = Math.max(50, a + Math.sin(t / 14) * 40);
 			const g = 1 + Math.sin(t / 3.1) * 2.2 + Math.sin(t / 1.3) * 1.1, hit = Math.sin(t / 7) > 0.9;
-			return { game: { state: "GAME_STATE_IN_GAME", debug: { fps: 62 + Math.sin(t / 4) * 14, frame_time_ms: 1000 / (62 + Math.sin(t / 4) * 14), main_thread_ms: 11.2, render_thread_ms: 9.8, gpu_ms: 13.4, vram: { used_mb: 9830, budget_mb: 11878 }, network: { ping_ms: 48 + Math.sin(t / 3) * 20, packet_loss_percent: 0.2, bits_per_second_in: 1450000, bits_per_second_out: 210000 }, server: { fps: 28, min_frame_time_ms: 22, max_frame_time_ms: 61, hitch_count: 3 }, shard_name: "US-East · use1b-sc-alpha-500", universe_time_unix_ms: String(Date.now()) } }, sc_deaths: { deaths: 3, downs: 5, since: Date.now() - 5400000 }, fleetyards: { sc: "anvl_hornet_f7c_mk2", name: "F7C Hornet Mk II", maker: "Anvil Aerospace", makerCode: "ANVL", role: "Medium Fighter", crewMin: 1, crewMax: 1, cargo: 2, scm: 215, max: 1170, size: "Small", length: 22.5, beam: 22, height: 6.5, picture: q.get("demopic") ? `/ship-image/${encodeURIComponent(q.get("demopic"))}` : null }, vehicle: { state: { class_name: "ANVL_Hornet_F7CM", health: 0.86, master_mode: { mode: "VEHICLE_MASTER_MODE_SCM" }, shields: { level: 0.72, faces: [0.95, 0.4, 0.68, hit ? 0.12 : 0.85] }, quantum_travel: { state: "QUANTUM_TRAVEL_STATE_TRAVELING", eta_seconds: Math.max(0, 300 - (t % 300)), remaining_distance_m: Math.max(0, 300 - (t % 300)) * 9e4, destination: { display_name: "Orison" } }, annunciators: { pwr: N, thr: N, shld: hit ? "ANNUNCIATOR_STATE_MINOR_ON" : N, wpn: N, qdrv: OFF, cool: OFF, radr: N, hit: hit ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : OFF, misl: OFF, prox: OFF },
+			return { game: { state: "GAME_STATE_IN_GAME", debug: { fps: 62 + Math.sin(t / 4) * 14, frame_time_ms: 1000 / (62 + Math.sin(t / 4) * 14), main_thread_ms: 11.2, render_thread_ms: 9.8, gpu_ms: 13.4, vram: { used_mb: 9830, budget_mb: 11878 }, network: { ping_ms: 48 + Math.sin(t / 3) * 20, packet_loss_percent: 0.2, bits_per_second_in: 1450000, bits_per_second_out: 210000 }, server: { fps: 28, min_frame_time_ms: 22, max_frame_time_ms: 61, hitch_count: 3 }, shard_name: "US-East · use1b-sc-alpha-500", universe_time_unix_ms: String(Date.now()) } }, sc_deaths: { deaths: 3, downs: 5, since: Date.now() - 5400000 }, fleetyards_account: { username: "demo_pilot", ships: 7, wishlist: 2, fleets: ["Demo Fleet"], flagship: { name: "Wanderer", model: "Carrack" }, thisShip: { owned: true, name: "Stinger", model: "F7C Hornet Mk II", serial: null, flagship: false, loaner: false } }, fleetyards: { sc: "anvl_hornet_f7c_mk2", name: "F7C Hornet Mk II", maker: "Anvil Aerospace", makerCode: "ANVL", role: "Medium Fighter", crewMin: 1, crewMax: 1, cargo: 2, scm: 215, max: 1170, size: "Small", length: 22.5, beam: 22, height: 6.5, picture: q.get("demopic") ? `/ship-image/${encodeURIComponent(q.get("demopic"))}` : null }, vehicle: { state: { class_name: "ANVL_Hornet_F7CM", health: 0.86, master_mode: { mode: "VEHICLE_MASTER_MODE_SCM" }, shields: { level: 0.72, faces: [0.95, 0.4, 0.68, hit ? 0.12 : 0.85] }, quantum_travel: { state: "QUANTUM_TRAVEL_STATE_TRAVELING", eta_seconds: Math.max(0, 300 - (t % 300)), remaining_distance_m: Math.max(0, 300 - (t % 300)) * 9e4, destination: { display_name: "Orison" } }, annunciators: { pwr: N, thr: N, shld: hit ? "ANNUNCIATOR_STATE_MINOR_ON" : N, wpn: N, qdrv: OFF, cool: OFF, radr: N, hit: hit ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : OFF, misl: OFF, prox: OFF },
 				power: { engines: true, weapons: true, shield_generators: true, coolers: true },
 				flight: { state: { gear: "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED" }, settings: { ifcs_coupled: { enabled: true, active: true }, ifcs_g_safe: { enabled: false }, ifcs_esp: { enabled: true, active: true } },
 					instruments: { speed: v, altitude: a, radar_altitude: Math.max(0, a - 1060), vertical_speed_indicator: Math.cos(t / 14) * 20, heading: (t * 6) % 360, g_meter: { current: g }, boost: { reserves: 0.55 + Math.sin(t / 6) * 0.45 } } } } },

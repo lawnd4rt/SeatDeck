@@ -29,6 +29,7 @@ or a Corsair Xeneon Edge.
 - **Dashboard and OBS overlays** (optional): a full-screen dashboard and 40+ overlay widgets served from this PC only,
   with 13 themes, mode layouts (mining, salvage, combat) and a death counter. They go idle when the game isn't running.
 - **Ship details** (optional): ship names, roles and pictures from [FleetYards.net](https://fleetyards.net).
+- **My hangar** (optional): sign in with FleetYards to see your own ship names, flagship, hangar and fleets.
 
 ## Requirements
 
@@ -200,6 +201,14 @@ maker, role, crew, cargo, SCM/max speed) and a *Ship details* panel for the dash
 renders belong to Cloud Imperium, FleetYards allows them for private, non-commercial use). Not affiliated with
 FleetYards.net.
 
+**My hangar (Sign in with FleetYards).** Optional. On the main page, *Sign in with FleetYards* opens FleetYards'
+own sign-in page; SeatDeck asks only to **read** your profile, hangar and fleets (scopes `public profile:read
+hangar:read fleet:read`) and never sees your password. It then reads your hangar every 30 minutes, keeps it in
+`%APPDATA%\SeatDeck\fleetyards` and matches it to the ship you're in **on your PC**: nothing from the game is ever
+sent to FleetYards. Adds key items *My ship's name* and *My hangar size*, a *My hangar* panel for the dashboard and
+OBS, and an "in your hangar" line on the *Ship details* panel. *Sign out* deletes the sign-in and the copy on your
+PC. Needs the dashboard feed on (the sign-in returns to `http://127.0.0.1:2943/fleetyards/callback`).
+
 **Panel style.** *Blended* (default) puts the dashboard panels on one surface split by thin lines; *Cards* shows
 them as separate boxes.
 
@@ -288,6 +297,8 @@ Star Citizen artwork.
   and on `127.0.0.1:2944` (https) only when the https option is also on.
 - **Downloads** FleetYards.net's public ship list (and, only if you click the button, ship pictures) when *Ship
   details* is on. No game data is sent; the request is the same for every user.
+- **Reads your FleetYards account** (profile, hangar, fleets) from `api.fleetyards.net` only after you choose *Sign in
+  with FleetYards*, using a read-only sign-in token kept in `%APPDATA%\SeatDeck\fleetyards`. No game data is sent.
 - **Adds one certificate** (localhost only) to your Windows user certificate store, only when the https option is on
   and you confirm the Windows prompt; unticking removes it.
 - **Writes** only inside the plugin's own folder (`cache\`, `logs\`) and `%APPDATA%\SeatDeck` (dashboard layouts,
