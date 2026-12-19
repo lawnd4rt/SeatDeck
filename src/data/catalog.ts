@@ -110,7 +110,8 @@ export function resolveOptions(item: Item, settings: KeySettings): Opts {
 
 const V = "vehicle.state";
 const has = (f: Frame, path: string) => pick(f, path) != null;
-const pct = (g: any) => (g && g.max > 0 ? Math.round((100 * g.current) / g.max) : undefined);
+// Rounded down like the game shows it (99.67 is 99%, not 100%).
+const pct = (g: any) => (g && g.max > 0 ? Math.floor((100 * g.current) / g.max + 1e-4) : undefined);
 
 const FLASH: Option = { key: "flash", label: "Flash when critical", type: "checkbox", default: true };
 const OFF_ORANGE: Option = { key: "offOrange", label: "Show OFF in orange while the ship is powered", type: "checkbox", default: true };

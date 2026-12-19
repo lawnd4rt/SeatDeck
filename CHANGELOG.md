@@ -2,6 +2,11 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.26.1 (beta)
+
+- **Health, oxygen, hunger and thirst now match the game**: percentages are rounded down like the game shows them
+  (99.7 is 99%, not 100%).
+
 ## 0.26.0 (beta)
 
 - **Sign in with FleetYards** (optional, main page): SeatDeck reads your own FleetYards profile, hangar and fleets

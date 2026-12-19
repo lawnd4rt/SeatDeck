@@ -90,7 +90,8 @@
 	const I = `${V}.flight.instruments`;
 	const pick = (o, p) => p.split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
 	const num = (o, p) => { const v = pick(o, p); return typeof v === "number" && Math.abs(v) < 1e30 ? v : undefined; };
-	const pct = (g) => (g && g.max > 0 ? Math.round((100 * g.current) / g.max) : undefined);
+	// Rounded down like the game shows it (99.67 is 99%, not 100%).
+	const pct = (g) => (g && g.max > 0 ? Math.floor((100 * g.current) / g.max + 1e-4) : undefined);
 	const ann = (f, k) => String(pick(f, `${V}.annunciators.${k}`) ?? "");
 	const lit = (f, k) => { const s = ann(f, k); return s !== "" && !s.endsWith("_OFF") && !s.endsWith("_UNSPECIFIED"); };
 	// Warning lights (HIT, MISL, PROX) count only when raised (MINOR/MAJOR); NOMINAL means "no warning".
