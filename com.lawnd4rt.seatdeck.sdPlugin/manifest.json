@@ -1,0 +1,256 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "SeatDeck",
+	"Version": "0.25.0.0",
+	"URL": "https://github.com/LawnD4rt/seatdeck",
+	"Author": "LawnD4rt",
+	"Description": "Star Citizen ship and pilot status on your Stream Deck, from the game's local telemetry service, plus keys that run game actions. SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games.",
+	"UUID": "com.lawnd4rt.seatdeck",
+	"Category": "SeatDeck",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"Icon": "imgs/plugin/marketplace",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "disabled"
+	},
+	"Actions": [
+		{
+			"Name": "Telemetry Link",
+			"UUID": "com.lawnd4rt.seatdeck.link",
+			"Icon": "imgs/actions/link",
+			"Tooltip": "Shows whether SeatDeck is receiving data from Star Citizen. Set the Star Citizen folder in its settings. Press to reconnect.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/link",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/link.html"
+		},
+		{
+			"Name": "Warning Light",
+			"UUID": "com.lawnd4rt.seatdeck.warning",
+			"Icon": "imgs/actions/warning",
+			"Tooltip": "One of the 10 ship warning lights (PWR, WPN, SHLD, THR, QDRV, COOL, HIT, MISL, PROX, RADR), colored by the game's state.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/warning",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Ship System",
+			"UUID": "com.lawnd4rt.seatdeck.ship",
+			"Icon": "imgs/actions/ship",
+			"Tooltip": "Landing gear, VTOL, transformation, landed/flying, hydrogen and quantum fuel, hull, atmosphere, every power switch, doors and locks, master mode, lights, or ship name.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/ship",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Ship View",
+			"UUID": "com.lawnd4rt.seatdeck.shipview",
+			"Icon": "imgs/actions/ship",
+			"Tooltip": "The ship you're in: shield arcs per face and hull health, with its picture if you downloaded ship pictures (FleetYards.net).",
+			"PropertyInspectorPath": "ui/shipview.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/ship",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Pilot Vital",
+			"UUID": "com.lawnd4rt.seatdeck.vital",
+			"Icon": "imgs/actions/vital",
+			"Tooltip": "Health, oxygen, hunger, thirst, heart rate, body temperature, pressure, radiation, intoxication, breathable air, outside temperature, gravity, player, seat, role or game mode, with adjustable alert levels.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/vital",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Combat",
+			"UUID": "com.lawnd4rt.seatdeck.combat",
+			"Icon": "imgs/actions/combat",
+			"Tooltip": "Decoys, noise, weapons ready or powered, weapon preset, gimbals, weapon HUD settings or boost reserves, with adjustable alert levels.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/combat",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Flight Assist",
+			"UUID": "com.lawnd4rt.seatdeck.assist",
+			"Icon": "imgs/actions/assist",
+			"Tooltip": "Any flight assist (coupled, limiter, G-safe, ESP, cruise, gravity and wind compensation, stability, proximity, IFCS core, command behaviour), HUD settings or night vision: on, standby or off.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/assist",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Ship Ops",
+			"UUID": "com.lawnd4rt.seatdeck.shipops",
+			"Icon": "imgs/actions/shipops",
+			"Tooltip": "Power distribution, shield faces, doors and ports, docking, hail, lights, night vision, eject.",
+			"PropertyInspectorPath": "ui/command.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/shipops",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Modes & HUD",
+			"UUID": "com.lawnd4rt.seatdeck.modes",
+			"Icon": "imgs/actions/modes",
+			"Tooltip": "Seat modes, radar ping, scanning, mobiGlas, starmap, camera, chat, invites.",
+			"PropertyInspectorPath": "ui/command.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/modes",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Industrial",
+			"UUID": "com.lawnd4rt.seatdeck.industrial",
+			"Icon": "imgs/actions/industrial",
+			"Tooltip": "Mining modules and jettison, salvage heads and modifiers, tractor beam.",
+			"PropertyInspectorPath": "ui/command.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/industrial",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "On Foot & Social",
+			"UUID": "com.lawnd4rt.seatdeck.social",
+			"Icon": "imgs/actions/social",
+			"Tooltip": "Flashlight, helmet, visor, revive request, signals and emotes.",
+			"PropertyInspectorPath": "ui/command.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/social",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Flight Instrument",
+			"UUID": "com.lawnd4rt.seatdeck.speed",
+			"Icon": "imgs/actions/speed",
+			"Tooltip": "Speed, radar altitude, sea-level altitude, vertical speed, heading, G-load, boost, hydrogen fuel, quantum fuel or atmospheric density. Turn to change instrument; press to switch m/s and km/h.",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$A1",
+				"Icon": "imgs/actions/speed",
+				"TriggerDescription": {
+					"Rotate": "Change instrument",
+					"Push": "Switch speed units"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/speed"
+				}
+			]
+		},
+		{
+			"Name": "Data Key (legacy)",
+			"UUID": "com.lawnd4rt.seatdeck.data",
+			"Icon": "imgs/actions/data",
+			"Tooltip": "Older all-in-one key. Use the group actions instead.",
+			"PropertyInspectorPath": "ui/group.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/data",
+					"ShowTitle": false
+				}
+			],
+			"VisibleInActionsList": false
+		}
+	]
+}

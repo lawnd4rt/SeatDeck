@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SeatDeck dashboard</title>
+<link rel="stylesheet" href="overlay.css" />
+<link rel="stylesheet" href="themes.css" />
+<style>
+	html, body { background: var(--page-bg) fixed; }
+	body { display: flex; flex-direction: column; height: 100vh; color: var(--text); font-family: var(--font-body); }
+	header { display: flex; align-items: center; gap: 18px; padding: 0.6vh 1.2vw; font-family: var(--font-head); letter-spacing: 3px; color: var(--dim); font-size: clamp(11px, 1.4vh, 18px); }
+	header b { color: var(--text); }
+	header #link { margin-left: auto; }
+	main { flex: 1; display: grid; gap: 0.8vmin; padding: 0 1vmin 1vmin; min-height: 0; }
+	main > div { position: relative; min-width: 0; min-height: 0; }
+	#alerts { position: fixed; left: 50%; top: 50%; width: 60vmin; height: 14vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
+
+	/* Wide strip (e.g. 2560x720) */
+	@media (min-aspect-ratio: 12/5) {
+		main { grid-template-columns: 1.25fr 1fr 1fr 1fr 1.25fr; grid-template-rows: 0.75fr 1.35fr 0.9fr;
+			grid-template-areas: "ship lights lights lights vitals" "stats speed alt gload heart" "landing combat combat combat heart"; }
+	}
+	/* Regular monitor (16:9, 16:10, 4:3) */
+	@media (max-aspect-ratio: 12/5) and (min-aspect-ratio: 5/4) {
+		main { grid-template-columns: repeat(4, 1fr); grid-template-rows: 0.45fr 1fr 1fr 0.45fr;
+			grid-template-areas: "lights lights lights lights" "ship speed alt vitals" "stats gload heart landing" "combat combat combat combat"; }
+	}
+	/* Portrait (tablet or rotated monitor) */
+	@media (max-aspect-ratio: 5/4) {
+		main { grid-template-columns: 1fr 1fr; grid-template-rows: 0.35fr 0.9fr 1fr 1fr 0.9fr 0.35fr;
+			grid-template-areas: "lights lights" "ship vitals" "speed alt" "gload heart" "landing stats" "combat combat"; }
+	}
+	[data-widget="lights"] { grid-area: lights; } [data-widget="ship"] { grid-area: ship; } [data-widget="vitals"] { grid-area: vitals; }
+	[data-widget="speed"] { grid-area: speed; } [data-widget="altitude"] { grid-area: alt; } [data-widget="gload"] { grid-area: gload; }
+	[data-widget="heart"] { grid-area: heart; } [data-widget="landing"] { grid-area: landing; } [data-widget="stats"] { grid-area: stats; }
+	[data-widget="combat"] { grid-area: combat; }
+	/* Custom layout from the main page: columns and rows set by the script below. */
+	main.custom { grid-template-areas: none !important; }
+	/* Blended style: the panels share one surface, split by thin lines (default). */
+	body.blended main { gap: 0; background: var(--panel-bg); backdrop-filter: var(--panel-blur); margin: 0 1vmin 1vmin; padding: 0; border: var(--panel-border) solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--panel-shadow); }
+	body.blended main > div { box-shadow: 0 0 0 0.5px var(--grid); }
+	body.blended.panels .panel { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; backdrop-filter: none !important; }
+	footer { text-align: center; font-size: clamp(10px, 1.1vh, 14px); color: var(--off); padding-bottom: 0.4vh; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<header><b>SEATDECK</b> DASHBOARD <span id="link">CONNECTING…</span></header>
+<main id="main">
+	<div data-widget="lights"></div>
+	<div data-widget="ship"></div>
+	<div data-widget="vitals"></div>
+	<div data-widget="speed"></div>
+	<div data-widget="altitude"></div>
+	<div data-widget="gload"></div>
+	<div data-widget="heart"></div>
+	<div data-widget="landing"></div>
+	<div data-widget="stats"></div>
+	<div data-widget="combat"></div>
+</main>
+<div id="alerts" data-widget="alerts"></div>
+<div id="sc-idle-msg"><b>SEATDECK</b><span>Waiting for Star Citizen</span></div>
+<footer>SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games.</footer>
+<script>
+// Layouts: ?layout=<base64 JSON> (one layout, preview from the main page), else the ones saved in SeatDeck for this
+// output (?profile=icue for the iCUE widget, else Web), else the default above. Mode layouts (Mining, Salvage, Combat)
+// switch automatically with the game's operator mode when set to Automatic, or by tap on the Page controls panel.
+(async () => {
+	const q = new URLSearchParams(location.search);
+	const MODE_OF = { MINING: "mining", SALVAGE: "salvage", COMBAT: "combat", TURRET: "combat", MISSILE: "combat" };
+	const NAMES = { normal: "NORMAL", mining: "MINING", salvage: "SALVAGE", combat: "COMBAT" };
+	let profile = null, current = "normal", manual = null, leaveAt = 0;
+	try {
+		if (q.get("layout")) profile = { modes: {}, layouts: { normal: JSON.parse(decodeURIComponent(escape(atob(q.get("layout"))))) } };
+		else if (!q.has("default")) {
+			const st = (await (await fetch("/layout", { cache: "no-store" })).json()).store;
+			if (st) profile = (q.get("profile") === "icue" && st.outputs.icue) || st.outputs.web;
+		}
+	} catch (_) { profile = null; }
+	const layoutOf = (m) => (profile && profile.layouts[m]) || null;
+	const usable = (l) => l && Array.isArray(l.panels) && l.panels.length;
+	if (usable(layoutOf("normal"))) apply(layoutOf("normal"));
+	window.__scDashTheme = (layoutOf("normal") && layoutOf("normal").theme) || {};
+	const s = document.createElement("script"); s.src = "overlay.js"; s.onload = () => window.scFit && window.scFit(); document.body.appendChild(s);
+	// Layouts saved on the main page reload this page.
+	if (!q.get("layout") && !q.has("demo") && window.EventSource) new EventSource("/events").addEventListener("layout", () => location.reload());
+
+	const modes = () => (profile ? Object.keys(profile.modes).filter((m) => profile.layouts[m]) : []);
+	function show(m) {
+		if (m === current) return;
+		const next = layoutOf(m), now = layoutOf(current);
+		current = m;
+		if (!usable(next) || JSON.stringify(next) === JSON.stringify(now)) return; // same layout: nothing to rebuild
+		apply(next);
+		if (window.__scTheme) { window.__scTheme.cfg = next.theme || {}; window.__scThemeTick && window.__scThemeTick(); }
+		window.scRebuild && window.scRebuild();
+		window.scFit && window.scFit();
+	}
+	// Called by overlay.js once a second with the latest frame.
+	window.scOnFrame = (f) => {
+		if (!profile || manual) return;
+		const om = String((f && f.actor && f.actor.state && f.actor.state.operator_mode) || "").replace("ACTOR_OPERATOR_MODE_", "");
+		const m = MODE_OF[om];
+		const want = m && profile.modes[m] && profile.modes[m].auto ? m : null;
+		if (want) { leaveAt = Date.now() + 5000; show(want); }
+		else if (current !== "normal" && Date.now() > leaveAt) show("normal");
+	};
+	// Page controls: Auto -> Normal -> each mode layout -> Auto.
+	window.scLayoutCycle = () => {
+		const list = [null, "normal", ...modes()], i = (list.indexOf(manual) + 1) % list.length;
+		manual = list[i];
+		if (manual) show(manual); else { leaveAt = 0; show("normal"); }
+		return manual ? NAMES[manual] : "AUTO";
+	};
+	window.scLayoutLabel = () => ({ count: modes().length, label: manual ? NAMES[manual] : current === "normal" ? "AUTO" : "AUTO · " + NAMES[current] });
+
+	function apply(l) {
+		const main = document.getElementById("main");
+		main.innerHTML = ""; main.classList.add("custom");
+		const al = document.getElementById("alerts"); if (al) al.style.display = l.alerts === false ? "none" : "";
+		const span = { s: [1, 1], m: [2, 1], l: [2, 2], w: [0, 1] };
+		const place = (cols) => {
+			const occ = [], spots = [];
+			const free = (r, c, w, h) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (x >= cols || (occ[y] && occ[y][x])) return false; return true; };
+			for (const p of l.panels) {
+				let [w, h] = span[p.size] || span.s; if (w === 0 || w > cols) w = cols;
+				let r = 0, c = 0;
+				for (;; r++) { for (c = 0; c <= cols - w; c++) if (free(r, c, w, h)) break; if (c <= cols - w) break; }
+				for (let y = r; y < r + h; y++) { occ[y] = occ[y] || []; for (let x = c; x < c + w; x++) occ[y][x] = true; }
+				spots.push([r, c, w, h]);
+			}
+			return { spots, rows: occ.length };
+		};
+		// Picks the column count that shows the panels biggest; rows get the height their panels need.
+		const fit = () => {
+			const dims = window.SC_WIDGETS || {};
+			const W = main.clientWidth || innerWidth, H = main.clientHeight || innerHeight;
+			let best = null;
+			for (let cols = 1; cols <= 12; cols++) {
+				const r = place(cols), colW = W / cols, need = new Array(r.rows).fill(0);
+				r.spots.forEach(([row, , w, h], i) => { const d = dims[l.panels[i].id] || { w: 4, h: 3 }; const per = (w * colW * d.h) / d.w / h; for (let y = row; y < row + h; y++) need[y] = Math.max(need[y], per); });
+				const total = need.reduce((a, b) => a + b, 0) || 1, k = Math.min(1, H / total);
+				let area = 0; r.spots.forEach(([, , w], i) => { const d = dims[l.panels[i].id] || { w: 4, h: 3 }; const wide = w * colW * k; area += (wide * wide * d.h) / d.w; });
+				if (!best || area > best.area * 1.02) best = { cols, area, need, ...r };
+			}
+			main.style.gridTemplateColumns = `repeat(${best.cols}, 1fr)`;
+			main.style.gridTemplateRows = best.need.map((n) => `${Math.max(1, Math.round(n))}fr`).join(" ");
+			[...main.children].forEach((d, i) => { const [r, c, w, h] = best.spots[i]; d.style.gridArea = "auto"; d.style.gridColumn = `${c + 1} / span ${w}`; d.style.gridRow = `${r + 1} / span ${h}`; });
+		};
+		window.scFit = fit;
+		for (const p of l.panels) { const d = document.createElement("div"); d.dataset.widget = p.id; if (Array.isArray(p.actions)) d.dataset.actions = p.actions.join(","); main.appendChild(d); }
+		fit();
+		if (!window.__scResize) { window.__scResize = true; addEventListener("resize", () => window.scFit && window.scFit()); }
+	}
+})();
+</script>
+</body>
+</html>

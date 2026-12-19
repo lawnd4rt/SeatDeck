@@ -1,0 +1,7 @@
+node_modules/
+.e2e/
+*.sdPlugin/bin
+*.sdPlugin/logs
+*.sdPlugin/cache
+cache/
+dist/

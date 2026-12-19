@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
+
+## 0.25.0 (beta), first public release
+
+SC Deck is now **SeatDeck**.
+
+- **New name, new plugin ID** (`com.lawnd4rt.seatdeck`). Uninstall SC Deck first: both use the same local ports.
+  Keys need to be placed again and the Telemetry Link settings entered again.
+- **Your data carries over**: dashboard layouts, death counter, FleetYards pictures and the localhost certificate are
+  copied from `%APPDATA%\SC Deck` to `%APPDATA%\SeatDeck` on first start.
+- **No keystroke code**: the small Windows helper now only plays alarm sounds. Every game action goes through the
+  game's own `TriggerGameAction`.
+- New licence: PolyForm Strict 1.0.0 (free to use, source visible; no modified versions or redistribution).
+- Docs: the SeatDeck User Guide (was the Tester Guide), the Theme Guide and the theme gallery.
+
+### Carried over from SC Deck 0.16–0.24
+
+- Star Citizen 5.0 telemetry: status keys, command keys, Flight Instrument dial, Ship View key.
+- Every telemetry field available as a key, dial mode, dashboard panel or OBS widget: fuel (hydrogen, quantum),
+  every flight assist and HUD setting, every power switch, doors and locks, master mode, weapons, environment,
+  session, force feedback and more.
+- Dashboard and iCUE (Xeneon Edge) layouts, separate per output, with automatic mining, salvage and combat layouts.
+- 13 themes, blended or card style, second theme by situation.
+- Death counter, Performance and Connection panels (game Debug Info), FleetYards ship details and pictures.
+- Pages go idle when the game isn't sending telemetry.

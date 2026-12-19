@@ -1,0 +1,71 @@
+import streamDeck from "@elgato/streamdeck";
+import { fileURLToPath } from "node:url";
+import { WavHelper } from "./audio/wav-helper";
+import { setFastWavPlayer } from "./audio/player";
+import { TelemetryHub } from "./telemetry/hub";
+import { PassphraseSource } from "./telemetry/passphrase";
+import { GameActions } from "./telemetry/actions";
+import { DashboardFeed } from "./feed/server";
+import { COMMANDS, COMMAND_BY_ACTION } from "./data/commands";
+import { ShipCatalog } from "./fleetyards/ships";
+import { DeathCounter } from "./feed/deaths";
+import { readFileSync } from "node:fs";
+import { pick } from "./telemetry/hub";
+
+const log = (level: "info" | "warn" | "error", msg: string) => streamDeck.logger[level](msg);
+const cacheDir = fileURLToPath(new URL("../cache/", import.meta.url));
+
+/** The game's telemetry passphrase (read from the game's options, or pasted in the Telemetry Link settings). */
+export const passphrase = new PassphraseSource(log);
+
+/** The single telemetry connection shared by every action. */
+export const hub = new TelemetryHub({
+	protoDir: fileURLToPath(new URL("../proto/", import.meta.url)),
+	passphrase,
+	frameIntervalMs: 250,
+	log,
+});
+
+/** Game actions (TriggerGameAction), used by key presses only. */
+export const actions = new GameActions(hub, passphrase, cacheDir, log);
+
+/** A small PowerShell helper that plays .wav alarms without a start-up delay (sound only). */
+export const sound = new WavHelper(cacheDir, log);
+
+/** Optional local data feed for dashboard pages (off unless enabled in the Telemetry Link settings). */
+export const feed = new DashboardFeed(hub, log, fileURLToPath(new URL("../overlay/", import.meta.url)));
+
+// Touch buttons on the local dashboard run the same game actions as the command keys.
+feed.actions = {
+	// SeatDeck's command list first (marked available when the game offers it), then any other actions the game offers.
+	state: () => {
+		const game = actions.list;
+		const known = COMMANDS.map((c) => ({ name: c.action, holdable: game.get(c.action)?.holdable ?? c.hold === true, available: game.has(c.action) }));
+		const extra = [...game].filter(([n]) => !COMMAND_BY_ACTION.has(n)).map(([name, i]) => ({ name, holdable: i.holdable, available: true }));
+		return { connected: actions.connected, off: actions.actionsOff, list: [...known, ...extra] };
+	},
+	trigger: (name, holdMs) => actions.trigger(name, holdMs),
+};
+feed.actionInfo = (name) => {
+	const c = COMMAND_BY_ACTION.get(name);
+	return c ? { name: c.name, label: c.label, value: c.value, section: c.section, confirm: c.confirm === true } : undefined;
+};
+
+const version = (() => { try { return String(JSON.parse(readFileSync(fileURLToPath(new URL("../manifest.json", import.meta.url)), "utf8")).Version ?? "dev"); } catch { return "dev"; } })();
+
+/** Ship details from FleetYards.net (opt-in): the public ship list, cached on this PC. */
+export const ships = new ShipCatalog(version, log);
+/** Death counter (GAME_EVENT_TYPE_ACTOR_DEAD / _DOWNED), kept on this PC. */
+export const deaths = new DeathCounter(log);
+hub.on("gameEvent", (t: string) => deaths.gameEvent(t));
+hub.on("status", (st: { state: string }) => deaths.link(st.state));
+feed.deaths = deaths;
+
+hub.enrich = (f) => {
+	(f as Record<string, unknown>).sc_deaths = deaths.state;
+	const y = ships.lookup(pick(f, "vehicle.state.class_name"));
+	(f as Record<string, unknown>).fleetyards = y ? { ...y, image: undefined, picture: y.hasImage ? `/ship-image/${y.sc}` : null } : null;
+};
+feed.ships = ships;
+
+setFastWavPlayer((file) => sound.playWav(file));

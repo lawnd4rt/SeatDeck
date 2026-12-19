@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SeatDeck · local pages</title>
+<style>
+	@font-face { font-family: Orbitron; font-weight: 700; src: url(fonts/orbitron-latin-700-normal.woff2) format("woff2"); }
+	body { margin: 0; padding: 24px 32px; background: #0b1117; color: #d7e6f2; font: 15px "Segoe UI", Arial, sans-serif; }
+	h1 { font-family: Orbitron; letter-spacing: 2px; margin: 0 0 4px; }
+	p.sub { color: #8aa2b6; margin: 0 0 18px; }
+	.opts { display: flex; gap: 24px; align-items: center; margin-bottom: 20px; }
+	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; }
+	.card { background: #121b24; border: 1px solid #22313f; border-radius: 10px; padding: 14px; }
+	.card h3 { margin: 0 0 8px; font-size: 16px; }
+	.prev { background: repeating-conic-gradient(#1a242e 0% 25%, #141d26 0% 50%) 50% / 24px 24px; border-radius: 6px; height: 200px; overflow: hidden; }
+	.prev iframe { border: 0; width: 100%; height: 100%; background: transparent; }
+	.url { display: flex; gap: 8px; margin-top: 10px; }
+	.url input { flex: 1; background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 6px 8px; font: 13px Consolas, monospace; }
+	button { background: #1f6f9f; color: #fff; border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+	.size { color: #8aa2b6; font-size: 13px; margin-top: 6px; }
+	label input[data-scene] { width: 100%; box-sizing: border-box; margin-top: 4px; background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 6px 8px; }
+	.how { margin-top: 26px; color: #9fb3c4; line-height: 1.6; max-width: 1000px; }
+	code { color: #cfe3f5; }
+	h2 { font-family: Orbitron; letter-spacing: 2px; font-size: 18px; margin: 30px 0 10px; color: #cfe3f5; }
+	.hub { display: grid; grid-template-columns: minmax(420px, 1.2fr) minmax(320px, 1fr); gap: 18px; max-width: 1400px; }
+	.rows { max-height: 470px; overflow: auto; border: 1px solid #22313f; border-radius: 6px; }
+	.r { display: grid; grid-template-columns: 28px 1fr 108px 64px; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid #1a2631; }
+	.r.off { opacity: 0.5; }
+	.r select { background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 3px; }
+	.r button { padding: 3px 7px; background: #26384a; }
+	.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+	button.alt { background: #26384a; }
+	button:disabled { opacity: 0.45; cursor: default; }
+	.note { color: #8aa2b6; font-size: 13px; margin-top: 8px; }
+	.prevbig { background: #060b10; border-radius: 6px; aspect-ratio: 16 / 9; overflow: hidden; }
+	.prevbig iframe { border: 0; width: 100%; height: 100%; }
+	.themes { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; align-items: center; }
+	.themes label { color: #8aa2b6; font-size: 14px; }
+	.themes > select { width: 100%; }
+	.themes span.hrs { color: #8aa2b6; font-size: 14px; }
+	.themes span select { background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 4px; margin: 0 6px; }
+	.r.bt { grid-template-columns: 28px 1fr 108px 64px; }
+	.r .acts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 4px; }
+	.chip { background: #1b2a38; border: 1px solid #2f4357; border-radius: 12px; padding: 2px 9px; font-size: 13px; cursor: pointer; }
+	.chip:hover { border-color: #ff6b6b; }
+	.chip.na { color: #6b7a86; }
+	[hidden] { display: none !important; }
+	.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; align-items: center; }
+	.tabs button { background: #1a2632; color: #9fb3c4; border: 1px solid #2a3b4b; }
+	.tabs button.on { background: #1f6f9f; color: #fff; border-color: #1f6f9f; }
+	.tabs button.dim { opacity: 0.55; }
+	.tabs .lbl { color: #8aa2b6; font-size: 13px; margin-right: 4px; min-width: 52px; }
+	.modeopts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 10px; padding: 8px 10px; background: #0f1820; border: 1px solid #22313f; border-radius: 6px; }
+	.modeopts select { background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 4px; }
+	.warnnote { color: #f5a623; font-size: 13px; }
+	select.wide { background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 5px; min-width: 220px; }
+</style>
+</head>
+<body>
+<h1>SEATDECK · LOCAL PAGES</h1>
+<p class="sub">Build your dashboard, choose themes, and get OBS widget URLs. Previews use simulated data.</p>
+
+<h2>DASHBOARD</h2>
+<div class="hub">
+	<div class="card">
+		<label style="display:block;margin-bottom:10px"><input type="checkbox" id="use-icue" /> I use the iCUE web widget (Xeneon Edge): give it its own layouts and themes</label>
+		<div class="tabs" id="out-tabs" hidden><span class="lbl">Output</span><button data-out="web">Web</button><button data-out="icue">iCUE</button>
+			<button class="alt" id="copy-web" style="margin-left:auto">Copy Web layouts to iCUE</button></div>
+		<div class="tabs" id="mode-tabs"><span class="lbl">Layout</span><button data-mode="normal">Normal</button><button data-mode="mining">Mining</button><button data-mode="salvage">Salvage</button><button data-mode="combat">Combat</button></div>
+		<div class="modeopts" id="mode-opts" hidden>
+			<label><input type="checkbox" id="mode-on" /> <span id="mode-on-text">Use this layout</span></label>
+			<select id="mode-auto"></select>
+		</div>
+		<div id="editor">
+		<h3>Panels</h3>
+		<p class="note" style="margin-top:0">Tick the panels to show, put them in order with the arrows, and pick a size: S (one cell), M (two wide), L (two by two), Wide (a full row). The page fits them to any screen.</p>
+		<div class="rows" id="rows"></div>
+		<div class="btns" style="margin-top:8px">
+			<button class="alt" id="add-buttons">+ Touch buttons panel</button>
+			<span class="note" style="margin:0">Tap buttons that run game actions (up to 12 per panel; the game decides which are allowed). Hold actions: hold the button as long as you want it held; the game holds it for that long starting when you let go (up to 10 s).</span>
+		</div>
+		<label style="display:block;margin-top:10px"><input type="checkbox" id="alerts" checked /> Pop-up alerts in the middle (missile, hit, landed, ...)</label>
+		</div>
+		<p class="note" id="mode-off-note" hidden>This layout is off. Tick it above to set it up; it starts as a copy of the Normal layout.</p>
+		<div class="btns">
+			<button id="save">Save to SeatDeck</button>
+			<button class="alt" id="reset-layout">Back to the default layout</button>
+			<span id="save-ok" class="note"></span>
+		</div>
+		<p class="note">Save stores every layout (all outputs and modes) in SeatDeck. Open dashboards reload by themselves. Mode layouts set to Automatic follow the game (mining, salvage, combat/turret/missile operator modes) and go back to Normal 5 s after the mode ends; a Page controls panel switches layouts by tap.</p>
+	</div>
+	<div class="card">
+		<h3>Preview</h3>
+		<div class="prevbig"><iframe id="preview"></iframe></div>
+		<div class="btns">
+			<button id="open-dash">Open dashboard</button>
+			<button class="alt" id="open-demo">Open with demo data</button>
+		</div>
+		<div class="url"><input readonly id="dash-url" /><button id="dash-copy">Copy</button></div>
+		<div id="https-row" hidden>
+			<p class="note">For the iCUE web widget (https only):</p>
+			<div class="url"><input readonly id="dash-url-tls" /><button id="dash-copy-tls">Copy</button></div>
+			<div class="btns" id="https-trust-row" style="margin-top:6px"><button class="alt" id="https-trust">Ask Windows to trust the certificate again</button><span class="note" style="margin:0">If iCUE or Chrome shows a certificate warning.</span></div>
+			<p class="warnnote" id="https-off" hidden>Turn on <b>Also serve them at https://localhost:2944</b> in the Telemetry Link key's settings for this address to work.</p>
+		</div>
+		<h3 style="margin-top:18px">Themes <span class="note" id="theme-for"></span></h3>
+		<div class="themes">
+			<label>Panel style</label><select class="wide" id="t-style"><option value="blended">Blended (one surface)</option><option value="cards">Cards (separate boxes)</option></select>
+			<label>Dashboard</label><select class="wide" id="t-dash"></select>
+			<label>Dashboard, second</label><select class="wide" id="t-dashAlt"></select>
+			<label>Use the second theme</label><select class="wide" id="t-when"></select>
+			<label class="hrs">Hours</label><span class="hrs">from <select id="t-from"></select> to <select id="t-to"></select></span>
+		</div>
+		<p class="note">The second theme takes over while the situation lasts (combat holds it 10 s after the last warning), for example Red Light at night or Hazard in combat. A Page controls panel on the dashboard can also switch it by tap. Each layout keeps its own themes.</p>
+	</div>
+</div>
+
+<h2>SHIP DETAILS</h2>
+<div class="card" style="max-width:1100px">
+	<div style="display:flex;gap:16px;align-items:flex-start">
+		<a href="https://fleetyards.net/" target="_blank" rel="noopener"><img src="https://fleetyards.net/media/fleetyards-icon-128.png" alt="FleetYards.net" width="56" height="56" /></a>
+		<div style="flex:1">
+			<h3 style="margin-top:0">Ship details from <a href="https://fleetyards.net/" target="_blank" rel="noopener" style="color:#4fb3ff">FleetYards.net</a></h3>
+			<p class="note" style="margin-top:0" id="fy-status">Checking…</p>
+			<div class="btns">
+				<button class="alt" id="fy-refresh">Update ship list now</button>
+				<button id="fy-dl">Download ship pictures for my own use</button>
+				<button class="alt" id="fy-del">Delete the pictures</button>
+			</div>
+			<p class="note">Turn on <b>Ship details</b> in the Telemetry Link key's settings. SeatDeck then downloads FleetYards' public list of every ship, keeps it on this PC and refreshes it weekly; nothing from the game is sent. It adds key items (model, maker, role, crew, cargo, speed) and a <b>Ship details</b> panel for the dashboard and OBS.</p>
+			<p class="note"><b>Pictures</b> are optional and never come with SeatDeck: the button downloads every ship's top view (a few MB) onto this PC, so FleetYards never learns which ship you fly. Ship renders belong to Cloud Imperium; FleetYards allows them for private, non-commercial use. SeatDeck is not affiliated with FleetYards.net or Cloud Imperium.</p>
+		</div>
+	</div>
+</div>
+
+<h2>OBS WIDGETS</h2>
+<p class="sub">Copy a URL into an OBS Browser Source and set the width and height shown.</p>
+<div class="themes" style="max-width:760px;margin-bottom:16px">
+	<label>OBS widgets theme</label><select class="wide" id="t-obs"></select>
+	<label>Second theme</label><select class="wide" id="t-obsAlt"></select>
+	<label>Use the second theme</label><select class="wide" id="t-owhen"></select>
+	<label class="ohrs">Hours</label><span class="hrs ohrs">from <select id="t-ofrom"></select> to <select id="t-oto"></select></span>
+</div>
+<div class="opts">
+	<label>Background
+		<select id="bg"><option value="">Transparent</option><option value="green">Green screen</option><option value="dark">Dark</option></select></label>
+	<label><input type="checkbox" id="panel" checked /> Panel behind each widget</label>
+</div>
+<div class="grid" id="grid"></div>
+<div class="how">
+	<b>Session:</b> stats and the landing rating count from when the feed started.
+	<button id="reset">Reset session</button> <span id="reset-ok"></span><br />
+	<b>Options you can add to any URL:</b> <code>&amp;show=combat,landing,ship,foot</code> shows the widget only in those situations;
+	<code>&amp;bg=green</code> / <code>&amp;bg=dark</code>; <code>&amp;panel=0</code>. Alerts: <code>&amp;events=missile,hit,landed</code> limits which
+	alerts pop up (missile, hit, prox, shields, landed, crash, eject, downed, takeoff, gear, power, cm, oxygen, seat, unseat). Stats: <code>&amp;uec=1</code> shows aUEC earned.<br />
+</div>
+<div class="card" id="director" style="margin-top:18px;max-width:1100px">
+	<h3>Scene director — switch OBS scenes automatically</h3>
+	<p style="color:#9fb3c4;margin:4px 0 12px">Type the exact names of your OBS scenes (leave a box empty to never switch for that situation).
+	The director switches when a situation lasts 1.5 seconds. Situations: <b>On foot</b> (not in a seat), <b>Flying</b> (in a seat),
+	<b>Landing</b> (gear down and below 150 m), <b>Combat</b> (hit, missile or proximity warning in the last 20 s; wins over the others).</p>
+	<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+		<label>On foot<br /><input data-scene="foot" placeholder="e.g. On Foot" /></label>
+		<label>Flying<br /><input data-scene="ship" placeholder="e.g. Cockpit" /></label>
+		<label>Landing<br /><input data-scene="landing" placeholder="e.g. Landing" /></label>
+		<label>Combat<br /><input data-scene="combat" placeholder="e.g. Combat" /></label>
+	</div>
+	<div class="url"><input readonly id="director-url" /><button id="director-copy">Copy</button></div>
+	<ol style="color:#9fb3c4;line-height:1.6;margin:12px 0 0 18px;padding:0">
+		<li>In OBS, open one of those scenes and add a <b>Browser</b> source named <i>SeatDeck Director</i>. Leave <i>Local file</i> unticked and paste the URL above. Width 420, height 70.</li>
+		<li>In the same Properties window, set <b>Page permissions</b> to <b>Advanced access to OBS (Change scenes, ...)</b>.</li>
+		<li>Untick <b>Shutdown source when not visible</b> and <b>Refresh browser when scene becomes active</b>, then OK.</li>
+		<li>Add the same source to each of the other scenes: Sources → + → Browser → <b>Add Existing</b> → <i>SeatDeck Director</i>.</li>
+		<li>Hide it on screen if you like (click the eye icon) — it keeps working while hidden.</li>
+	</ol>
+	<p style="color:#9fb3c4;margin:10px 0 0">Scene names must match exactly (capitals and spaces). If you switch scenes by hand, the director leaves you alone until the situation changes again.</p>
+</div>
+<div class="how">
+	<b>In OBS:</b> Sources → + → Browser. Leave <i>Local file</i> unticked, paste the URL, set Width and Height to the size shown,
+	and tick <i>Shutdown source when not visible</i> if you like. Transparent backgrounds need no filter; for the green-screen version,
+	add a Chroma Key filter. The overlays show live data only while the <b>Dashboard feed</b> is ticked in SeatDeck's Telemetry Link
+	settings and Stream Deck is running.
+</div>
+<script src="overlay.js"></script>
+<script>
+	const grid = document.getElementById("grid");
+	function url(id, demo) {
+		const p = new URLSearchParams({ w: id });
+		const bg = document.getElementById("bg").value; if (bg) p.set("bg", bg);
+		if (!document.getElementById("panel").checked) p.set("panel", "0");
+		if (demo) { p.set("demo", ""); const t = document.getElementById("t-obs")?.value; if (t && t !== "mfd") p.set("theme", t); }
+		return `${location.origin}/overlay.html?${p}`.replace(/=$/, "").replace(/=&/g, "&");
+	}
+	function render() {
+		grid.innerHTML = "";
+		for (const [id, w] of Object.entries(window.SC_WIDGETS)) {
+			if (id === "director" || w.dashOnly) continue; // director has its own setup card below; touch panels are dashboard-only
+			const card = document.createElement("div");
+			card.className = "card";
+			card.innerHTML = `<h3>${w.name}</h3><div class="prev"><iframe src="${url(id, true)}"></iframe></div>
+				<div class="url"><input readonly value="${url(id, false)}" /><button>Copy</button></div>
+				<div class="size">OBS size: ${w.w} × ${w.h} (any size with the same shape works)</div>`;
+			card.querySelector("button").onclick = (e) => { const i = card.querySelector("input"); i.select(); navigator.clipboard?.writeText(i.value); e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1200); };
+			grid.appendChild(card);
+		}
+	}
+	document.getElementById("reset").onclick = async () => { const r = await fetch("/session/reset", { method: "POST" }).catch(() => null); document.getElementById("reset-ok").textContent = r && r.ok ? "Session reset" : "Feed not reachable"; };
+	const dirUrl = () => {
+		const p = new URLSearchParams({ w: "director" });
+		document.querySelectorAll("[data-scene]").forEach((i) => i.value.trim() && p.set(i.dataset.scene, i.value.trim()));
+		document.getElementById("director-url").value = `${location.origin}/overlay.html?${p.toString().replace(/\+/g, "%20")}`;
+	};
+	document.querySelectorAll("[data-scene]").forEach((i) => (i.oninput = dirUrl)); dirUrl();
+	document.getElementById("director-copy").onclick = (e) => { const i = document.getElementById("director-url"); i.select(); navigator.clipboard?.writeText(i.value); e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1200); };
+	// ---- dashboard builder: layouts per output (Web, iCUE) and mode (Normal, Mining, Salvage, Combat)
+	const DEFAULT = ["lights:w", "ship:m", "vitals:m", "speed:s", "altitude:s", "gload:s", "heart:s", "landing:s", "stats:s", "combat:w"].map((x) => { const [id, size] = x.split(":"); return { id, size }; });
+	const SKIP = new Set(["director", "alerts", "buttons"]);
+	const MODES = ["mining", "salvage", "combat"];
+	const MODE_TEXT = { mining: "mining mode", salvage: "salvage mode", combat: "combat, turret or missile mode" };
+	const clone = (o) => JSON.parse(JSON.stringify(o));
+	const freshLayout = () => ({ v: 1, panels: clone(DEFAULT), alerts: true, theme: { style: "blended", dash: "mfd" } });
+	// Mining and Salvage start on (as copies of Normal); Combat stays off until the user ticks it.
+	const freshProfile = () => { const n = freshLayout(); return { modes: { mining: { auto: true }, salvage: { auto: true } }, layouts: { normal: n, mining: clone(n), salvage: clone(n) } }; };
+	let store = { v: 2, icue: false, obs: { obs: "mfd" }, outputs: { web: freshProfile() } };
+	let out = "web", mode = "normal";
+	let model = [], acts = [], actsBy = new Map();
+	const rowsEl = document.getElementById("rows");
+	const $ = (id) => document.getElementById(id);
+	const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+	const prof = () => store.outputs[out] || (store.outputs[out] = freshProfile());
+	const modeOn = () => mode === "normal" || !!(prof().modes[mode] && prof().layouts[mode]);
+	function setModel(panels) {
+		const used = new Set();
+		model = [];
+		for (const p of panels) {
+			if (p.id === "buttons") model.push({ id: "buttons", on: true, size: p.size || "m", actions: [...(p.actions || [])] });
+			else if (window.SC_WIDGETS[p.id] && !used.has(p.id)) { used.add(p.id); model.push({ id: p.id, on: true, size: p.size }); }
+		}
+		for (const id of Object.keys(window.SC_WIDGETS)) if (!SKIP.has(id) && !used.has(id)) model.push({ id, on: false, size: "s" });
+		drawRows();
+	}
+	// ---- theme selects
+	const fill = (id, none) => { const sel = $(id); if (none) sel.add(new Option("None", "")); for (const [v, n] of window.SC_THEMES) sel.add(new Option(n, v)); };
+	fill("t-dash"); fill("t-dashAlt", true); fill("t-obs"); fill("t-obsAlt", true);
+	for (const id of ["t-when", "t-owhen"]) for (const [v, n] of window.SC_THEME_WHEN) $(id).add(new Option(n, v));
+	for (const id of ["t-from", "t-to", "t-ofrom", "t-oto"]) for (let h = 0; h < 24; h++) $(id).add(new Option(String(h).padStart(2, "0") + ":00", String(h)));
+	const showHours = () => {
+		document.querySelectorAll(".themes > .hrs, .themes > label.hrs").forEach((e) => (e.style.visibility = $("t-when").value === "hours" ? "visible" : "hidden"));
+		document.querySelectorAll(".ohrs").forEach((e) => (e.style.visibility = $("t-owhen").value === "hours" ? "visible" : "hidden"));
+	};
+	function setDashTheme(t) {
+		t = t || {};
+		$("t-style").value = t.style || "blended"; $("t-dash").value = t.dash || "mfd"; $("t-dashAlt").value = t.dashAlt || "";
+		$("t-when").value = t.when || ""; $("t-from").value = String(t.from ?? 20); $("t-to").value = String(t.to ?? 6);
+		showHours();
+	}
+	function dashTheme() {
+		const v = (id) => $(id).value, t = { style: v("t-style"), dash: v("t-dash") };
+		if (v("t-dashAlt")) t.dashAlt = v("t-dashAlt");
+		if (v("t-when")) t.when = v("t-when");
+		if (t.when === "hours") { t.from = Number(v("t-from")); t.to = Number(v("t-to")); }
+		return t;
+	}
+	function setObsTheme(t) {
+		t = t || {};
+		$("t-obs").value = t.obs || "mfd"; $("t-obsAlt").value = t.obsAlt || ""; $("t-owhen").value = t.when || "";
+		$("t-ofrom").value = String(t.from ?? 20); $("t-oto").value = String(t.to ?? 6); showHours();
+	}
+	function obsTheme() {
+		const v = (id) => $(id).value, t = { obs: v("t-obs") };
+		if (v("t-obsAlt")) t.obsAlt = v("t-obsAlt");
+		if (v("t-owhen")) t.when = v("t-owhen");
+		if (t.when === "hours") { t.from = Number(v("t-ofrom")); t.to = Number(v("t-oto")); }
+		return t;
+	}
+	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to"]) $(id).onchange = () => { showHours(); commit(); preview(); };
+	for (const id of ["t-obs", "t-obsAlt", "t-owhen", "t-ofrom", "t-oto"]) $(id).onchange = () => { showHours(); store.obs = obsTheme(); if (id === "t-obs") render(); };
+	// ---- current layout <-> editor
+	const layout = () => ({ v: 1, panels: model.filter((m) => m.on).map(({ id, size, actions }) => (id === "buttons" ? { id, size, actions } : { id, size })), alerts: $("alerts").checked, theme: dashTheme() });
+	function commit() { if (modeOn()) prof().layouts[mode] = layout(); }
+	function loadEditor() {
+		const p = prof(), on = modeOn();
+		document.querySelectorAll("#out-tabs [data-out]").forEach((b) => b.classList.toggle("on", b.dataset.out === out));
+		document.querySelectorAll("#mode-tabs [data-mode]").forEach((b) => { const m = b.dataset.mode; b.classList.toggle("on", m === mode); b.classList.toggle("dim", m !== "normal" && !(p.modes[m] && p.layouts[m])); });
+		$("mode-opts").hidden = mode === "normal";
+		if (mode !== "normal") {
+			$("mode-on").checked = on; $("mode-on-text").textContent = `Use a ${mode[0].toUpperCase() + mode.slice(1)} layout`;
+			const sel = $("mode-auto"); sel.innerHTML = ""; sel.add(new Option(`Automatic: when the game is in ${MODE_TEXT[mode]}`, "1")); sel.add(new Option("Tap only (Page controls panel)", "0"));
+			sel.value = p.modes[mode] && p.modes[mode].auto === false ? "0" : "1"; sel.disabled = !on;
+		}
+		$("editor").style.display = on ? "" : "none"; $("mode-off-note").hidden = on;
+		$("theme-for").textContent = `(${store.icue ? (out === "icue" ? "iCUE" : "Web") + " · " : ""}${mode[0].toUpperCase() + mode.slice(1)})`;
+		document.querySelectorAll(".themes select[id^='t-'], .themes select#t-style").forEach((e) => { if (!/^t-o|t-obs/.test(e.id)) e.disabled = !on; });
+		const l = on ? p.layouts[mode] : p.layouts.normal;
+		$("alerts").checked = l.alerts !== false; setDashTheme(l.theme); setModel(l.panels);
+		urls();
+	}
+	document.querySelectorAll("#out-tabs [data-out]").forEach((b) => (b.onclick = () => { commit(); out = b.dataset.out; loadEditor(); }));
+	document.querySelectorAll("#mode-tabs [data-mode]").forEach((b) => (b.onclick = () => { commit(); mode = b.dataset.mode; loadEditor(); }));
+	$("mode-on").onchange = (e) => {
+		const p = prof();
+		if (e.target.checked) { p.modes[mode] = { auto: true }; p.layouts[mode] = clone(p.layouts.normal); }
+		else { delete p.modes[mode]; delete p.layouts[mode]; }
+		loadEditor();
+	};
+	$("mode-auto").onchange = (e) => { prof().modes[mode] = { auto: e.target.value === "1" }; };
+	$("use-icue").onchange = (e) => {
+		commit(); store.icue = e.target.checked;
+		if (store.icue && !store.outputs.icue) store.outputs.icue = clone(store.outputs.web);
+		if (!store.icue) out = "web";
+		$("out-tabs").hidden = !store.icue; loadEditor();
+	};
+	$("copy-web").onclick = () => { commit(); store.outputs.icue = clone(store.outputs.web); if (out === "icue") loadEditor(); ok("Web layouts copied to iCUE"); };
+	const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+	function actName(a) { const i = actsBy.get(a); return i ? (i.name || [i.label, i.value].filter(Boolean).join(" ") || a) : a; }
+	function actOptions() {
+		const groups = new Map();
+		for (const a of acts) { const g = a.section || "More game actions"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+		let h = `<option value="">+ Add action…</option>`;
+		for (const [g, list] of groups) h += `<optgroup label="${esc(g)}">` + list.map((a) => `<option value="${esc(a.action)}">${a.available ? "● " : "○ "}${esc(a.name || a.action)}${a.hold ? " (hold)" : ""}</option>`).join("") + `</optgroup>`;
+		return h;
+	}
+	function drawRows() {
+		rowsEl.innerHTML = "";
+		model.forEach((m, i) => {
+			const r = document.createElement("div"); r.className = "r" + (m.on ? "" : " off") + (m.id === "buttons" ? " bt" : "");
+			const name = m.id === "buttons" ? `Touch buttons <span class="note">(${m.actions.length}/12)</span>` : esc(window.SC_WIDGETS[m.id].name);
+			r.innerHTML = `${m.id === "buttons" ? `<button class="del" aria-label="Remove panel" title="Remove panel" style="padding:2px 6px;background:#5a2a2a">✕</button>` : `<input type="checkbox" ${m.on ? "checked" : ""} aria-label="Show" />`}
+				<span>${name}</span>
+				<select aria-label="Size"><option value="s">S</option><option value="m">M (wide)</option><option value="l">L (big)</option><option value="w">Wide row</option></select>
+				<span><button aria-label="Move up" class="up">▲</button><button aria-label="Move down" class="dn">▼</button></span>`;
+			r.querySelector("select").value = m.size;
+			if (m.id === "buttons") {
+				r.querySelector(".del").onclick = () => { model.splice(i, 1); drawRows(); };
+				const box = document.createElement("div"); box.className = "acts";
+				box.innerHTML = m.actions.map((a, k) => `<span class="chip${actsBy.get(a) && !actsBy.get(a).available ? " na" : ""}" data-k="${k}" title="Remove">${esc(actName(a))} ✕</span>`).join("") +
+					(m.actions.length < 12 ? `<select class="add">${actOptions()}</select>` : "") + (acts.length ? "" : `<span class="note" style="margin:0">Turn on the dashboard feed in SeatDeck to list actions.</span>`);
+				box.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { m.actions.splice(Number(c.dataset.k), 1); drawRows(); }));
+				const add = box.querySelector(".add"); if (add) add.onchange = () => { if (add.value && !m.actions.includes(add.value)) m.actions.push(add.value); drawRows(); };
+				r.appendChild(box);
+			} else r.querySelector("input").onchange = (e) => { m.on = e.target.checked; drawRows(); };
+			r.querySelector("select").onchange = (e) => { m.size = e.target.value; commit(); preview(); };
+			r.querySelector(".up").onclick = () => { if (i > 0) { [model[i - 1], model[i]] = [model[i], model[i - 1]]; drawRows(); } };
+			r.querySelector(".dn").onclick = () => { if (i < model.length - 1) { [model[i + 1], model[i]] = [model[i], model[i + 1]]; drawRows(); } };
+			rowsEl.appendChild(r);
+		});
+		commit(); preview();
+	}
+	$("add-buttons").onclick = () => { model.unshift({ id: "buttons", on: true, size: "m", actions: [] }); drawRows(); };
+	let pvTimer;
+	function preview() {
+		clearTimeout(pvTimer);
+		const l = modeOn() ? layout() : prof().layouts.normal;
+		pvTimer = setTimeout(() => { $("preview").src = `/dashboard.html?demo&layout=${encodeURIComponent(b64(l))}`; }, 250);
+	}
+	$("alerts").onchange = () => { commit(); preview(); };
+	let httpsPort = null;
+	function urls() {
+		$("dash-url").value = `${location.origin.replace("https://localhost:2944", "http://127.0.0.1:2943")}/dashboard.html`;
+		$("https-row").hidden = !store.icue;
+		$("dash-url-tls").value = `https://localhost:${httpsPort || 2944}/dashboard.html?profile=icue`;
+		$("https-off").hidden = !!httpsPort;
+		$("https-trust-row").hidden = !httpsPort;
+	}
+	const copier = (inputId) => (e) => { const i = $(inputId); i.select(); navigator.clipboard?.writeText(i.value); e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1200); };
+	$("dash-copy").onclick = copier("dash-url");
+	$("dash-copy-tls").onclick = copier("dash-url-tls");
+	$("open-dash").onclick = () => open(out === "icue" ? "/dashboard.html?profile=icue" : "/dashboard.html", "_blank");
+	$("open-demo").onclick = () => open(`/dashboard.html?demo&layout=${encodeURIComponent(b64(modeOn() ? layout() : prof().layouts.normal))}`, "_blank");
+	const ok = (t) => { const e = $("save-ok"); e.textContent = t; setTimeout(() => (e.textContent = ""), 3000); };
+	const post = (body) => fetch("/layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.ok).catch(() => false);
+	$("save").onclick = async () => {
+		commit(); store.obs = obsTheme();
+		const body = clone(store); if (!body.icue) delete body.outputs.icue;
+		ok((await post(body)) ? "Saved" : "Could not save: is SeatDeck running with the feed on?");
+	};
+	$("https-trust").onclick = async () => {
+		const r = await fetch("/https/trust", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
+		ok(r && r.ok ? "Windows will ask on the desktop: choose Yes" : "Turn on the https option in SeatDeck first");
+	};
+	$("reset-layout").onclick = async () => {
+		if (!confirm("Back to the default layout?\n\nThis deletes ALL saved dashboard layouts (Web and iCUE, Normal, Mining, Salvage and Combat), their themes and the OBS theme.")) return;
+		if (!(await post({ reset: true }))) return ok("Could not reach SeatDeck");
+		store = { v: 2, icue: false, obs: { obs: "mfd" }, outputs: { web: freshProfile() } }; out = "web"; mode = "normal";
+		$("use-icue").checked = false; $("out-tabs").hidden = true; setObsTheme(store.obs); loadEditor(); render(); ok("Back to the default");
+	};
+	Promise.all([
+		fetch("/actions", { cache: "no-store" }).then((r) => r.json()).then((d) => { acts = d.actions || []; actsBy = new Map(acts.map((a) => [a.action, a])); }).catch(() => {}),
+		fetch("/layout", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
+		fetch("/info", { cache: "no-store" }).then((r) => r.json()).then((d) => (httpsPort = d.https)).catch(() => {}),
+	]).then(([, d]) => {
+		if (d && d.store) store = d.store;
+		if (store.icue && !store.outputs.icue) store.outputs.icue = clone(store.outputs.web);
+		$("use-icue").checked = !!store.icue; $("out-tabs").hidden = !store.icue;
+		setObsTheme(store.obs); loadEditor(); render();
+	});
+
+	// ---- FleetYards
+	async function fyStatus() {
+		let st; try { st = await (await fetch("/fleetyards", { cache: "no-store" })).json(); } catch (_) { st = null; }
+		const el = $("fy-status"), on = st && st.enabled;
+		["fy-refresh", "fy-dl", "fy-del"].forEach((id) => ($(id).disabled = !on || (st.job && st.job.running)));
+		if (!st) el.textContent = "SeatDeck isn't reachable.";
+		else if (!on) el.textContent = "Off. Turn on Ship details in the Telemetry Link key's settings.";
+		else {
+			const when = st.fetchedAt ? new Date(st.fetchedAt).toLocaleDateString() : "not yet";
+			let t = `${st.ships} ships (updated ${when}) · ${st.pictures} pictures on this PC`;
+			if (st.job && st.job.running) t += ` · downloading pictures ${st.job.done} / ${st.job.total}…`;
+			else if (st.job && st.job.error) t += ` · ${st.job.error}`;
+			el.textContent = t;
+		}
+		$("fy-del").disabled = $("fy-del").disabled || !(st && st.pictures);
+		return st;
+	}
+	const fyPost = (u) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+	$("fy-refresh").onclick = async () => { await fyPost("/fleetyards/refresh"); setTimeout(fyStatus, 4000); };
+	$("fy-dl").onclick = async () => { await fyPost("/fleetyards/images/download"); fyStatus(); };
+	$("fy-del").onclick = async () => { if (confirm("Delete the downloaded ship pictures from this PC?")) { await fyPost("/fleetyards/images/delete"); setTimeout(fyStatus, 500); } };
+	fyStatus(); setInterval(fyStatus, 3000);
+
+	document.getElementById("bg").onchange = render;
+	document.getElementById("panel").onchange = render;
+</script>
+</body>
+</html>

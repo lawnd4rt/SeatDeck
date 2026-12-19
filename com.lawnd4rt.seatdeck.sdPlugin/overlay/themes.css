@@ -1,0 +1,191 @@
+/*
+ * SeatDeck themes. Each theme only sets the variables defined in overlay.css (plus a few extras per theme).
+ * All original designs: no game, studio or franchise artwork, logos or trade dress.
+ * Fonts: SIL Open Font License (see fonts/OFL-*.txt).
+ */
+@font-face { font-family: "Plex Sans"; font-weight: 400; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 600 700; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500 700; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-weight: 100 900; src: url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: VT323; font-weight: 100 900; src: url(fonts/vt323-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Antonio; font-weight: 100 600; src: url(fonts/antonio-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Antonio; font-weight: 700 900; src: url(fonts/antonio-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Oswald; font-weight: 100 600; src: url(fonts/oswald-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Oswald; font-weight: 700 900; src: url(fonts/oswald-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 100 500; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 600 900; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Rajdhani; font-weight: 500; src: url(fonts/rajdhani-latin-500-normal.woff2) format("woff2"); }
+
+[data-theme] { font-synthesis: none; }
+
+/* Bureau: quiet office minimalism. Pale walls, soft green-teal text, nothing glows. */
+[data-theme="bureau"] {
+	--ok: #2f8a6e; --warn: #b7791f; --bad: #c0392b; --off: #9aa5a0; --info: #2b7a78; --idle: #c8d0cb; --text: #1e2b29; --dim: #6c7a76;
+	--line: rgba(30, 60, 55, 0.18); --grid: rgba(30, 60, 55, 0.1); --track: rgba(30, 60, 55, 0.1);
+	--panel-bg: rgba(250, 251, 247, 0.94); --panel-border: 1px; --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); --radius: 4px;
+	--chip-bg: rgba(255, 255, 255, 0.7); --chip-solid: #f4f6f2; --chip-radius: 3px; --chip-border: 1.5px; --lamp-glow: none;
+	--font-head: "Plex Sans", "Segoe UI", sans-serif; --font-body: "Plex Sans", "Segoe UI", sans-serif;
+	--head-weight: 400; --head-ls: 2px; --big-weight: 600; --line-w: 2; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: linear-gradient(180deg, #e4e9e3 0%, #d9e0d9 100%);
+}
+[data-theme="bureau"] body:not(.panels) .panel { text-shadow: none; }
+
+/* Bureau Dark: the same quiet minimalism after hours. Charcoal green, soft teal, nothing glows. */
+[data-theme="bureau-dark"] {
+	--ok: #5cc29a; --warn: #d9a441; --bad: #e0675a; --off: #56625e; --info: #5fb8ad; --idle: #26302d; --text: #dbe5e0; --dim: #8a9a94;
+	--line: rgba(200, 225, 215, 0.14); --grid: rgba(200, 225, 215, 0.08); --track: rgba(200, 225, 215, 0.09);
+	--panel-bg: rgba(27, 35, 33, 0.94); --panel-border: 1px; --panel-shadow: none; --radius: 4px;
+	--chip-bg: rgba(255, 255, 255, 0.03); --chip-solid: #1b2321; --chip-radius: 3px; --chip-border: 1.5px; --lamp-glow: none;
+	--font-head: "Plex Sans", "Segoe UI", sans-serif; --font-body: "Plex Sans", "Segoe UI", sans-serif;
+	--head-weight: 400; --head-ls: 2px; --big-weight: 600; --line-w: 2; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: linear-gradient(180deg, #151c1a 0%, #101614 100%);
+}
+
+/* Vector: thin bright lines on black, like a wireframe targeting display. */
+[data-theme="vector"] {
+	--ok: #39ff88; --warn: #ffd23f; --bad: #ff3b3b; --off: #3e6b55; --info: #3cf2ff; --idle: #1d3a2d; --text: #c8ffe6; --dim: #5fbf96;
+	--line: rgba(60, 242, 255, 0.55); --grid: rgba(57, 255, 136, 0.12); --track: rgba(57, 255, 136, 0.12);
+	--panel-bg: rgba(0, 6, 4, 0.6); --panel-border: 1px; --radius: 0px;
+	--chip-bg: transparent; --chip-solid: #000; --chip-radius: 0px; --chip-border: 1px;
+	--lamp-glow: 0 0 8px -2px currentColor;
+	--font-head: "Share Tech Mono", monospace; --font-body: "Share Tech Mono", monospace;
+	--head-weight: 400; --head-ls: 4px; --big-weight: 400; --line-w: 1.5; --glow-blur: 8; --glow-blur-px: 4px;
+	--page-bg: #000;
+}
+[data-theme="vector"] body.panels .panel { background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+	background-size: 18px 1px, 1px 18px; background-repeat: no-repeat; background-position: 6px 6px, 6px 6px; }
+
+/* Command: starship bridge console. Soft rounded colour blocks, tall condensed type on black. */
+[data-theme="command"] {
+	--ok: #9fd18b; --warn: #ffb35c; --bad: #ff6b5e; --off: #6d6a80; --info: #a9a3ff; --idle: #2c2a3a; --text: #ffe3c2; --dim: #c9a37e;
+	--line: rgba(255, 179, 92, 0.0); --grid: rgba(169, 163, 255, 0.14); --track: rgba(255, 227, 194, 0.12);
+	--panel-bg: #0b0a10; --panel-border: 0px; --radius: 26px;
+	--panel-shadow: inset 14px 0 0 0 #e8944a;
+	--chip-bg: rgba(255, 227, 194, 0.06); --chip-solid: #0b0a10; --chip-radius: 18px; --chip-border: 3px; --lamp-glow: none;
+	--font-head: Antonio, Oswald, sans-serif; --font-body: Antonio, Oswald, sans-serif;
+	--head-weight: 600; --head-ls: 3px; --big-weight: 700; --line-w: 3; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: #000;
+}
+[data-theme="command"] .panel { padding-left: 32px !important; }
+
+/* Amber CRT: phosphor amber on dark glass with scan lines. */
+[data-theme="amber"] {
+	--ok: #ffb000; --warn: #ffd27a; --bad: #ff5a1f; --off: #6e4a00; --info: #ffc240; --idle: #3a2700; --text: #ffcc66; --dim: #b07d1a;
+	--line: rgba(255, 176, 0, 0.35); --grid: rgba(255, 176, 0, 0.12); --track: rgba(255, 176, 0, 0.14);
+	--panel-bg: rgba(18, 10, 0, 0.85); --panel-border: 1px; --radius: 10px;
+	--chip-bg: rgba(255, 176, 0, 0.05); --chip-solid: #120a00; --chip-radius: 4px; --chip-border: 2px;
+	--lamp-glow: 0 0 12px -3px currentColor, inset 0 0 12px -6px currentColor;
+	--font-head: VT323, monospace; --font-body: VT323, monospace;
+	--head-weight: 400; --head-ls: 3px; --big-weight: 400; --line-w: 2.5; --glow-blur: 12; --glow-blur-px: 6px;
+	--page-bg: radial-gradient(ellipse at 50% 40%, #1c1100 0%, #070400 75%);
+}
+[data-theme="amber"] .panel { text-shadow: 0 0 6px rgba(255, 176, 0, 0.55); }
+[data-theme="amber"] body.panels .panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+	background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px); }
+[data-theme="amber"] .title, [data-theme="amber"] .tbtn b, [data-theme="amber"] .lamp b { font-size: 120%; }
+
+/* Blueprint: white ink on drafting blue with a fine grid. */
+[data-theme="blueprint"] {
+	--ok: #b9f6ca; --warn: #ffe082; --bad: #ff8a80; --off: #7f9cc4; --info: #ffffff; --idle: #2a5b94; --text: #ffffff; --dim: #b8cdea;
+	--line: rgba(255, 255, 255, 0.7); --grid: rgba(255, 255, 255, 0.18); --track: rgba(255, 255, 255, 0.16);
+	--panel-bg: rgba(16, 66, 128, 0.88); --panel-border: 1.5px; --radius: 0px;
+	--chip-bg: transparent; --chip-solid: #104280; --chip-radius: 0px; --chip-border: 1.5px; --lamp-glow: none;
+	--font-head: "Plex Mono", monospace; --font-body: "Plex Mono", monospace;
+	--head-weight: 400; --head-ls: 2px; --big-weight: 600; --line-w: 1.5; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px, #0c3a72;
+}
+[data-theme="blueprint"] body.panels .panel { background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 20px 20px; }
+[data-theme="blueprint"] body:not(.panels) .panel { text-shadow: 0 0 3px #0c3a72, 0 0 8px #0c3a72; }
+
+/* Kneeboard: pilot's paper checklist. Ink on warm paper, ruled lines. */
+[data-theme="kneeboard"] {
+	--ok: #1d6b3a; --warn: #a65d00; --bad: #b3261e; --off: #9b937f; --info: #1f3f77; --idle: #d8cfb6; --text: #23211c; --dim: #6d6655;
+	--line: rgba(35, 33, 28, 0.35); --grid: rgba(31, 63, 119, 0.14); --track: rgba(35, 33, 28, 0.1);
+	--panel-bg: #f3ecd8; --panel-border: 1px; --panel-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); --radius: 3px;
+	--chip-bg: rgba(255, 255, 255, 0.35); --chip-solid: #f3ecd8; --chip-radius: 2px; --chip-border: 2px; --lamp-glow: none;
+	--font-head: "Plex Mono", monospace; --font-body: "Plex Sans", sans-serif;
+	--head-weight: 600; --head-ls: 1px; --big-weight: 600; --line-w: 2; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: #3b3a36;
+}
+[data-theme="kneeboard"] body.panels .panel { background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(31, 63, 119, 0.12) 27px 28px); }
+[data-theme="kneeboard"] body:not(.panels) .panel { text-shadow: 0 0 3px #f3ecd8, 0 0 8px #f3ecd8; }
+
+/* Red Light: night-vision friendly. Only dim reds, no bright white anywhere. */
+[data-theme="redlight"] {
+	--ok: #c62828; --warn: #ff5252; --bad: #ff1744; --off: #4a1414; --info: #e53935; --idle: #2a0b0b; --text: #ef5350; --dim: #8e2a2a;
+	--line: rgba(198, 40, 40, 0.35); --grid: rgba(198, 40, 40, 0.14); --track: rgba(198, 40, 40, 0.14);
+	--panel-bg: rgba(8, 0, 0, 0.9); --panel-border: 1px; --radius: 10px;
+	--chip-bg: rgba(0, 0, 0, 0.5); --chip-solid: #080000; --chip-radius: 8px; --chip-border: 2px; --lamp-glow: none;
+	--line-w: 2.5; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: #000;
+}
+[data-theme="redlight"] .lamp.on, [data-theme="redlight"] .tbtn.done { filter: brightness(1.15); }
+
+/* Glass: frosted translucent cards, soft light. */
+[data-theme="glass"] {
+	--ok: #6ee7b7; --warn: #fcd34d; --bad: #fb7185; --off: #94a3b8; --info: #93c5fd; --idle: #334155; --text: #f8fafc; --dim: #cbd5e1;
+	--line: rgba(255, 255, 255, 0.28); --grid: rgba(255, 255, 255, 0.1); --track: rgba(255, 255, 255, 0.16);
+	--panel-bg: rgba(255, 255, 255, 0.09); --panel-border: 1px; --panel-blur: blur(14px) saturate(1.3);
+	--panel-shadow: 0 8px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25); --radius: 22px;
+	--chip-bg: rgba(255, 255, 255, 0.08); --chip-solid: rgba(30, 41, 59, 0.85); --chip-radius: 14px; --chip-border: 1.5px;
+	--lamp-glow: 0 0 16px -6px currentColor;
+	--font-head: "Plex Sans", "Segoe UI", sans-serif; --font-body: "Plex Sans", "Segoe UI", sans-serif;
+	--head-weight: 400; --head-ls: 2px; --big-weight: 600; --line-w: 2.5; --glow-blur: 6; --glow-blur-px: 4px;
+	--page-bg: radial-gradient(circle at 20% 20%, #3b4f7a 0%, transparent 45%), radial-gradient(circle at 80% 70%, #5b3b7a 0%, transparent 45%), #141a2b;
+}
+
+/* Hazard: industrial yellow and black, stencil-style condensed type. */
+[data-theme="hazard"] {
+	--ok: #7ed957; --warn: #ffcc00; --bad: #ff3b30; --off: #6b6b5e; --info: #ffcc00; --idle: #2b2b24; --text: #f2f2e6; --dim: #b5b29a;
+	--line: rgba(255, 204, 0, 0.6); --grid: rgba(255, 204, 0, 0.12); --track: rgba(255, 255, 255, 0.12);
+	--panel-bg: #1a1a16; --panel-border: 2px; --radius: 2px;
+	--chip-bg: #11110e; --chip-solid: #11110e; --chip-radius: 2px; --chip-border: 3px; --lamp-glow: none;
+	--font-head: Oswald, sans-serif; --font-body: Oswald, sans-serif;
+	--head-weight: 600; --head-ls: 2px; --big-weight: 700; --line-w: 3; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: #0d0d0b;
+}
+[data-theme="hazard"] body.panels .panel { border-top-width: 12px;
+	border-image: repeating-linear-gradient(-45deg, #ffcc00 0 14px, #11110e 14px 28px) 12 0 0 0 / 12px 2px 2px 2px stretch; }
+[data-theme="hazard"] .title { color: var(--warn); }
+
+/* Neon: synthwave night drive. Magenta and cyan glow on deep purple. */
+[data-theme="neon"] {
+	--ok: #2bffb1; --warn: #ffd319; --bad: #ff2a6d; --off: #6b4f8a; --info: #05d9e8; --idle: #2d1b4e; --text: #f5e9ff; --dim: #c59bff;
+	--line: rgba(255, 42, 109, 0.55); --grid: rgba(5, 217, 232, 0.14); --track: rgba(197, 155, 255, 0.16);
+	--panel-bg: rgba(20, 8, 40, 0.78); --panel-border: 1.5px; --panel-shadow: 0 0 18px -6px rgba(255, 42, 109, 0.8), inset 0 0 22px -12px rgba(5, 217, 232, 0.7); --radius: 12px;
+	--chip-bg: rgba(0, 0, 0, 0.35); --chip-solid: #140828; --chip-radius: 10px; --chip-border: 2px;
+	--lamp-glow: 0 0 14px -2px currentColor, inset 0 0 14px -6px currentColor;
+	--line-w: 3; --glow-blur: 16; --glow-blur-px: 8px;
+	--page-bg: linear-gradient(180deg, #12002b 0%, #2a0845 55%, #3d0a4f 100%);
+}
+[data-theme="neon"] .big, [data-theme="neon"] .lamp b, [data-theme="neon"] .tbtn b { text-shadow: 0 0 10px currentColor; }
+
+/* High Contrast: maximum legibility. Black, white, yellow; thick borders; no glow or transparency. */
+[data-theme="contrast"] {
+	--ok: #00ff66; --warn: #ffff00; --bad: #ff3333; --off: #9a9a9a; --info: #00e5ff; --idle: #333333; --text: #ffffff; --dim: #e0e0e0;
+	--line: #ffffff; --grid: rgba(255, 255, 255, 0.3); --track: #444444;
+	--panel-bg: #000000; --panel-border: 3px; --radius: 6px;
+	--chip-bg: #000000; --chip-solid: #000000; --chip-radius: 6px; --chip-border: 4px; --lamp-glow: none;
+	--font-head: Atkinson, "Segoe UI", sans-serif; --font-body: Atkinson, "Segoe UI", sans-serif;
+	--head-weight: 700; --head-ls: 1px; --big-weight: 700; --line-w: 4; --glow-blur: 0; --glow-blur-px: 0px;
+	--page-bg: #000000;
+}
+[data-theme="contrast"] .title { color: #ffffff; }
+[data-theme="contrast"] .lamp.on, [data-theme="contrast"] .tbtn.done { background: currentColor; }
+[data-theme="contrast"] .lamp.on b, [data-theme="contrast"] .lamp.on span, [data-theme="contrast"] .tbtn.done b, [data-theme="contrast"] .tbtn.done span { color: #000; }
+
+/* Page header on the dashboard for the paper themes. */
+[data-theme="kneeboard"] header { color: #b9b19a; } [data-theme="kneeboard"] header b { color: #f3ecd8; }
+
+/* Blended dashboard: theme decorations go on the shared surface, not on each panel. */
+[data-theme="hazard"] body.blended main { border-top: 12px solid; border-image: repeating-linear-gradient(-45deg, #ffcc00 0 14px, #11110e 14px 28px) 12 0 0 0 / 12px 2px 2px 2px stretch; }
+[data-theme="hazard"] body.blended.panels .panel { border-image: none !important; }
+[data-theme="command"] body.blended main { box-shadow: inset 14px 0 0 0 #e8944a; padding-left: 14px; }
+[data-theme="command"] body.blended .panel { padding-left: 20px !important; }
+[data-theme="vector"] body.blended.panels .panel, [data-theme="blueprint"] body.blended.panels .panel, [data-theme="kneeboard"] body.blended.panels .panel { background-image: none !important; }
+[data-theme="blueprint"] body.blended main { background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 20px 20px; }
+[data-theme="kneeboard"] body.blended main { background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(31, 63, 119, 0.12) 27px 28px); }
+[data-theme="amber"] body.blended main::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px); }
+[data-theme="amber"] body.blended main { position: relative; }
+[data-theme="amber"] body.blended.panels .panel::after { display: none; }

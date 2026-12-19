@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+	<head lang="en">
+		<title>SeatDeck Settings</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Star Citizen folder">
+			<sdpi-textfield
+				setting="gameFolder"
+				global
+				placeholder="C:\Program Files\Roberts Space Industries\StarCitizen"
+			></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Passphrase">
+			<sdpi-password setting="passphrase" global placeholder="Blank: read from the game's options"></sdpi-password>
+		</sdpi-item>
+		<sdpi-item label="Dashboard &amp; OBS">
+			<sdpi-checkbox setting="dashboardFeed" global label="Share live data with local dashboards and OBS overlays"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="Ship details">
+			<sdpi-checkbox setting="fleetyards" global label="Ship details from FleetYards.net (downloads their public ship list)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="Death counter reset">
+			<sdpi-select setting="deathResetMinutes" global default="60">
+				<option value="0">Only when I reset it</option>
+				<option value="15">After the game is closed 15 min</option>
+				<option value="30">After the game is closed 30 min</option>
+				<option value="60">After the game is closed 1 hour</option>
+				<option value="120">After the game is closed 2 hours</option>
+				<option value="240">After the game is closed 4 hours</option>
+				<option value="480">After the game is closed 8 hours</option>
+				<option value="720">After the game is closed 12 hours</option>
+				<option value="1440">After the game is closed 24 hours</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="https pages">
+			<sdpi-checkbox setting="dashboardHttps" global label="Also serve them at https://localhost:2944 (for the iCUE web widget)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<details>
+				<summary>Help</summary>
+				<p>
+					The folder that contains LIVE, PTU and so on. A channel folder such as ...\StarCitizen\LIVE also works.
+					This setting is shared by every SeatDeck key.
+				</p>
+				<p>
+					Turn on telemetry in the game: Options &gt; Comms, FOIP, VR &amp; Head Tracking &gt; Game Telemetry = Yes.
+					For the command keys also set Game Telemetry Actions = Yes.
+				</p>
+				<p>
+					Passphrase: leave blank. SeatDeck reads the game's passphrase from your game options
+					(user\client\0\Profiles\default\attributes.xml) and picks up a new one when you press Regenerate.
+					Paste one here only if the key shows NO PASS or BAD PASS; a pasted passphrase is used instead of the game's.
+					It is never written to the log.
+				</p>
+				<p>
+					Dashboard feed: off by default. When on, SeatDeck serves the live telemetry at
+					http://127.0.0.1:2943/events for dashboard pages on this PC only (for example a Xeneon Edge page). OBS overlays: open http://127.0.0.1:2943/ in a browser to pick widgets and copy their URLs.
+				</p>
+				<p>
+					https pages: off by default. For apps that only open https pages, such as the iCUE web widget on a Xeneon Edge.
+					SeatDeck makes a certificate for localhost on this PC and Windows asks once whether to trust it. Then use
+					https://localhost:2944/dashboard.html. The certificate can't be used for any other site. Untick to remove it.
+				</p>
+				<p>
+					Ship details: off by default. When on, SeatDeck downloads FleetYards.net's public list of every ship (so FleetYards
+					never learns which one you fly), keeps it on this PC and refreshes it weekly. Nothing from the game is sent.
+					Adds key items (model, maker, role, crew, cargo, speed) and a Ship details panel. Not affiliated with FleetYards.net.
+				</p>
+			</details>
+		</sdpi-item>
+	</body>
+</html>

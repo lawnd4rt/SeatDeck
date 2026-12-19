@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in SeatDeck doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please fill in as much as you can; it makes problems much faster to fix.
+  - type: input
+    id: seatdeck
+    attributes:
+      label: SeatDeck version
+      description: Stream Deck > Preferences > Plugins, or the "Version" line in the plugin's manifest.json.
+      placeholder: 0.25.0
+    validations:
+      required: true
+  - type: input
+    id: streamdeck
+    attributes:
+      label: Stream Deck app version and device
+      placeholder: 7.6.1, Stream Deck XL
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Game channel
+      options: [LIVE, PTU, EPTU, Tech Preview]
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Game version
+      placeholder: 5.0.1
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options: [Stream Deck key, Dial, Dashboard (browser), iCUE / Xeneon Edge widget, OBS overlay, Settings panel, Install or update, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Which key, panel or widget; what you pressed; what it showed. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: "%APPDATA%\\Elgato\\StreamDeck\\Plugins\\com.lawnd4rt.seatdeck.sdPlugin\\logs\\com.lawnd4rt.seatdeck.0.log. The passphrase is never logged."
+      render: text

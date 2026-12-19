@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SeatDeck themes</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#0b0f13;color:#dfe8ef;font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+header{padding:22px 28px 6px} h1{margin:0 0 4px;font-size:22px;letter-spacing:2px} header p{margin:0;color:#8ea3b3}
+.bar{padding:12px 28px;display:flex;gap:8px} button{background:#151c22;color:#dfe8ef;border:1px solid #2a3640;border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit}
+button.on{border-color:#4fc3f7;color:#4fc3f7}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:22px;padding:8px 28px 40px}
+figure{margin:0;background:#121920;border:1px solid #222d36;border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:16/9;cursor:zoom-in}
+figcaption{padding:10px 14px} figcaption code{color:#4fc3f7;margin-left:6px} figcaption span{display:block;color:#8ea3b3;font-size:13px}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:zoom-out} #big img{max-width:96vw;max-height:94vh}
+footer{padding:0 28px 30px;color:#6b7c88;font-size:12px}
+</style></head><body>
+<header><h1>SEATDECK THEMES</h1><p>Built-in dashboard themes with demo data. Theme rules and template: <code>THEME-GUIDE.md</code>, <code>theme-template.css</code>.</p></header>
+<div class="bar"><button id="b" class="on">Blended (default)</button><button id="c">Separate cards</button></div>
+<main>
+<figure data-id="mfd"><img loading="lazy" src="mfd.png" data-b="mfd.png" data-c="mfd-cards.png" alt="MFD (default) theme"><figcaption><b>MFD (default)</b> <code>mfd</code><span>Cockpit glass: translucent dark panels, soft lamp glow, Orbitron and Rajdhani.</span></figcaption></figure>
+<figure data-id="bureau"><img loading="lazy" src="bureau.png" data-b="bureau.png" data-c="bureau-cards.png" alt="Bureau theme"><figcaption><b>Bureau</b> <code>bureau</code><span>Office minimalism, light: no glow, thin borders, Plex Sans.</span></figcaption></figure>
+<figure data-id="bureau-dark"><img loading="lazy" src="bureau-dark.png" data-b="bureau-dark.png" data-c="bureau-dark-cards.png" alt="Bureau Dark theme"><figcaption><b>Bureau Dark</b> <code>bureau-dark</code><span>Bureau on a dark ground.</span></figcaption></figure>
+<figure data-id="vector"><img loading="lazy" src="vector.png" data-b="vector.png" data-c="vector-cards.png" alt="Vector theme"><figcaption><b>Vector</b> <code>vector</code><span>Wireframe display: square corners, thin bright lines, corner ticks.</span></figcaption></figure>
+<figure data-id="command"><img loading="lazy" src="command.png" data-b="command.png" data-c="command-cards.png" alt="Command theme"><figcaption><b>Command</b> <code>command</code><span>Bridge console: big radius, inset accent bar, Antonio condensed.</span></figcaption></figure>
+<figure data-id="amber"><img loading="lazy" src="amber.png" data-b="amber.png" data-c="amber-cards.png" alt="Amber CRT theme"><figcaption><b>Amber CRT</b> <code>amber</code><span>Phosphor terminal: one hue, VT323, scan lines.</span></figcaption></figure>
+<figure data-id="blueprint"><img loading="lazy" src="blueprint.png" data-b="blueprint.png" data-c="blueprint-cards.png" alt="Blueprint theme"><figcaption><b>Blueprint</b> <code>blueprint</code><span>Drafting sheet: white lines on blue over a grid.</span></figcaption></figure>
+<figure data-id="kneeboard"><img loading="lazy" src="kneeboard.png" data-b="kneeboard.png" data-c="kneeboard-cards.png" alt="Kneeboard theme"><figcaption><b>Kneeboard</b> <code>kneeboard</code><span>Paper checklist: light paper, ruled lines, dark ink.</span></figcaption></figure>
+<figure data-id="redlight"><img loading="lazy" src="redlight.png" data-b="redlight.png" data-c="redlight-cards.png" alt="Red Light theme"><figcaption><b>Red Light</b> <code>redlight</code><span>Night vision: all reds, low brightness.</span></figcaption></figure>
+<figure data-id="glass"><img loading="lazy" src="glass.png" data-b="glass.png" data-c="glass-cards.png" alt="Glass theme"><figcaption><b>Glass</b> <code>glass</code><span>Frosted panels with backdrop blur over a soft gradient.</span></figcaption></figure>
+<figure data-id="hazard"><img loading="lazy" src="hazard.png" data-b="hazard.png" data-c="hazard-cards.png" alt="Hazard theme"><figcaption><b>Hazard</b> <code>hazard</code><span>Industrial: yellow and black stripe border.</span></figcaption></figure>
+<figure data-id="neon"><img loading="lazy" src="neon.png" data-b="neon.png" data-c="neon-cards.png" alt="Neon theme"><figcaption><b>Neon</b> <code>neon</code><span>Synthwave: strong two-colour glow.</span></figcaption></figure>
+<figure data-id="contrast"><img loading="lazy" src="contrast.png" data-b="contrast.png" data-c="contrast-cards.png" alt="High Contrast theme"><figcaption><b>High Contrast</b> <code>contrast</code><span>Accessibility: black, white and yellow, thick borders, solid lamps.</span></figcaption></figure>
+</main>
+<div id="big"><img alt=""></div>
+<footer>SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games.</footer>
+<script>
+const imgs=[...document.querySelectorAll("main img")], big=document.getElementById("big");
+function mode(k){imgs.forEach(i=>i.src=i.dataset[k]);document.getElementById("b").classList.toggle("on",k==="b");document.getElementById("c").classList.toggle("on",k==="c");}
+document.getElementById("b").onclick=()=>mode("b"); document.getElementById("c").onclick=()=>mode("c");
+imgs.forEach(i=>i.onclick=()=>{big.firstChild.src=i.src;big.style.display="flex";}); big.onclick=()=>big.style.display="none";
+</script></body></html>

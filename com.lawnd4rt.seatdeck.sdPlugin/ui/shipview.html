@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+	<head lang="en">
+		<title>SeatDeck Ship View</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Shows">
+			<sdpi-select setting="mode" default="shields">
+				<option value="shields">Ship with shield arcs and hull</option>
+				<option value="picture">Ship picture only</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Name">
+			<sdpi-checkbox setting="showName" default="true" label="Show the ship's name"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="Turn picture">
+			<sdpi-select setting="rotate" default="90">
+				<option value="90">Nose up (default)</option>
+				<option value="0">No turn (nose left)</option>
+				<option value="180">180°</option>
+				<option value="270">90° left</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item>
+			<details>
+				<summary>Help</summary>
+				<p>Shield arcs: one per shield face (front at the top, then right, back, left), green, amber or red by strength; hull health in the middle. The frame turns red on a HIT, MISSILE or PROXIMITY warning.</p>
+				<p>The picture appears once ship details are on (Telemetry Link settings) and you've clicked <b>Download ship pictures</b> on SeatDeck's main page (http://127.0.0.1:2943/). Without a picture, a plain outline shows. Ship renders © Cloud Imperium, via FleetYards.net, for your own use.</p>
+			</details>
+		</sdpi-item>
+	</body>
+</html>

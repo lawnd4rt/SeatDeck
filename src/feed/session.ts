@@ -1,0 +1,237 @@
+/**
+ * Session tracker for overlays: turns the telemetry stream into events (missile lock, hit, landed,
+ * gear down, ...) and running session stats (flight time, top speed, peak G, landings, ...).
+ * Everything lives in memory; a session starts when the plugin starts or when reset.
+ */
+import { EventEmitter } from "node:events";
+import { pick, type Frame } from "../telemetry/hub";
+
+const V = "vehicle.state";
+const I = `${V}.flight.instruments`;
+
+export type SessionEvent = { type: string; text: string; detail?: string; level: "info" | "warn" | "bad" | "ok"; at: number; score?: number };
+
+export type Landing = { at: number; vs: number; rating: string; score: number; ship: string };
+
+export type SessionStats = {
+	startedAt: number;
+	flightSeconds: number;
+	topSpeed: number;
+	peakG: number;
+	minG: number;
+	hits: number;
+	missileLocks: number;
+	decoysUsed: number;
+	noiseUsed: number;
+	landings: number;
+	takeoffs: number;
+	crashes: number;
+	ejections: number;
+	lastLanding?: Landing;
+	bestLanding?: Landing;
+	uecStart?: number;
+	uecNow?: number;
+	ships: string[];
+};
+
+const num = (f: Frame, p: string): number | undefined => {
+	const v = pick(f, p);
+	return typeof v === "number" && Math.abs(v) < 1e30 ? v : undefined;
+};
+const raised = (f: Frame, k: string) => {
+	const s = String(pick(f, `${V}.annunciators.${k}`) ?? "");
+	return s.includes("MINOR") || s.includes("MAJOR");
+};
+const major = (f: Frame, k: string) => String(pick(f, `${V}.annunciators.${k}`) ?? "").includes("MAJOR");
+const lit = (f: Frame, k: string) => {
+	const s = String(pick(f, `${V}.annunciators.${k}`) ?? "");
+	return s !== "" && !s.endsWith("_OFF") && !s.endsWith("_UNSPECIFIED");
+};
+const cm = (f: Frame, type: string): number | undefined => {
+	const list = pick(f, "weapons.countermeasures");
+	if (!Array.isArray(list)) return undefined;
+	return list.find((c: any) => String(c.type).endsWith(type))?.amount ?? 0;
+};
+const pct = (g: any) => (g && g.max > 0 ? (100 * g.current) / g.max : undefined);
+
+/** Touchdown rating from the sink rate just before contact (m/s, positive = down). */
+export function rateLanding(sink: number): { rating: string; score: number } {
+	if (sink < 0.6) return { rating: "BUTTER", score: 100 };
+	if (sink < 1.5) return { rating: "SMOOTH", score: 85 };
+	if (sink < 3) return { rating: "FIRM", score: 65 };
+	if (sink < 5) return { rating: "HARD", score: 40 };
+	return { rating: "CALL A MEDIC", score: 10 };
+}
+
+/** Touchdown with the gear up. */
+export function rateBellyLanding(sink: number): { rating: string; detail: string; score: number } {
+	return sink < 3 ? { rating: "BELLY LANDING", detail: "GEAR? WHAT GEAR?", score: 20 } : { rating: "LITHOBRAKING", detail: "GEAR WAS UP", score: 5 };
+}
+
+const CRASH = { rating: "UNSCHEDULED DISASSEMBLY", detail: "THE GROUND WON", score: 0 };
+
+export class SessionTracker extends EventEmitter {
+	#stats!: SessionStats;
+	#prev: Frame | undefined;
+	#lastAt = 0;
+	/** Recent vertical speeds (time, m/s) for the landing rating. */
+	#vs: [number, number][] = [];
+	/** Last moment we saw the pilot in a vehicle: for telling a crash from a normal exit. */
+	#lastFlight: { at: number; cls: string; speed: number; landed: boolean } | undefined;
+	/** Left the seat in flight: a crash if death/downed or 0 health follows, else an ejection. */
+	#pendingExit: { at: number; cls: string; speed: number } | undefined;
+	#crashedAt = 0;
+
+	constructor() {
+		super();
+		this.reset();
+	}
+
+	get stats(): SessionStats {
+		return this.#stats;
+	}
+
+	reset(): void {
+		this.#stats = { startedAt: Date.now(), flightSeconds: 0, topSpeed: 0, peakG: 0, minG: 0, hits: 0, missileLocks: 0, decoysUsed: 0, noiseUsed: 0, landings: 0, takeoffs: 0, crashes: 0, ejections: 0, ships: [] };
+		this.#prev = undefined;
+		this.#vs = [];
+		this.#lastFlight = undefined;
+		this.#pendingExit = undefined;
+		this.emit("stats", this.#stats);
+	}
+
+	#event(e: Omit<SessionEvent, "at">): void {
+		this.emit("event", { ...e, at: Date.now() });
+	}
+
+	/** Every frame from the game (unthrottled): keeps the sink-rate history fine-grained. */
+	sample(f: Frame, now = Date.now()): void {
+		const vs = num(f, `${I}.vertical_speed_indicator`);
+		if (vs === undefined || pick(f, `${V}.class_name`) == null) return;
+		this.#vs.push([now, vs]);
+		this.#vs = this.#vs.filter(([t]) => now - t < 2500);
+	}
+
+	/** A one-off game event (GAME_EVENT_TYPE_ACTOR_DEAD, ..._DOWNED, ...). */
+	gameEvent(type: string, now = Date.now()): void {
+		if (!type.endsWith("_DEAD") && !type.endsWith("_DOWNED")) return;
+		const inFlight = this.#lastFlight && !this.#lastFlight.landed && now - this.#lastFlight.at < 5000;
+		if (inFlight || this.#pendingExit) this.#crash(this.#pendingExit?.cls ?? this.#lastFlight!.cls, now);
+		else this.#event({ type: "downed", text: type.endsWith("_DEAD") ? "KIA" : "DOWNED", detail: "MEDIC!", level: "bad" });
+	}
+
+	#crash(cls: string, now: number): void {
+		if (now - this.#crashedAt < 10000) return;
+		this.#crashedAt = now;
+		this.#pendingExit = undefined;
+		const s = this.#stats;
+		s.crashes++;
+		const sink = Math.max(0, ...this.#vs.map(([, v]) => -v));
+		s.lastLanding = { at: now, vs: Math.round(sink * 10) / 10, rating: CRASH.rating, score: CRASH.score, ship: cls };
+		this.#event({ type: "crash", text: CRASH.rating, detail: CRASH.detail, level: "bad", score: 0 });
+		this.emit("stats", s);
+	}
+
+	update(f: Frame, now = Date.now()): void {
+		const p = this.#prev;
+		const s = this.#stats;
+		const dt = this.#lastAt ? Math.min(2, (now - this.#lastAt) / 1000) : 0;
+		this.#lastAt = now;
+		const cls = String(pick(f, `${V}.class_name`) ?? "");
+		const prevCls = p ? String(pick(p, `${V}.class_name`) ?? "") : "";
+		const inV = cls !== "";
+
+		// Balance (string from the int64 field)
+		const uec = Number(pick(f, "actor.state.uec_balance"));
+		if (Number.isFinite(uec)) {
+			if (s.uecStart === undefined) s.uecStart = uec;
+			s.uecNow = uec;
+		}
+
+		// Vehicle enter / leave
+		if (inV && cls !== prevCls) {
+			if (!s.ships.includes(cls)) s.ships.push(cls);
+			this.#event({ type: "seat", text: "SEATED", detail: cls.replace(/_/g, " "), level: "info" });
+		}
+		if (!inV && prevCls) {
+			const lf = this.#lastFlight;
+			if (lf && !lf.landed && lf.speed > 30) this.#pendingExit = { at: now, cls: prevCls, speed: lf.speed };
+			else this.#event({ type: "unseat", text: "LEFT SEAT", detail: prevCls.replace(/_/g, " "), level: "info" });
+		}
+		// Left the seat in flight: crash if health hits 0 soon after, else an ejection.
+		if (this.#pendingExit) {
+			const hp = pct(pick(f, "actor.vitals.health"));
+			if (hp !== undefined && hp <= 0) this.#crash(this.#pendingExit.cls, now);
+			else if (now - this.#pendingExit.at > 5000) {
+				this.#stats.ejections++;
+				this.#event({ type: "eject", text: "PUNCH OUT", detail: "PILOT EJECTED", level: "warn" });
+				this.#pendingExit = undefined;
+			}
+		}
+		// Health hits 0 while flying.
+		if (inV) {
+			const hp = pct(pick(f, "actor.vitals.health")), php = p ? pct(pick(p, "actor.vitals.health")) : undefined;
+			const flying = pick(f, `${V}.flight.state.is_landed`) !== true;
+			if (flying && hp !== undefined && hp <= 0 && (php === undefined || php > 0)) this.#crash(cls, now);
+		}
+
+		if (inV) {
+			const landed = pick(f, `${V}.flight.state.is_landed`) === true;
+			const wasLanded = p && prevCls === cls ? pick(p, `${V}.flight.state.is_landed`) === true : landed;
+			const speed = num(f, `${I}.speed`);
+			const g = num(f, `${I}.g_meter.current`);
+			this.#lastFlight = { at: now, cls, speed: speed ?? 0, landed };
+			if (!landed) {
+				s.flightSeconds += dt;
+				if (speed !== undefined) s.topSpeed = Math.max(s.topSpeed, speed);
+				if (g !== undefined) { s.peakG = Math.max(s.peakG, g); s.minG = Math.min(s.minG, g); }
+			}
+			if (p && prevCls === cls) {
+				// Landing / takeoff
+				if (landed && !wasLanded) {
+					const sink = Math.max(0, ...this.#vs.map(([, v]) => -v));
+					const gearNow = String(pick(f, `${V}.flight.state.gear`) ?? "");
+					const gearUp = gearNow.endsWith("_RETRACTED") || gearNow.endsWith("_RETRACTING");
+					const r = gearUp ? rateBellyLanding(sink) : { ...rateLanding(sink), detail: "" };
+					const l: Landing = { at: now, vs: Math.round(sink * 10) / 10, rating: r.rating, score: r.score, ship: cls };
+					s.landings++;
+					s.lastLanding = l;
+					if (!s.bestLanding || l.score > s.bestLanding.score || (l.score === s.bestLanding.score && l.vs < s.bestLanding.vs)) s.bestLanding = l;
+					this.#event({ type: "landed", text: r.rating, detail: r.detail || `TOUCHDOWN ${l.vs.toFixed(1)} m/s`, level: r.score >= 65 ? "ok" : r.score >= 40 ? "warn" : "bad", score: r.score });
+				}
+				if (!landed && wasLanded) {
+					s.takeoffs++;
+					this.#event({ type: "takeoff", text: "LIFTOFF", level: "info" });
+				}
+				// Threats (rising edges)
+				if (raised(f, "misl") && !raised(p, "misl")) { s.missileLocks++; this.#event({ type: "missile", text: "MISSILE", detail: "INCOMING", level: "bad" }); }
+				if (raised(f, "hit") && !raised(p, "hit")) { s.hits++; this.#event({ type: "hit", text: "HIT", detail: "TAKING FIRE", level: "bad" }); }
+				if (raised(f, "prox") && !raised(p, "prox")) this.#event({ type: "prox", text: "PROXIMITY", detail: "COLLISION WARNING", level: "warn" });
+				if (major(f, "shld") && !major(p, "shld")) this.#event({ type: "shields", text: "SHIELDS", detail: "FAULT", level: "bad" });
+				// Gear
+				const gear = String(pick(f, `${V}.flight.state.gear`) ?? "");
+				const pg = String(pick(p, `${V}.flight.state.gear`) ?? "");
+				if (gear !== pg && gear.endsWith("_DEPLOYED")) this.#event({ type: "gear", text: "GEAR DOWN", level: "ok" });
+				if (gear !== pg && gear.endsWith("_RETRACTED")) this.#event({ type: "gear", text: "GEAR UP", level: "info" });
+				// Power
+				const on = lit(f, "radr") || lit(f, "thr"), was = lit(p, "radr") || lit(p, "thr");
+				if (on && !was) this.#event({ type: "power", text: "POWER ON", detail: cls.split("_").slice(1).join(" ").toUpperCase(), level: "ok" });
+				if (!on && was) this.#event({ type: "power", text: "POWER OFF", level: "info" });
+				// Countermeasures used
+				for (const [type, key] of [["DECOY", "decoysUsed"], ["NOISE", "noiseUsed"]] as const) {
+					const a = cm(f, type), b = cm(p, type);
+					if (a !== undefined && b !== undefined && a < b) {
+						s[key] += b - a;
+						this.#event({ type: "cm", text: type === "DECOY" ? "DECOYS" : "NOISE", detail: `${a} LEFT`, level: a === 0 ? "bad" : "info" });
+					}
+				}
+			}
+		}
+		// Oxygen low (rising edge below 20%)
+		const o2 = pct(pick(f, "actor.vitals.oxygen")), po2 = p ? pct(pick(p, "actor.vitals.oxygen")) : undefined;
+		if (o2 !== undefined && po2 !== undefined && o2 <= 20 && po2 > 20) this.#event({ type: "oxygen", text: "LOW OXYGEN", detail: `${Math.round(o2)}%`, level: "bad" });
+
+		this.#prev = f;
+		this.emit("stats", s);
+	}
+}

@@ -1,0 +1,140 @@
+import streamDeck from "@elgato/streamdeck";
+import type { JsonValue } from "@elgato/utils";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { CombatKey, FlightAssistKey, LegacyDataKey, PilotVitalKey, ShipSystemKey, WarningLightKey } from "./actions/group-key";
+import { LinkStatusAction } from "./actions/link-status";
+import { ShipViewKey } from "./actions/ship-view";
+import { FlightInstrumentDial } from "./actions/speed-dial";
+import { IndustrialKey, ModesKey, ShipOpsKey, SocialKey } from "./actions/command-key";
+import { deaths, feed, hub, passphrase, sound, ships } from "./shared";
+import { deleteCertFiles, ensureCert, existingThumbprint, isTrusted, trust, untrust } from "./feed/tls";
+import { dataPath, DATA_DIR, MIGRATION } from "./datadir";
+
+/** Plugin-wide settings, edited in the Telemetry Link key's settings panel. */
+type GlobalSettings = { gameFolder?: string; dashboardFeed?: boolean; passphrase?: string; dashboardLayout?: JsonValue; dashboardHttps?: boolean; fleetyards?: boolean; deathResetMinutes?: string | number; httpsDeclined?: string };
+
+streamDeck.logger.setLevel("info");
+if (MIGRATION === "migrated") streamDeck.logger.info(`data: copied the old "SC Deck" folder to ${DATA_DIR}`);
+else if (MIGRATION === "failed") streamDeck.logger.warn(`data: could not copy the old "SC Deck" folder to ${DATA_DIR}; starting fresh`);
+
+streamDeck.actions.registerAction(new LinkStatusAction());
+streamDeck.actions.registerAction(new FlightInstrumentDial());
+streamDeck.actions.registerAction(new ShipViewKey());
+for (const key of [new WarningLightKey(), new ShipSystemKey(), new PilotVitalKey(), new CombatKey(), new FlightAssistKey(), new LegacyDataKey(), new ShipOpsKey(), new ModesKey(), new IndustrialKey(), new SocialKey()]) {
+	streamDeck.actions.registerAction(key);
+}
+
+let globals: GlobalSettings = {};
+
+// Dashboard layouts live in a file (%APPDATA%\SeatDeck\dashboard.json): they can grow to tens of KB, more than
+// belongs in Stream Deck's settings. Layouts saved by 0.17-0.22 in the settings are moved to the file once.
+const LAYOUT_FILE = dataPath("dashboard.json");
+let layoutLoaded = false;
+function loadLayout(s: GlobalSettings): void {
+	if (layoutLoaded) return;
+	layoutLoaded = true;
+	try {
+		feed.setLayout(JSON.parse(readFileSync(LAYOUT_FILE, "utf8")));
+		return;
+	} catch {
+		/* no file yet */
+	}
+	if (s.dashboardLayout === undefined) return;
+	feed.setLayout(s.dashboardLayout);
+	try {
+		mkdirSync(path.dirname(LAYOUT_FILE), { recursive: true });
+		writeFileSync(LAYOUT_FILE, JSON.stringify(s.dashboardLayout));
+		const next: GlobalSettings = { ...s };
+		delete next.dashboardLayout;
+		globals = next;
+		void streamDeck.settings.setGlobalSettings(next);
+		streamDeck.logger.info("dashboard layouts moved from the plugin settings to dashboard.json");
+	} catch (e) {
+		streamDeck.logger.warn(`dashboard layouts: ${String(e)}`);
+	}
+}
+
+function applyGlobal(s: GlobalSettings): void {
+	loadLayout(s);
+	// Never write layouts back into the settings (they live in dashboard.json now).
+	globals = { ...s };
+	delete globals.dashboardLayout;
+	passphrase.setManual(s.passphrase);
+	hub.setGameFolder(s.gameFolder);
+	feed.setEnabled(s.dashboardFeed === true);
+	void applyHttps(s.dashboardHttps === true);
+	void ships.setEnabled(s.fleetyards === true);
+	deaths.setResetAfter(s.deathResetMinutes === undefined || s.deathResetMinutes === "" ? 60 : Number(s.deathResetMinutes));
+}
+
+// ---- optional https copy of the dashboard pages (for the iCUE web widget)
+let httpsOn: boolean | undefined;
+let httpsBusy: Promise<void> = Promise.resolve();
+let askedFor = ""; // a certificate the user was already asked to trust this session
+
+/** Shows the Windows "trust this certificate" prompt; remembers a decline so start-ups don't ask again. */
+async function askTrust(force: boolean): Promise<void> {
+	const cert = await ensureCert();
+	if (await isTrusted(cert)) return;
+	if (!force && (askedFor === cert.thumbprint || globals.httpsDeclined === cert.thumbprint)) return;
+	askedFor = cert.thumbprint;
+	streamDeck.logger.info("https: asking Windows to trust the SeatDeck localhost certificate");
+	const ok = await trust(cert);
+	streamDeck.logger.info(ok ? "https: certificate trusted" : "https: certificate not trusted (declined or failed); https pages will show a warning. Use the main page's button to ask again.");
+	const next: GlobalSettings = { ...globals };
+	if (ok) delete next.httpsDeclined;
+	else next.httpsDeclined = cert.thumbprint;
+	if (next.httpsDeclined !== globals.httpsDeclined) {
+		globals = next;
+		void streamDeck.settings.setGlobalSettings(next);
+	}
+}
+feed.onTrustRequest = () => { httpsBusy = httpsBusy.then(() => askTrust(true)).catch((e) => { streamDeck.logger.warn(`https: ${String(e)}`); }); };
+
+function applyHttps(on: boolean): Promise<void> {
+	const was = httpsOn;
+	httpsOn = on;
+	if (was === on) return httpsBusy;
+	httpsBusy = httpsBusy.then(async () => {
+		try {
+			if (on) {
+				const cert = await ensureCert();
+				feed.setHttps(true, cert);
+				await askTrust(false);
+			} else {
+				feed.setHttps(false);
+				// Only when switched off by the user (not at start-up): take the certificate back out and delete it.
+				const thumbprint = was === true ? await existingThumbprint() : undefined;
+				if (thumbprint) {
+					if (await isTrusted({ thumbprint })) streamDeck.logger.info((await untrust(thumbprint)) ? "https: certificate removed" : "https: certificate not removed");
+					await deleteCertFiles();
+					askedFor = "";
+					if (globals.httpsDeclined) { const next = { ...globals }; delete next.httpsDeclined; globals = next; void streamDeck.settings.setGlobalSettings(next); }
+				}
+			}
+		} catch (e) {
+			streamDeck.logger.warn(`https: ${String(e)}`);
+		}
+	});
+	return httpsBusy;
+}
+
+// The main page's dashboard layouts are kept in a file outside the plugin folder (survives reinstalls).
+feed.onLayoutSaved = (layout) => {
+	try {
+		mkdirSync(path.dirname(LAYOUT_FILE), { recursive: true });
+		if (layout) writeFileSync(LAYOUT_FILE, JSON.stringify(layout));
+		else rmSync(LAYOUT_FILE, { force: true });
+	} catch (e) {
+		streamDeck.logger.warn(`dashboard layouts: could not save: ${String(e)}`);
+	}
+};
+
+streamDeck.settings.onDidReceiveGlobalSettings<GlobalSettings>((ev) => applyGlobal(ev.settings));
+
+await streamDeck.connect();
+applyGlobal(await streamDeck.settings.getGlobalSettings<GlobalSettings>());
+hub.start();
+// Start the sound helper now so the first alarm plays at once.
+if (process.platform === "win32") void sound.start().catch(() => undefined);

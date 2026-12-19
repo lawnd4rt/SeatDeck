@@ -1,0 +1,83 @@
+# Builds and publishes a release when a version tag is pushed, e.g.:
+#   git tag v0.25.0-beta && git push origin v0.25.0-beta
+# Tags with a hyphen (-beta, -rc1) become pre-releases. The release gets the .streamDeckPlugin installer and the
+# User Guide PDF, its notes come from CHANGELOG.md, and a message goes to Discord when the DISCORD_WEBHOOK_URL
+# repository secret is set (Settings > Secrets and variables > Actions).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check the tag matches the manifest
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"; VER="${TAG%%-*}"
+          MANIFEST=$(node -p "require('./com.lawnd4rt.seatdeck.sdPlugin/manifest.json').Version")
+          echo "tag $TAG, version $VER, manifest $MANIFEST"
+          [ "$MANIFEST" = "$VER.0" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match manifest Version $MANIFEST"; exit 1; }
+          echo "VERSION=$VER" >> "$GITHUB_ENV"; echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate and pack
+        run: |
+          rm -rf com.lawnd4rt.seatdeck.sdPlugin/logs com.lawnd4rt.seatdeck.sdPlugin/cache dist
+          npx streamdeck validate com.lawnd4rt.seatdeck.sdPlugin
+          npx streamdeck pack com.lawnd4rt.seatdeck.sdPlugin --output dist
+          mv dist/com.lawnd4rt.seatdeck.streamDeckPlugin "dist/SeatDeck-$TAG.streamDeckPlugin"
+          cp docs/SeatDeck-User-Guide.pdf "dist/SeatDeck-User-Guide-$TAG.pdf"
+          ls -la dist
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## " v "([ (]|$)" { on=1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          {
+            echo
+            echo "**Install:** download \`SeatDeck-$TAG.streamDeckPlugin\` below and double-click it. Upgrading from SC Deck? Uninstall SC Deck first."
+            echo
+            echo "SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games."
+          } >> notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""; case "$TAG" in *-*) PRE="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --title "SeatDeck $TAG" --notes-file notes.md $PRE
+
+      - name: Post to Discord
+        if: env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}"
+          SUMMARY=$(head -c 1500 notes.md)
+          jq -n --arg title "SeatDeck $TAG released" --arg url "$URL" --arg desc "$SUMMARY" '{
+            username: "SeatDeck",
+            embeds: [{ title: $title, url: $url, description: $desc, color: 3447003,
+                       footer: { text: "Independent project; not endorsed by RSI or Cloud Imperium Games." } }]
+          }' > discord.json
+          curl -fsS -H "Content-Type: application/json" -d @discord.json "$DISCORD_WEBHOOK_URL"

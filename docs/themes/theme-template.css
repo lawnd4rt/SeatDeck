@@ -1,0 +1,58 @@
+/*
+ * SeatDeck theme template. See docs/THEME-GUIDE.md (sections 2-6) for the rules.
+ * 1. Replace <id> (lowercase, digits, hyphens; starts with a letter; up to 31 characters) and <Name>.
+ * 2. Fill in every value. Status colours keep their meaning: ok green-ish, warn amber-ish, bad red-ish.
+ * 3. Paste into com.lawnd4rt.seatdeck.sdPlugin/overlay/themes.css, before the "Blended dashboard" section.
+ * 4. Add ["<id>", "<Name>"] to the THEMES array near the top of overlay/overlay.js.
+ * Original designs only: no game/studio/franchise art, logos or HUD copies, no images, no remote URLs.
+ */
+
+/* <Name>: one line describing the mood. */
+[data-theme="<id>"] {
+	/* Status colours (hex) */
+	--ok: #3ddc84;      /* on, good, ready */
+	--warn: #ffb020;    /* caution, standby, low */
+	--bad: #ff4d4d;     /* danger, critical, hit */
+	--off: #5c6670;     /* unpowered, no data */
+	--info: #4fc3f7;    /* neutral live value */
+	--idle: #1a2228;    /* idle lamp fill */
+	--text: #e8f1f8;    /* main text, big numbers (>= 4.5:1 on --panel-bg) */
+	--dim: #8ea3b3;     /* titles, labels, units (>= 3:1 on --panel-bg) */
+
+	/* Lines and surfaces */
+	--line: rgba(120, 190, 240, 0.28);   /* panel borders */
+	--grid: rgba(120, 190, 240, 0.14);   /* chart grid, blended dividers */
+	--track: rgba(255, 255, 255, 0.1);   /* empty part of bars */
+	--panel-bg: rgba(6, 14, 22, 0.72);   /* keep some transparency for OBS */
+	--panel-border: 1px;
+	--panel-shadow: none;
+	--panel-blur: none;                  /* e.g. blur(12px) */
+	--radius: 10px;
+	--page-bg: #05090d;                  /* dashboard page background; a gradient is fine here */
+
+	/* Chips: lamps, pills, touch buttons */
+	--chip-bg: rgba(0, 0, 0, 0.35);
+	--chip-solid: #0a1218;               /* opaque; drawn on canvas and SVG */
+	--chip-radius: 8px;
+	--chip-border: 2px;
+	--lamp-glow: none;                   /* e.g. inset 0 0 18px -6px currentColor, 0 0 10px -4px currentColor */
+
+	/* Type: bundled OFL fonts only (see section 4) */
+	--font-head: Rajdhani, "Segoe UI", sans-serif;
+	--font-body: Rajdhani, "Segoe UI", sans-serif;
+	--head-weight: 600;
+	--head-ls: 2px;
+	--head-case: uppercase;
+	--big-weight: 700;
+
+	/* Canvas and SVG */
+	--line-w: 2.5;       /* plain number: chart line width */
+	--glow-blur: 0;      /* plain number: chart glow (0 = none) */
+	--glow-blur-px: 0px; /* length: gauge glow (0px = none) */
+}
+
+/* Optional extras: scope every selector to the theme. */
+/* Light themes: no text shadow on OBS widgets without a panel. */
+/* [data-theme="<id>"] body:not(.panels) .panel { text-shadow: none; } */
+/* Panel decoration in the blended dashboard goes on `main`, not on each panel: */
+/* [data-theme="<id>"] body.blended main { box-shadow: inset 4px 0 0 var(--info); } */

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/LawnD4rt/seatdeck/discussions
+    about: Ask questions and share setups in Discussions.
+  - name: Security problem
+    url: https://github.com/LawnD4rt/seatdeck/blob/main/SECURITY.md
+    about: Please report security problems privately by email.
