@@ -1,5 +1,6 @@
 # Builds and publishes a release when a version tag is pushed, e.g.:
 #   git tag v0.25.0-beta && git push origin v0.25.0-beta
+# or from the Actions tab: Release > Run workflow > enter the tag (the tag is created on the current main).
 # Tags with a hyphen (-beta, -rc1) become pre-releases. The release gets the .streamDeckPlugin installer and the
 # User Guide PDF, its notes come from CHANGELOG.md, and a message goes to Discord when the DISCORD_WEBHOOK_URL
 # repository secret is set (Settings > Secrets and variables > Actions).
@@ -8,6 +9,11 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to create and release, e.g. v0.25.0-beta"
+        required: true
 
 permissions:
   contents: write
@@ -17,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      TAG_NAME: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,10 +37,10 @@ jobs:
 
       - name: Check the tag matches the manifest
         run: |
-          TAG="${GITHUB_REF_NAME#v}"; VER="${TAG%%-*}"
+          TAG="${TAG_NAME#v}"; VER="${TAG%%-*}"
           MANIFEST=$(node -p "require('./com.lawnd4rt.seatdeck.sdPlugin/manifest.json').Version")
           echo "tag $TAG, version $VER, manifest $MANIFEST"
-          [ "$MANIFEST" = "$VER.0" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match manifest Version $MANIFEST"; exit 1; }
+          [ "$MANIFEST" = "$VER.0" ] || { echo "::error::Tag $TAG_NAME does not match manifest Version $MANIFEST"; exit 1; }
           echo "VERSION=$VER" >> "$GITHUB_ENV"; echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Build
@@ -68,12 +75,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           PRE=""; case "$TAG" in *-*) PRE="--prerelease";; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --title "SeatDeck $TAG" --notes-file notes.md $PRE
+          gh release create "$TAG_NAME" dist/* --target "$GITHUB_SHA" --title "SeatDeck $TAG" --notes-file notes.md $PRE
 
       - name: Post to Discord
         if: env.DISCORD_WEBHOOK_URL != ''
         run: |
-          URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG_NAME}"
           SUMMARY=$(head -c 1500 notes.md)
           jq -n --arg title "SeatDeck $TAG released" --arg url "$URL" --arg desc "$SUMMARY" '{
             username: "SeatDeck",
