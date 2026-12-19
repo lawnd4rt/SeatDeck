@@ -10,6 +10,8 @@ or a Corsair Xeneon Edge.
 [User Guide (PDF)](docs/SeatDeck-User-Guide.pdf) · [Theme Guide](docs/THEME-GUIDE.md) ·
 [Theme gallery](docs/THEME-GUIDE.md#9-built-in-theme-gallery)
 
+[![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cw/LawnD4rt) [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lawnd4rt)
+
 > **Independent project.** SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games. Star Citizen®, Squadron 42®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC.
 >
 > The Telemetry API is subject to change between game releases. Use at your own risk.
@@ -375,6 +377,8 @@ SeatDeck is an independent project and is neither endorsed nor supported by RSI 
 
 SeatDeck is free and always will be. If you'd like to help with development, you can support LawnD4rt on
 [Patreon](https://www.patreon.com/cw/LawnD4rt) or [buy a coffee](https://buymeacoffee.com/lawnd4rt).
+
+[![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cw/LawnD4rt) [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lawnd4rt)
 
 Donations go to LawnD4rt, the developer of SeatDeck. They are voluntary and get you nothing extra: no early access,
 no priority support, no special features. Roberts Space Industries and Cloud Imperium Games neither collect nor
