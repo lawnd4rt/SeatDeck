@@ -7,7 +7,8 @@ import { FLEETYARDS_CLIENT_ID, FLEETYARDS_SCOPES } from "./oauth-config";
 
 /**
  * Sign in with FleetYards (OAuth 2 authorization code + PKCE, public client: no secret), then read the user's own
- * profile, hangar and fleets from api.fleetyards.net. Optional and off until the user signs in.
+ * profile, hangar and fleets from api.fleetyards.net. Optional and off until the user signs in. Reads happen only
+ * right after sign-in and when the user presses "Update my hangar now": no timer, no reads on start-up.
  *
  * Privacy: SeatDeck only READS from FleetYards. The whole hangar is downloaded and matched to the ship you fly on
  * this PC; nothing from the game (ship, location, telemetry) is ever sent to FleetYards. Sign out deletes the
@@ -21,7 +22,6 @@ const REVOKE = "https://fleetyards.net/oauth/revoke";
 const API = "https://api.fleetyards.net/v1";
 /** Must be listed as a Redirect URI in the FleetYards app settings. */
 export const FY_REDIRECT = "http://127.0.0.1:2943/fleetyards/callback";
-const REFRESH_EVERY = 30 * 60_000;
 
 type Tokens = { access: string; refresh?: string; expiresAt: number; scope?: string };
 export type HangarShip = { name?: string; serial?: string; flagship: boolean; loaner: boolean; wanted: boolean; model: string; sc?: string; maker?: string };
@@ -34,7 +34,6 @@ export class FleetYardsAccount extends EventEmitter {
 	#tokens: Tokens | undefined;
 	#data: AccountData | undefined;
 	#pending = new Map<string, { verifier: string; at: number }>();
-	#timer: NodeJS.Timeout | undefined;
 	#busy: Promise<void> | undefined;
 	error: string | undefined;
 	readonly #dir = dataPath("fleetyards");
@@ -45,7 +44,7 @@ export class FleetYardsAccount extends EventEmitter {
 		super();
 	}
 
-	/** Loads saved tokens and account data, and starts the periodic refresh if signed in. */
+	/** Loads the saved sign-in and hangar copy from this PC. Contacts FleetYards only on sign-in or a manual update. */
 	async load(): Promise<void> {
 		try {
 			this.#tokens = JSON.parse(await readFile(this.#tokenFile, "utf8"));
@@ -56,10 +55,6 @@ export class FleetYardsAccount extends EventEmitter {
 			this.#data = JSON.parse(await readFile(this.#dataFile, "utf8"));
 		} catch {
 			this.#data = undefined;
-		}
-		if (this.#tokens) {
-			this.#schedule();
-			if (!this.#data || Date.now() - this.#data.fetchedAt > REFRESH_EVERY) void this.refresh();
 		}
 	}
 
@@ -111,7 +106,6 @@ export class FleetYardsAccount extends EventEmitter {
 			return "FleetYards refused the sign-in. Try again in a minute.";
 		}
 		this.log("info", "fleetyards account: signed in");
-		this.#schedule();
 		await this.refresh();
 		return undefined;
 	}
@@ -121,7 +115,6 @@ export class FleetYardsAccount extends EventEmitter {
 		this.#tokens = undefined;
 		this.#data = undefined;
 		this.error = undefined;
-		clearInterval(this.#timer);
 		await Promise.all([rm(this.#tokenFile, { force: true }), rm(this.#dataFile, { force: true })]);
 		if (t) {
 			// Best effort: ask FleetYards to forget the token too.
@@ -200,12 +193,6 @@ export class FleetYardsAccount extends EventEmitter {
 		const best = Math.max(...hits.map((x) => x.sc!.length));
 		const exact = hits.filter((x) => x.sc!.length === best);
 		return exact.find((x) => x.flagship) ?? exact.find((x) => !x.loaner) ?? exact[0];
-	}
-
-	#schedule(): void {
-		clearInterval(this.#timer);
-		this.#timer = setInterval(() => void this.refresh(), REFRESH_EVERY);
-		this.#timer.unref?.();
 	}
 
 	async #token(body: Record<string, string>): Promise<void> {

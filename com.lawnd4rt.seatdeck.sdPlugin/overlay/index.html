@@ -136,7 +136,7 @@
 				<button class="alt" id="fya-refresh">Update my hangar now</button>
 				<button class="alt" id="fya-out">Sign out</button>
 			</div>
-			<p class="note">Sign in to see your own ships: the name you gave the ship you're flying, your flagship, hangar size and fleets, as key items and a <b>My hangar</b> panel. SeatDeck only <b>reads</b> your FleetYards profile, hangar and fleets, every 30 minutes; it keeps them on this PC and never sends anything from the game to FleetYards. Sign out deletes the sign-in and the copy on this PC. Works without turning on Ship details.</p>
+			<p class="note">Sign in to see your own ships: the name you gave the ship you're flying, your flagship, hangar size and fleets, as key items and a <b>My hangar</b> panel. SeatDeck only <b>reads</b> your FleetYards profile, hangar and fleets, once when you sign in and again only when you press <b>Update my hangar now</b>; it keeps them on this PC and never sends anything from the game to FleetYards. Sign out deletes the sign-in and the copy on this PC. Works without turning on Ship details.</p>
 			<p class="note"><b>Pictures</b> are optional and never come with SeatDeck: the button downloads every ship's top view (a few MB) onto this PC, so FleetYards never learns which ship you fly. Ship renders belong to Cloud Imperium; FleetYards allows them for private, non-commercial use. SeatDeck is not affiliated with FleetYards.net or Cloud Imperium.</p>
 		</div>
 	</div>
@@ -432,7 +432,7 @@
 		if (!a) el.textContent = "SeatDeck isn't reachable.";
 		else if (!a.signedIn) el.textContent = a.error ? `Not signed in (${a.error}).` : "Not signed in.";
 		else if (!a.fetchedAt) el.textContent = `Signed in. Reading your hangar…`;
-		else el.textContent = `Signed in as ${a.username} · ${a.ships} ships · ${a.fleets} fleets · updated ${new Date(a.fetchedAt).toLocaleTimeString()}` + (a.error ? ` · last update failed: ${a.error}` : "");
+		else el.textContent = `Signed in as ${a.username} · ${a.ships} ships · ${a.fleets} fleets · updated ${new Date(a.fetchedAt).toLocaleString()}` + (a.error ? ` · last update failed: ${a.error}` : "");
 	}
 	$("fya-refresh").onclick = async () => { await fyPost("/fleetyards/account/refresh"); setTimeout(fyStatus, 3000); };
 	$("fya-out").onclick = async () => { if (confirm("Sign out of FleetYards and delete your hangar copy from this PC?")) { await fyPost("/fleetyards/signout"); setTimeout(fyStatus, 500); } };

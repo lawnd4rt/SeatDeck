@@ -6,6 +6,7 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
 - **Sign in with FleetYards** (optional, main page): SeatDeck reads your own FleetYards profile, hangar and fleets
   (read-only) and matches your hangar to the ship you're in on your PC. Nothing from the game is sent to FleetYards.
+  It reads your hangar at sign-in and then only when you press *Update my hangar now*; no automatic checks.
 - New key items: **My ship's name** (the name you gave it, flagship or loaner) and **My hangar size**.
 - New dashboard/OBS panel **My hangar** (`hangar`): account, ships, fleets, wishlist, flagship, and the ship you're
   flying. The *Ship details* panel shows "in your hangar" with your ship's name.

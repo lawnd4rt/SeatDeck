@@ -203,7 +203,8 @@ FleetYards.net.
 
 **My hangar (Sign in with FleetYards).** Optional. On the main page, *Sign in with FleetYards* opens FleetYards'
 own sign-in page; SeatDeck asks only to **read** your profile, hangar and fleets (scopes `public profile:read
-hangar:read fleet:read`) and never sees your password. It then reads your hangar every 30 minutes, keeps it in
+hangar:read fleet:read`) and never sees your password. It reads your hangar once at sign-in and again only when you press *Update my hangar now*
+(no automatic checks), keeps it in
 `%APPDATA%\SeatDeck\fleetyards` and matches it to the ship you're in **on your PC**: nothing from the game is ever
 sent to FleetYards. Adds key items *My ship's name* and *My hangar size*, a *My hangar* panel for the dashboard and
 OBS, and an "in your hangar" line on the *Ship details* panel. *Sign out* deletes the sign-in and the copy on your
