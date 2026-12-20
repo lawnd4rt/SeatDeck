@@ -188,7 +188,7 @@ export class DashboardFeed {
 		this.session.on("event", (e) => {
 			this.#broadcast("event", e);
 			const d = this.session.landingDebug;
-			if (e.type === "landed" && d) this.log("info", `landing: ${e.text}, sink ${d.sink.toFixed(2)} m/s at touchdown (fastest in the last 2.5 s: ${d.peak25.toFixed(2)})`);
+			if (e.type === "landed" && d) this.log("info", `landing: ${e.text}, sink ${d.sink.toFixed(2)} m/s at touchdown (fastest in the last 2.5 s: ${d.peak25.toFixed(2)}). Trace: ${d.trace}`);
 		});
 		this.session.on("stats", (st) => {
 			const now = Date.now();

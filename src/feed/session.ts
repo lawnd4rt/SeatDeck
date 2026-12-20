@@ -97,6 +97,8 @@ export class SessionTracker extends EventEmitter {
 	#lastAt = 0;
 	/** Recent vertical speeds (time, m/s) for the landing rating. */
 	#vs: [number, number][] = [];
+	/** Vertical speed and radar altitude history, for the landing trace in the plugin log. */
+	#trace: [number, number, number][] = [];
 	/** Last moment we saw the pilot in a vehicle: for telling a crash from a normal exit. */
 	#lastFlight: { at: number; cls: string; speed: number; landed: boolean } | undefined;
 	/** Left the seat in flight: a crash if death/downed or 0 health follows, else an ejection. */
@@ -131,6 +133,8 @@ export class SessionTracker extends EventEmitter {
 		if (vs === undefined || pick(f, `${V}.class_name`) == null) return;
 		this.#vs.push([now, vs]);
 		this.#vs = this.#vs.filter(([t]) => now - t < 2500);
+		this.#trace.push([now, vs, num(f, `${I}.radar_altitude`) ?? NaN]);
+		this.#trace = this.#trace.filter(([t]) => now - t < 2500);
 	}
 
 	/** Fastest descent (m/s, positive = down) in the TOUCHDOWN_MS before `now`. */
@@ -139,7 +143,19 @@ export class SessionTracker extends EventEmitter {
 	}
 
 	/** The last landing's sink rate and the 2.5 s peak, for the plugin log (tuning the rating). */
-	landingDebug: { sink: number; peak25: number } | undefined;
+	landingDebug: { sink: number; peak25: number; trace: string } | undefined;
+
+	/** Vertical speed / radar altitude every ~100 ms for the 2 s before `now`: "-1.9s vs -3.2 ra 4.10; ...". */
+	#traceText(now: number): string {
+		const out: string[] = [];
+		let next = now - 2000;
+		for (const [t, vs, ra] of this.#trace) {
+			if (t < next) continue;
+			out.push(`${((t - now) / 1000).toFixed(1)}s vs ${vs.toFixed(2)} ra ${Number.isFinite(ra) ? ra.toFixed(2) : "-"}`);
+			next = t + 100;
+		}
+		return out.join("; ");
+	}
 
 	/** A one-off game event (GAME_EVENT_TYPE_ACTOR_DEAD, ..._DOWNED, ...). */
 	gameEvent(type: string, now = Date.now()): void {
@@ -221,7 +237,7 @@ export class SessionTracker extends EventEmitter {
 					// Sink rate at contact: the fastest descent in the last second only. The whole 2.5 s history (used before
 					// 0.27.1) also caught the approach, so a pilot who slowed from 6 m/s to a gentle touchdown got HARD.
 					const sink = this.#touchdownSink(now);
-					this.landingDebug = { sink, peak25: Math.max(0, ...this.#vs.map(([, v]) => -v)) };
+					this.landingDebug = { sink, peak25: Math.max(0, ...this.#vs.map(([, v]) => -v)), trace: this.#traceText(now) };
 					const gearNow = String(pick(f, `${V}.flight.state.gear`) ?? "");
 					const gearUp = gearNow.endsWith("_RETRACTED") || gearNow.endsWith("_RETRACTING");
 					const r = gearUp ? rateBellyLanding(sink) : { ...rateLanding(sink), detail: "" };
