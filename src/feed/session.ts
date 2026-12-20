@@ -56,14 +56,31 @@ const pct = (g: any) => (g && g.max > 0 ? (100 * g.current) / g.max : undefined)
 
 /** Touchdown rating from the sink rate just before contact (m/s, positive = down). */
 /** Sink-rate limits in m/s for BUTTER, SMOOTH, FIRM and HARD (anything faster: CALL A MEDIC). */
-/** How far back from the moment the game reports "landed" the touchdown sink rate is measured. */
-const TOUCHDOWN_MS = 1000;
+/** How far back from the moment the game reports "landed" SeatDeck looks for the moment of contact. */
+const TOUCHDOWN_MS = 1200;
+
+/**
+ * Sink rate at contact from the descent rates (m/s, positive = down, oldest first, ~20 per second) just before the game
+ * said "landed". The game reports "landed" a few tenths of a second after contact, and pilots slow down hard in the
+ * last second, so neither the fastest nor the last value is the touchdown. Contact is the first sudden stop: a sample
+ * that falls below half the one before by at least 0.5 m/s, or to under 0.5 m/s from 1 m/s or more. The rate just before
+ * it (the faster of the last two) is the touchdown. Without a clear stop: the fastest descent in the last half second.
+ */
+export function touchdownSink(d: number[]): number {
+	for (let i = 1; i < d.length; i++) {
+		const a = d[i - 1], b = d[i];
+		// The faster of the two rates before the stop (~0.1 s), since contact can fall between samples.
+		if (a > 0 && ((b < a / 2 && a - b >= 0.5) || (a >= 1 && b < 0.5))) return Math.max(a, d[i - 2] ?? 0);
+	}
+	return Math.max(0, ...d.slice(-10));
+}
 
 export type LandingLimits = [number, number, number, number];
 export const LANDING_PRESETS: Record<string, LandingLimits> = {
-	strict: [0.6, 1.5, 3, 5], // before 0.27
-	normal: [1, 2, 3.5, 6],
-	relaxed: [1.5, 3, 5, 8],
+	// Set from real landings (19 Dec 2026): touchdowns that felt fine were 1.5 to 4.5 m/s at contact.
+	strict: [1, 2, 3.5, 6],
+	normal: [1.5, 3, 5, 8],
+	relaxed: [2, 4, 6, 10],
 };
 let limits: LandingLimits = LANDING_PRESETS.normal;
 
@@ -137,9 +154,9 @@ export class SessionTracker extends EventEmitter {
 		this.#trace = this.#trace.filter(([t]) => now - t < 2500);
 	}
 
-	/** Fastest descent (m/s, positive = down) in the TOUCHDOWN_MS before `now`. */
+	/** Sink rate at the moment of contact (m/s, positive = down); see touchdownSink(). */
 	#touchdownSink(now: number): number {
-		return Math.max(0, ...this.#vs.filter(([t]) => now - t <= TOUCHDOWN_MS).map(([, v]) => -v));
+		return touchdownSink(this.#vs.filter(([t]) => now - t <= TOUCHDOWN_MS).map(([, v]) => -v));
 	}
 
 	/** The last landing's sink rate and the 2.5 s peak, for the plugin log (tuning the rating). */

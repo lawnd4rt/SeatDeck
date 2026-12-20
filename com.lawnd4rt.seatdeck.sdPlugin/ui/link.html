@@ -37,14 +37,14 @@
 		</sdpi-item>
 		<sdpi-item label="Landing rating">
 			<sdpi-select setting="landingRating" global default="normal">
-				<option value="strict">Strict (butter under 0.6 m/s)</option>
-				<option value="normal">Normal (butter under 1 m/s)</option>
-				<option value="relaxed">Relaxed (butter under 1.5 m/s)</option>
+				<option value="strict">Strict (butter under 1 m/s)</option>
+				<option value="normal">Normal (butter under 1.5 m/s)</option>
+				<option value="relaxed">Relaxed (butter under 2 m/s)</option>
 				<option value="custom">Custom (below)</option>
 			</sdpi-select>
 		</sdpi-item>
 		<sdpi-item label="Custom limits">
-			<sdpi-textfield setting="landingCustom" global placeholder="e.g. 1, 2, 3.5, 6"></sdpi-textfield>
+			<sdpi-textfield setting="landingCustom" global placeholder="e.g. 1.5, 3, 5, 8"></sdpi-textfield>
 		</sdpi-item>
 		<sdpi-item label="https pages">
 			<sdpi-checkbox setting="dashboardHttps" global label="Also serve them at https://localhost:2944 (for the iCUE web widget)"></sdpi-checkbox>

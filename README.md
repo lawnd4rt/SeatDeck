@@ -302,9 +302,10 @@ situation lasts 1.5 s, needs exact scene names, and leaves manual scene changes 
 changes again.
 
 Landings are rated from the sink rate at touchdown (BUTTER, SMOOTH, FIRM, HARD, CALL A MEDIC). Telemetry Link
-settings → *Landing rating*: **Normal** (default: under 1 / 2 / 3.5 / 6 m/s), **Strict** (0.6 / 1.5 / 3 / 5, the
-limits before 0.27), **Relaxed** (1.5 / 3 / 5 / 8), or **Custom** with four rising numbers in *Custom limits*, for
-example `1, 2, 3.5, 6`. Touching down with
+settings → *Landing rating*: **Normal** (default: under 1.5 / 3 / 5 / 8 m/s), **Strict** (1 / 2 / 3.5 / 6),
+**Relaxed** (2 / 4 / 6 / 10), or **Custom** with four rising numbers in *Custom limits*, for example `1.5, 3, 5, 8`.
+The sink rate is taken at the moment of contact (the first sudden stop in descent), not the approach. Each landing's
+sink rate is written to the plugin log. Touching down with
 the gear up gives BELLY LANDING or LITHOBRAKING; dying or being downed in flight (or leaving the seat at speed and
 hitting 0 health) counts as an UNSCHEDULED DISASSEMBLY; leaving the seat at speed and surviving is a PUNCH OUT. Session stats and landings count from when the feed started; the picker
 page has a **Reset session** button.

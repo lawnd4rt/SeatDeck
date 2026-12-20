@@ -2,6 +2,15 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.27.1 (beta)
+
+- **Landing rating fixed.** It used the fastest descent in the 2.5 seconds before the game said "landed", which caught
+  the approach, so good landings came out HARD or CALL A MEDIC. It now finds the moment of contact (the first sudden
+  stop in descent) and uses the sink rate just before it.
+- **New limits from real landings:** Normal is now BUTTER under 1.5 m/s, SMOOTH under 3, FIRM under 5, HARD under 8;
+  Strict 1 / 2 / 3.5 / 6; Relaxed 2 / 4 / 6 / 10. Custom is unchanged.
+- Each landing's sink rate and a short descent trace are written to the plugin log.
+
 ## 0.27.0 (beta)
 
 - **OBS: no more six-widget limit.** Widgets and the dashboard now get live data over a WebSocket. With the old
