@@ -1,11 +1,29 @@
 // SeatDeck OBS overlays. One widget per page: overlay.html?w=<widget>[&bg=green|dark][&panel=0][&demo]
-// Data comes from SeatDeck's dashboard feed on the same server (/events).
+// Data comes from SeatDeck's dashboard feed on the same server (WebSocket /ws).
 (() => {
 	const q = new URLSearchParams(location.search);
 	// Idle while the game isn't sending telemetry: drawing loops stop and the panels are hidden, so open pages
 	// (browser, iCUE, OBS) use next to no CPU or GPU. They wake as soon as the link goes live. &awake turns this off.
 	const idle = { on: false, timer: 0, sleepers: [], allowed: !q.has("demo") && !q.has("awake") };
 	window.__scIdle = idle;
+	/**
+	 * The live feed over a WebSocket, with an EventSource-like interface (addEventListener(name, cb) with e.data as
+	 * JSON text; onerror; readyState 1 = open). Browsers allow only 6 HTTP connections per address, so with
+	 * EventSource a 7th OBS widget never connected; WebSockets don't count towards that. Reconnects by itself.
+	 */
+	function openFeed() {
+		const L = {}, api = { readyState: 0, onerror: null, addEventListener: (n, f) => (L[n] = L[n] || []).push(f) };
+		let retry = 1000;
+		const connect = () => {
+			let ws;
+			try { ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`); } catch { setTimeout(connect, 3000); return; }
+			ws.onopen = () => { api.readyState = 1; retry = 1000; };
+			ws.onmessage = (m) => { let o; try { o = JSON.parse(m.data); } catch { return; } const data = JSON.stringify(o.data); (L[o.event] || []).forEach((f) => f({ data })); };
+			ws.onclose = () => { api.readyState = 0; if (api.onerror) api.onerror(); setTimeout(connect, retry); retry = Math.min(retry * 2, 10000); };
+		};
+		connect();
+		return api;
+	}
 	/** Runs `step` every animation frame while awake; parks it while idle. `step` returns false to stop for good. */
 	function frameLoop(step) {
 		const run = () => { if (step() === false) return; if (idle.on) idle.sleepers.push(run); else requestAnimationFrame(run); };
@@ -21,10 +39,13 @@
 	const IDLE_TEXT = { "no-game": "Waiting for Star Citizen", setup: "Set the game folder in SeatDeck", "api-off": "Turn on Game Telemetry in the game's options", unreachable: "SeatDeck is not running", waiting: "Waiting to spawn", "no-pass": "Waiting for the telemetry passphrase", "bad-pass": "Telemetry passphrase rejected", unsupported: "This game build has no telemetry", throttled: "Waiting for the game", error: "Telemetry error" };
 	/** Link state from the feed: live wakes at once; anything else goes idle after 5 s (no flicker on short drops). */
 	function linkState(state) {
-		clearTimeout(idle.timer);
 		if (!idle.allowed) return;
+		if (state === idle.state && (idle.on || idle.timer)) return; // the same state again (feed retries): keep the timer running
+		idle.state = state;
+		clearTimeout(idle.timer); idle.timer = 0;
 		if (state === "live") return setIdle(false);
-		idle.timer = setTimeout(() => setIdle(true, IDLE_TEXT[state] || "Waiting for Star Citizen"), 5000);
+		if (idle.on) return setIdle(true, IDLE_TEXT[state] || "Waiting for Star Citizen");
+		idle.timer = setTimeout(() => { idle.timer = 0; setIdle(true, IDLE_TEXT[state] || "Waiting for Star Citizen"); }, 5000);
 	}
 	// Colours come from the active theme (CSS variables in overlay.css / themes.css).
 	const C = Object.fromEntries(["ok", "warn", "bad", "off", "info", "idle", "text", "dim"].map((k) => [k, `var(--${k})`]));
@@ -875,13 +896,14 @@
 		setInterval(() => { if (idle.on) return; if (window.scOnFrame) window.scOnFrame(latestD); themeTick(latestD); }, 1000);
 		if (q.has("demo")) { window.__scDemo = (f) => (latestD = f); link("DEMO DATA", "info"); }
 		else {
-			const es = new EventSource("/events");
+			const es = openFeed();
 			es.addEventListener("frame", (e) => (latestD = JSON.parse(e.data)));
 			es.addEventListener("status", (e) => { const s2 = JSON.parse(e.data); link(LINK[s2.state] || s2.state.toUpperCase(), s2.state === "live" ? "ok" : "warn"); if (s2.state !== "live") latestD = undefined; linkState(s2.state); });
 			es.addEventListener("event", (e) => each("event", JSON.parse(e.data)));
 			es.addEventListener("stats", (e) => each("stats", JSON.parse(e.data)));
 			es.addEventListener("deaths", (e) => each("deaths", JSON.parse(e.data)));
-			es.onerror = () => { if (es.readyState !== EventSource.OPEN) { link("FEED NOT REACHABLE", "bad"); linkState("unreachable"); } };
+			if (window.__scReloadOnLayout) es.addEventListener("layout", () => location.reload());
+			es.onerror = () => { if (es.readyState !== 1) { link("FEED NOT REACHABLE", "bad"); linkState("unreachable"); } };
 		}
 		if (!q.has("demo")) return;
 		// Demo data for the dashboard: reuse the single-widget simulator below.
@@ -933,7 +955,20 @@
 		setInterval(() => { st.flightSeconds += 1; each("stats", st); }, 1000); each("stats", st);
 		return;
 	}
-	const id = q.get("w") || "lights", wd = WIDGETS[id] || WIDGETS.lights;
+	const id = q.get("w") || "lights", wd = WIDGETS[id];
+	if (!wd) {
+		// A mistyped ?w= used to show the warning lights, which are empty on foot and looked like a broken widget.
+		const m = el(`<div class="nofeed" style="display:block;position:fixed;inset:0;margin:auto;height:max-content;width:max-content;max-width:90vw;text-align:center;background:rgba(0,0,0,.8);color:#ff8a65;padding:12px 16px;border-radius:6px;font:600 15px var(--font-head),sans-serif;letter-spacing:.05em"></div>`);
+		m.textContent = `UNKNOWN WIDGET "${id}". COPY THE ADDRESS FROM ${location.origin}/`;
+		document.body.appendChild(m);
+		return;
+	}
+	// OBS widgets go blank while idle. For the first 20 s after loading (or always with &idle=show) they show one
+	// line saying what they're waiting for, so a freshly added source doesn't look broken.
+	document.body.classList.add("obs");
+	const idleMsg = el(`<div id="sc-idle-msg"><b>SEATDECK</b><span>Waiting for Star Citizen</span></div>`); document.body.appendChild(idleMsg);
+	if (q.get("idle") === "show") document.body.classList.add("hint");
+	else { document.body.classList.add("hint"); setTimeout(() => document.body.classList.remove("hint"), 20000); }
 	const bg = q.get("bg"); if (bg === "green" || bg === "dark") document.body.classList.add("bg-" + bg);
 	if (q.get("panel") !== "0" && !wd.nopanel) document.body.classList.add("panels");
 	const stage = document.getElementById("stage");
@@ -978,12 +1013,12 @@
 		return;
 	}
 	const warn = el(`<div class="nofeed" style="display:none"></div>`); stage.appendChild(warn);
-	const es = new EventSource("/events");
+	const es = openFeed();
 	es.addEventListener("frame", (e) => { latest = JSON.parse(e.data); warn.style.display = "none"; });
 	es.addEventListener("event", (e) => hooks.event && hooks.event(JSON.parse(e.data)));
 	es.addEventListener("stats", (e) => hooks.stats && hooks.stats(JSON.parse(e.data)));
 	es.addEventListener("layout", () => themeInit());
 	es.addEventListener("deaths", (e) => hooks.deaths && hooks.deaths(JSON.parse(e.data)));
 	es.addEventListener("status", (e) => { const s = JSON.parse(e.data); if (s.state !== "live") { latest = undefined; } linkState(s.state); });
-	es.onerror = () => { if (es.readyState !== EventSource.OPEN) { linkState("unreachable"); if (!latest) { warn.textContent = "SEATDECK FEED NOT REACHABLE"; warn.style.display = "block"; } } };
+	es.onerror = () => { if (es.readyState !== 1) { linkState("unreachable"); if (!latest) { warn.textContent = "SEATDECK FEED NOT REACHABLE"; warn.style.display = "block"; } } };
 })();

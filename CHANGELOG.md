@@ -2,10 +2,21 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
-## 0.26.1 (beta)
+## 0.27.0 (beta)
 
+- **OBS: no more six-widget limit.** Widgets and the dashboard now get live data over a WebSocket. With the old
+  connection type browsers (and OBS) allowed only six at once, so a seventh widget stayed blank. Existing OBS sources
+  keep working unchanged.
+- **Death counter:** an instant death (backspace, explosion) no longer also counts as a down. Every one-off game event
+  (spawn, seat, downed, dead) is written to the plugin log, for checking a missed count. The game occasionally doesn't
+  report being downed; SeatDeck can only count what it sends.
+- **Landing rating is less strict**, with a setting: Telemetry Link → *Landing rating*: Normal (new default: BUTTER
+  under 1 m/s, SMOOTH under 2, FIRM under 3.5, HARD under 6), Strict (the old limits), Relaxed, or Custom.
+- **OBS widgets** show what they're waiting for during their first 20 seconds instead of staying blank (`&idle=show`
+  keeps it). A mistyped widget address shows **UNKNOWN WIDGET** instead of the warning lights.
 - **Health, oxygen, hunger and thirst now match the game**: percentages are rounded down like the game shows them
   (99.7 is 99%, not 100%).
+- **Docs:** Quick start at the top of the README and User Guide; Sign in with FleetYards in the guide.
 
 ## 0.26.0 (beta)
 

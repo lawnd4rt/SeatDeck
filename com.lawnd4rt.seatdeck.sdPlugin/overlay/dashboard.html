@@ -82,7 +82,7 @@
 	window.__scDashTheme = (layoutOf("normal") && layoutOf("normal").theme) || {};
 	const s = document.createElement("script"); s.src = "overlay.js"; s.onload = () => window.scFit && window.scFit(); document.body.appendChild(s);
 	// Layouts saved on the main page reload this page.
-	if (!q.get("layout") && !q.has("demo") && window.EventSource) new EventSource("/events").addEventListener("layout", () => location.reload());
+	window.__scReloadOnLayout = !q.get("layout") && !q.has("demo"); // overlay.js reloads on "layout" over its one feed connection
 
 	const modes = () => (profile ? Object.keys(profile.modes).filter((m) => profile.layouts[m]) : []);
 	function show(m) {

@@ -92,3 +92,6 @@ html.sc-idle #sc-idle-msg { display: flex; position: fixed; inset: 0; flex-direc
 	color: var(--dim); font-family: var(--font-head); letter-spacing: var(--head-ls); text-transform: var(--head-case); font-size: clamp(14px, 2.2vmin, 28px); }
 html.sc-idle #sc-idle-msg b { color: var(--text); font-size: 1.4em; font-weight: var(--big-weight); }
 html.sc-idle footer { position: fixed; left: 0; right: 0; bottom: 4px; }
+/* OBS widgets: the waiting line only for the first 20 s after loading, or always with &idle=show. */
+html.sc-idle body.obs:not(.hint) #sc-idle-msg { display: none; }
+body.obs #sc-idle-msg { font-size: 16px; }

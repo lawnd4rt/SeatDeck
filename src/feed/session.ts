@@ -55,11 +55,29 @@ const cm = (f: Frame, type: string): number | undefined => {
 const pct = (g: any) => (g && g.max > 0 ? (100 * g.current) / g.max : undefined);
 
 /** Touchdown rating from the sink rate just before contact (m/s, positive = down). */
-export function rateLanding(sink: number): { rating: string; score: number } {
-	if (sink < 0.6) return { rating: "BUTTER", score: 100 };
-	if (sink < 1.5) return { rating: "SMOOTH", score: 85 };
-	if (sink < 3) return { rating: "FIRM", score: 65 };
-	if (sink < 5) return { rating: "HARD", score: 40 };
+/** Sink-rate limits in m/s for BUTTER, SMOOTH, FIRM and HARD (anything faster: CALL A MEDIC). */
+export type LandingLimits = [number, number, number, number];
+export const LANDING_PRESETS: Record<string, LandingLimits> = {
+	strict: [0.6, 1.5, 3, 5], // before 0.27
+	normal: [1, 2, 3.5, 6],
+	relaxed: [1.5, 3, 5, 8],
+};
+let limits: LandingLimits = LANDING_PRESETS.normal;
+
+/** From the Telemetry Link settings: a preset name, or "custom" with "a, b, c, d" in m/s (rising). */
+export function setLandingLimits(preset: unknown, custom: unknown): LandingLimits {
+	if (preset === "custom" && typeof custom === "string") {
+		const n = custom.split(/[\s,;]+/).filter(Boolean).map(Number);
+		if (n.length === 4 && n.every((v, i) => Number.isFinite(v) && v > 0 && (i === 0 || v > n[i - 1]))) return (limits = n as LandingLimits);
+	}
+	return (limits = LANDING_PRESETS[typeof preset === "string" ? preset : ""] ?? LANDING_PRESETS.normal);
+}
+
+export function rateLanding(sink: number, l: LandingLimits = limits): { rating: string; score: number } {
+	if (sink < l[0]) return { rating: "BUTTER", score: 100 };
+	if (sink < l[1]) return { rating: "SMOOTH", score: 85 };
+	if (sink < l[2]) return { rating: "FIRM", score: 65 };
+	if (sink < l[3]) return { rating: "HARD", score: 40 };
 	return { rating: "CALL A MEDIC", score: 10 };
 }
 

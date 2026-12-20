@@ -10,9 +10,10 @@ import { IndustrialKey, ModesKey, ShipOpsKey, SocialKey } from "./actions/comman
 import { deaths, feed, hub, passphrase, sound, ships } from "./shared";
 import { deleteCertFiles, ensureCert, existingThumbprint, isTrusted, trust, untrust } from "./feed/tls";
 import { dataPath, DATA_DIR, MIGRATION } from "./datadir";
+import { setLandingLimits } from "./feed/session";
 
 /** Plugin-wide settings, edited in the Telemetry Link key's settings panel. */
-type GlobalSettings = { gameFolder?: string; dashboardFeed?: boolean; passphrase?: string; dashboardLayout?: JsonValue; dashboardHttps?: boolean; fleetyards?: boolean; deathResetMinutes?: string | number; httpsDeclined?: string };
+type GlobalSettings = { gameFolder?: string; dashboardFeed?: boolean; passphrase?: string; dashboardLayout?: JsonValue; dashboardHttps?: boolean; fleetyards?: boolean; deathResetMinutes?: string | number; landingRating?: string; landingCustom?: string; httpsDeclined?: string };
 
 streamDeck.logger.setLevel("info");
 if (MIGRATION === "migrated") streamDeck.logger.info(`data: copied the old "SC Deck" folder to ${DATA_DIR}`);
@@ -66,6 +67,7 @@ function applyGlobal(s: GlobalSettings): void {
 	void applyHttps(s.dashboardHttps === true);
 	void ships.setEnabled(s.fleetyards === true);
 	deaths.setResetAfter(s.deathResetMinutes === undefined || s.deathResetMinutes === "" ? 60 : Number(s.deathResetMinutes));
+	setLandingLimits(s.landingRating, s.landingCustom);
 }
 
 // ---- optional https copy of the dashboard pages (for the iCUE web widget)

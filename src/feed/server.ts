@@ -9,10 +9,12 @@ import http from "node:http";
 import https from "node:https";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { Duplex } from "node:stream";
 import type { TelemetryHub } from "../telemetry/hub";
 import type { ShipCatalog } from "../fleetyards/ships";
 import type { FleetYardsAccount } from "../fleetyards/account";
 import type { DeathCounter } from "./deaths";
+import { acceptWs, type WsClient } from "./ws";
 import { SessionTracker } from "./session";
 import { dataPath } from "../datadir";
 
@@ -154,6 +156,8 @@ export type ActionsBridge = {
 export class DashboardFeed {
 	#server: http.Server | undefined;
 	readonly #clients = new Set<http.ServerResponse>();
+	/** Live-feed WebSocket clients (/ws). Same messages as /events, as JSON {event, data}. */
+	readonly #ws = new Set<WsClient>();
 	#lastSent = 0;
 	#lastStats = 0;
 	readonly session = new SessionTracker();
@@ -241,6 +245,7 @@ export class DashboardFeed {
 			this.log("warn", `dashboard https: ${String(err)}`);
 			this.#tls = undefined;
 		});
+		server.on("upgrade", (req, socket) => this.#upgrade(req, socket));
 		server.listen(FEED_TLS_PORT, "127.0.0.1", () => this.log("info", `dashboard feed also on https://localhost:${FEED_TLS_PORT}/`));
 		this.#tls = server;
 	}
@@ -259,6 +264,7 @@ export class DashboardFeed {
 			this.log("warn", inUse ? `dashboard feed: port ${FEED_PORT} is already in use. If the old "SC Deck" plugin is still installed, uninstall it (Stream Deck > Preferences > Plugins).` : `dashboard feed: ${String(err)}`);
 			this.#server = undefined;
 		});
+		server.on("upgrade", (req, socket) => this.#upgrade(req, socket));
 		server.listen(FEED_PORT, "127.0.0.1", () => this.log("info", `dashboard feed on http://127.0.0.1:${FEED_PORT}/events`));
 		this.#server = server;
 		if (this.#tlsWanted) this.#startTls();
@@ -266,6 +272,24 @@ export class DashboardFeed {
 		const ping = setInterval(() => this.#write(": ping\n\n"), 15000);
 		ping.unref();
 		server.on("close", () => clearInterval(ping));
+	}
+
+	/** The live feed over WebSocket (/ws): same checks as /events, then the same opening messages. */
+	#upgrade(req: http.IncomingMessage, socket: Duplex): void {
+		// Browsers always send Origin on a WebSocket; only SeatDeck's own pages may connect.
+		if (!HOST_OK.test(String(req.headers.host ?? "")) || req.url !== "/ws" || !this.#allowed(req.headers.origin)) {
+			socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+			return;
+		}
+		const c = acceptWs(req, socket);
+		if (!c) return;
+		const send = (event: string, data: unknown) => c.send(JSON.stringify({ event, data }));
+		send("status", this.hub.status);
+		if (this.hub.latest) send("frame", this.hub.latest);
+		send("stats", this.session.stats);
+		if (this.#deaths) send("deaths", { ...this.#deaths.state, resetAfterMinutes: this.#deaths.resetAfterMinutes });
+		this.#ws.add(c);
+		c.onclose = () => this.#ws.delete(c);
 	}
 
 	#handle(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -466,6 +490,8 @@ export class DashboardFeed {
 	#stop(): void {
 		for (const c of this.#clients) c.end();
 		this.#clients.clear();
+		for (const c of this.#ws) c.close();
+		this.#ws.clear();
 		this.#server?.close();
 		this.#server = undefined;
 		if (this.#tls) this.#stopTls();
@@ -473,7 +499,13 @@ export class DashboardFeed {
 	}
 
 	#broadcast(event: string, data: unknown): void {
-		if (this.#clients.size) this.#write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+		if (!this.#clients.size && !this.#ws.size) return;
+		const json = JSON.stringify(data);
+		if (this.#clients.size) this.#write(`event: ${event}\ndata: ${json}\n\n`);
+		if (this.#ws.size) {
+			const msg = `{"event":${JSON.stringify(event)},"data":${json}}`;
+			for (const c of this.#ws) c.send(msg);
+		}
 	}
 
 	#write(chunk: string): void {

@@ -12,6 +12,9 @@ import { DATA_DIR } from "../datadir";
 export type DeathState = { deaths: number; downs: number; since: number; lastDeathAt: number | null; lastDownAt: number | null; lastInGameAt: number };
 type Log = (level: "info" | "warn" | "error", msg: string) => void;
 
+/** A death this soon after a down means the down was part of an instant death, not an incap. */
+const INSTANT_DEATH_MS = 2000;
+
 const IN_GAME = new Set(["live", "waiting", "throttled", "no-pass", "bad-pass", "api-off", "unsupported"]);
 
 export class DeathCounter extends EventEmitter {
@@ -20,6 +23,7 @@ export class DeathCounter extends EventEmitter {
 	#file: string;
 	#last: Record<string, number> = {};
 	#inGame = false;
+	#prevDownAt: number | null = null;
 	#saveT: NodeJS.Timeout | undefined;
 
 	constructor(
@@ -69,8 +73,20 @@ export class DeathCounter extends EventEmitter {
 		this.#last[kind] = now;
 		this.#inGame = true;
 		this.#s.lastInGameAt = now;
-		if (kind === "dead") { this.#s.deaths++; this.#s.lastDeathAt = now; }
-		else { this.#s.downs++; this.#s.lastDownAt = now; }
+		if (kind === "dead") {
+			this.#s.deaths++;
+			this.#s.lastDeathAt = now;
+			// An instant death (backspace, explosion) sends DOWNED a fraction of a second before DEAD: that wasn't an
+			// incap, so take the down back.
+			if (this.#s.lastDownAt !== null && now - this.#s.lastDownAt < INSTANT_DEATH_MS && this.#s.downs > 0) {
+				this.#s.downs--;
+				this.#s.lastDownAt = this.#prevDownAt;
+			}
+		} else {
+			this.#prevDownAt = this.#s.lastDownAt;
+			this.#s.downs++;
+			this.#s.lastDownAt = now;
+		}
 		this.log("info", `death counter: ${this.#s.deaths} deaths, ${this.#s.downs} downs`);
 		this.#changed();
 	}

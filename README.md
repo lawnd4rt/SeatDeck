@@ -16,6 +16,22 @@ or a Corsair Xeneon Edge.
 >
 > The Telemetry API is subject to change between game releases. Use at your own risk.
 
+## Quick start
+
+Just the essentials to get keys and the dashboard working; everything else below is optional.
+
+1. Download `SeatDeck-<version>.streamDeckPlugin` from [Releases](https://github.com/LawnD4rt/seatdeck/releases) and
+   double-click it.
+2. In Star Citizen: **Options > Comms, FOIP, VR & Head Tracking**: **Game Telemetry** = Yes and **Game Telemetry
+   Actions** = Yes.
+3. Drag **Telemetry Link** onto a key and enter your Star Citizen folder (the one holding `LIVE` and `PTU`) in its
+   settings.
+4. Spawn in game. Telemetry Link goes **SPAWN IN → LIVE**.
+5. Drag status keys (Warning Light, Ship System, Pilot Vital…) and command keys (Ship Ops, Modes & HUD…) onto keys and
+   pick an item in each key's settings.
+6. Dashboard: in the Telemetry Link settings tick **Share live data with local dashboards and OBS overlays**, then open
+   **http://127.0.0.1:2943/dashboard.html** in a browser (F11 for full screen).
+
 ## What it does
 
 - **Live status** on keys, in a cockpit-MFD style: warning lights, power, landing gear, flight assist,
@@ -145,7 +161,8 @@ from a local file or from localhost can read it.
 The dashboard, iCUE widget and OBS widgets go idle 5 seconds after the telemetry link stops being live: the game
 closed, telemetry turned off, not spawned yet, or SeatDeck not running. Idle pages stop all drawing and hide their
 panels. The dashboard and iCUE widget show one line saying what they're waiting for; OBS widgets go blank
-(transparent). They wake as soon as the link is live again. Open pages then use next to no CPU or GPU; the browser,
+(transparent), after showing that line for their first 20 seconds so a newly added source doesn't look broken
+(`&idle=show` keeps the line). They wake as soon as the link is live again. Open pages then use next to no CPU or GPU; the browser,
 iCUE or OBS still holds the page in memory. Add `&awake` to a page address to keep it drawing (for testing).
 
 ### Dashboard page
@@ -191,7 +208,10 @@ shard). Without Debug Info they say how to turn it on.
 `%APPDATA%\SeatDeck\deaths.json` across restarts. Resets only when you reset it (press the key twice, or RESET twice on
 the dashboard panel) or after the game has been closed for the chosen time (Telemetry Link settings → *Death counter
 reset*: 15 min to 24 h, default 1 h, or never). Pilot Vital key item *Death counter* (option: also show downs);
-dashboard/OBS widgets `deaths` (deaths and downs) and `deaths-only`.
+dashboard/OBS widgets `deaths` (deaths and downs) and `deaths-only`. An instant death (backspace, explosion) sends
+"downed" a moment before "dead"; SeatDeck counts it only as a death. The game occasionally doesn't report being downed,
+so the downs count can be low: SeatDeck can only count what the game sends. Every one-off game event (spawn, seat,
+downed, dead) is written to the plugin log, for checking a missed count.
 
 **Ship details (FleetYards.net).** Opt-in (Telemetry Link settings → *Ship details*). SeatDeck downloads
 FleetYards.net's public list of every ship (no key; so FleetYards never learns which ship you fly), keeps it in
@@ -231,6 +251,10 @@ Unticking removes the certificate from Windows and deletes it.
 With the dashboard feed on, open **http://127.0.0.1:2943/** in a browser to see every overlay widget
 with a live preview and its URL. In OBS, add a **Browser** source, leave *Local file* unticked, paste
 the URL and set the width and height shown.
+
+Widgets get their data over a WebSocket (since 0.27), so there's no limit on how many SeatDeck widgets OBS shows at once
+(with the old connection type browsers allowed only six; a seventh stayed blank). Existing sources keep working
+unchanged. An address SeatDeck doesn't know shows **UNKNOWN WIDGET**: copy it again from the main page.
 
 | Widget | URL `?w=` | Size |
 |---|---|---|
@@ -277,7 +301,10 @@ Situations: *On foot* (not seated), *Flying* (seated), *Landing* (gear down belo
 situation lasts 1.5 s, needs exact scene names, and leaves manual scene changes alone until the situation
 changes again.
 
-Landings are rated from the sink rate at touchdown (BUTTER, SMOOTH, FIRM, HARD, CALL A MEDIC). Touching down with
+Landings are rated from the sink rate at touchdown (BUTTER, SMOOTH, FIRM, HARD, CALL A MEDIC). Telemetry Link
+settings → *Landing rating*: **Normal** (default: under 1 / 2 / 3.5 / 6 m/s), **Strict** (0.6 / 1.5 / 3 / 5, the
+limits before 0.27), **Relaxed** (1.5 / 3 / 5 / 8), or **Custom** with four rising numbers in *Custom limits*, for
+example `1, 2, 3.5, 6`. Touching down with
 the gear up gives BELLY LANDING or LITHOBRAKING; dying or being downed in flight (or leaving the seat at speed and
 hitting 0 health) counts as an UNSCHEDULED DISASSEMBLY; leaving the seat at speed and surviving is a PUNCH OUT. Session stats and landings count from when the feed started; the picker
 page has a **Reset session** button.
@@ -327,8 +354,14 @@ Support and privacy contact: lawnd4rt@lawnd4rt.space. Security problems: email t
 | SPAWN IN / LOADING | Connected; data starts once your character spawns. |
 | NOT IN BUILD | This game build has no telemetry service. |
 
+| OBS widget | What to do |
+|---|---|
+| Blank | Normal while the game isn't live (a waiting line shows for its first 20 s). Check the address on the main page, that OBS runs on the same PC as the game, and the source's width and height. |
+| UNKNOWN WIDGET | The `?w=` name is wrong: copy the address from http://127.0.0.1:2943/. |
+| Port in use (log) | The old SC Deck plugin is still installed: uninstall it, then fully restart Stream Deck. |
+
 Logs: `%APPDATA%\Elgato\StreamDeck\Plugins\com.lawnd4rt.seatdeck.sdPlugin\logs\`. Settings changes,
-game actions and results, and connection changes are logged.
+game actions and results, connection changes and one-off game events (spawn, seat, downed, dead) are logged.
 
 After updating the plugin: a **full Stream Deck restart** (Quit from the tray icon) is needed when
 actions or settings panels changed; otherwise the installer's automatic plugin restart is enough.
