@@ -58,7 +58,10 @@ const version = (() => { try { return String(JSON.parse(readFileSync(fileURLToPa
 export const ships = new ShipCatalog(version, log);
 /** Death counter (GAME_EVENT_TYPE_ACTOR_DEAD / _DOWNED), kept on this PC. */
 export const deaths = new DeathCounter(log);
-hub.on("gameEvent", (t: string) => deaths.gameEvent(t));
+hub.on("gameEvent", (t: string) => {
+	log("info", `game event: ${t}`); // one-off events only (spawn, seat, death, downed); rare, so always logged
+	deaths.gameEvent(t);
+});
 hub.on("status", (st: { state: string }) => deaths.link(st.state));
 feed.deaths = deaths;
 
