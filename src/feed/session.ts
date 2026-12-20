@@ -56,6 +56,9 @@ const pct = (g: any) => (g && g.max > 0 ? (100 * g.current) / g.max : undefined)
 
 /** Touchdown rating from the sink rate just before contact (m/s, positive = down). */
 /** Sink-rate limits in m/s for BUTTER, SMOOTH, FIRM and HARD (anything faster: CALL A MEDIC). */
+/** How far back from the moment the game reports "landed" the touchdown sink rate is measured. */
+const TOUCHDOWN_MS = 1000;
+
 export type LandingLimits = [number, number, number, number];
 export const LANDING_PRESETS: Record<string, LandingLimits> = {
 	strict: [0.6, 1.5, 3, 5], // before 0.27
@@ -129,6 +132,14 @@ export class SessionTracker extends EventEmitter {
 		this.#vs.push([now, vs]);
 		this.#vs = this.#vs.filter(([t]) => now - t < 2500);
 	}
+
+	/** Fastest descent (m/s, positive = down) in the TOUCHDOWN_MS before `now`. */
+	#touchdownSink(now: number): number {
+		return Math.max(0, ...this.#vs.filter(([t]) => now - t <= TOUCHDOWN_MS).map(([, v]) => -v));
+	}
+
+	/** The last landing's sink rate and the 2.5 s peak, for the plugin log (tuning the rating). */
+	landingDebug: { sink: number; peak25: number } | undefined;
 
 	/** A one-off game event (GAME_EVENT_TYPE_ACTOR_DEAD, ..._DOWNED, ...). */
 	gameEvent(type: string, now = Date.now()): void {
@@ -207,7 +218,10 @@ export class SessionTracker extends EventEmitter {
 			if (p && prevCls === cls) {
 				// Landing / takeoff
 				if (landed && !wasLanded) {
-					const sink = Math.max(0, ...this.#vs.map(([, v]) => -v));
+					// Sink rate at contact: the fastest descent in the last second only. The whole 2.5 s history (used before
+					// 0.27.1) also caught the approach, so a pilot who slowed from 6 m/s to a gentle touchdown got HARD.
+					const sink = this.#touchdownSink(now);
+					this.landingDebug = { sink, peak25: Math.max(0, ...this.#vs.map(([, v]) => -v)) };
 					const gearNow = String(pick(f, `${V}.flight.state.gear`) ?? "");
 					const gearUp = gearNow.endsWith("_RETRACTED") || gearNow.endsWith("_RETRACTING");
 					const r = gearUp ? rateBellyLanding(sink) : { ...rateLanding(sink), detail: "" };

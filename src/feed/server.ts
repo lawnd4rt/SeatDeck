@@ -185,7 +185,11 @@ export class DashboardFeed {
 		private readonly overlayDir?: string,
 	) {
 		hub.on("status", (s) => this.#broadcast("status", s));
-		this.session.on("event", (e) => this.#broadcast("event", e));
+		this.session.on("event", (e) => {
+			this.#broadcast("event", e);
+			const d = this.session.landingDebug;
+			if (e.type === "landed" && d) this.log("info", `landing: ${e.text}, sink ${d.sink.toFixed(2)} m/s at touchdown (fastest in the last 2.5 s: ${d.peak25.toFixed(2)})`);
+		});
 		this.session.on("stats", (st) => {
 			const now = Date.now();
 			if (now - this.#lastStats < 1000) return;
