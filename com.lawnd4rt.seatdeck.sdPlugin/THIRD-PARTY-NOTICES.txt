@@ -1,6 +1,8 @@
 SeatDeck bundles the following third-party software in bin/plugin.js. Each package keeps its own licence.
 node-forge is used under its BSD-3-Clause option.
 Fonts (SIL OFL 1.1) are in overlay/fonts and the WebP decoder licences in wasm/, each with its licence file.
+The sdnum-*.woff2 fonts are Modified Versions (digits only, equal widths, renamed "SeatDeck Num ...") of Orbitron,
+Rajdhani, Oswald and Antonio, under the same SIL OFL 1.1 as the originals (tools/make_tabular_digits.py makes them).
 
 ====================================================================================================
 @elgato/schemas 0.6.0  (MIT)

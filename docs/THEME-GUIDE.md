@@ -90,6 +90,23 @@ These are read by JavaScript, so the exact format matters.
 
 Colour variables used by charts must be plain colours (hex or rgba), **not gradients**. The canvas code resolves them with `getComputedStyle`.
 
+### Mk II look (optional)
+
+Themes can set how they look in the Mk II look (0.28). Leave them out to get the defaults shown. Users can override
+each one on the main page or with `&frame=` / `&head=` / `&bg=` / `&num=`.
+
+| Variable | Values | Default |
+|---|---|---|
+| `--mk-frame` | `notched`, `brackets`, `double`, `none` | `notched` |
+| `--mk-head` | `bar`, `inverted`, `ticks`, `plain` | `bar` |
+| `--mk-bg` | `grid`, `scanlines`, `glow`, `none` (dashboard page only) | `grid` |
+| `--mk-num` | `solid`, `hollow` | `solid` |
+| `--mk-accent` | a colour for frame corners and title bars | `var(--info)` |
+
+Write the values without quotes. Mk II rules are scoped to `html.mk2`; a theme's own extra rules can use
+`html.mk2[data-theme="<id>"] …` for Mk II-only touches. Digits of Orbitron, Rajdhani, Oswald and Antonio get an
+equal-width copy automatically (`fonts/sdnum-*`), so numbers don't jitter; other fonts should have tabular digits.
+
 ## 4. Fonts available
 
 These are already bundled (OFL), so a theme can use any of them with no extra files:
@@ -168,6 +185,8 @@ Check every theme against all of these:
 | `hazard` | industrial | yellow/black stripe border |
 | `neon` | synthwave | strong two-colour glow, text glow on big numbers |
 | `contrast` | accessibility | black/white/yellow, thick borders, lit lamps filled solid |
+| `phosphor` | green terminal (Mk II) | line-art brackets, tick-strip titles, outlined numbers, scan lines |
+| `tactical` | combat display (Mk II) | red-orange accent, solid-band titles, notched frames, Oswald |
 
 Read `overlay/themes.css` for the exact values of each.
 
@@ -256,3 +275,12 @@ Accessibility: black, white and yellow, thick borders, solid lamps.
 
 ![High Contrast](themes/contrast.png)
 
+### Phosphor (`phosphor`)
+Green-screen terminal in thin lines: corner brackets, tick-strip titles, outlined numbers, scan lines. Made for Mk II.
+
+![Phosphor](themes/phosphor.png)
+
+### Tactical (`tactical`)
+Dark red-orange combat display: notched frames, solid-band titles, Oswald. Made for Mk II.
+
+![Tactical](themes/tactical.png)

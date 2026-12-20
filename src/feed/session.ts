@@ -56,6 +56,14 @@ const pct = (g: any) => (g && g.max > 0 ? (100 * g.current) / g.max : undefined)
 
 /** Touchdown rating from the sink rate just before contact (m/s, positive = down). */
 /** Sink-rate limits in m/s for BUTTER, SMOOTH, FIRM and HARD (anything faster: CALL A MEDIC). */
+/**
+ * A takeoff or landing counts only after this long off the ground. As the gear settles, the game briefly reports
+ * "not landed" and then "landed" again (19 Dec 2026: 2 s and less, 0 m/s descent), which counted extra BUTTER landings.
+ */
+export const MIN_AIRBORNE_MS = 3000;
+/** ...and a landing also needs at least this much descent (m/s) while off the ground. */
+export const MIN_DESCENT = 0.2;
+
 /** How far back from the moment the game reports "landed" SeatDeck looks for the moment of contact. */
 const TOUCHDOWN_MS = 1200;
 
@@ -121,6 +129,8 @@ export class SessionTracker extends EventEmitter {
 	/** Left the seat in flight: a crash if death/downed or 0 health follows, else an ejection. */
 	#pendingExit: { at: number; cls: string; speed: number } | undefined;
 	#crashedAt = 0;
+	/** Current time off the ground: when it started and the fastest descent since. See MIN_AIRBORNE_MS. */
+	#air: { at: number; maxSink: number; counted: boolean } | undefined;
 
 	constructor() {
 		super();
@@ -137,6 +147,7 @@ export class SessionTracker extends EventEmitter {
 		this.#vs = [];
 		this.#lastFlight = undefined;
 		this.#pendingExit = undefined;
+		this.#air = undefined;
 		this.emit("stats", this.#stats);
 	}
 
@@ -160,7 +171,7 @@ export class SessionTracker extends EventEmitter {
 	}
 
 	/** The last landing's sink rate and the 2.5 s peak, for the plugin log (tuning the rating). */
-	landingDebug: { sink: number; peak25: number; trace: string } | undefined;
+	landingDebug: { sink: number; peak25: number; trace: string; ignored?: string } | undefined;
 
 	/** Vertical speed / radar altitude every ~100 ms for the 2 s before `now`: "-1.9s vs -3.2 ra 4.10; ...". */
 	#traceText(now: number): string {
@@ -243,6 +254,7 @@ export class SessionTracker extends EventEmitter {
 			const speed = num(f, `${I}.speed`);
 			const g = num(f, `${I}.g_meter.current`);
 			this.#lastFlight = { at: now, cls, speed: speed ?? 0, landed };
+			if (!landed && (!p || prevCls !== cls)) this.#air = { at: now, maxSink: 0, counted: true };
 			if (!landed) {
 				s.flightSeconds += dt;
 				if (speed !== undefined) s.topSpeed = Math.max(s.topSpeed, speed);
@@ -250,7 +262,22 @@ export class SessionTracker extends EventEmitter {
 			}
 			if (p && prevCls === cls) {
 				// Landing / takeoff
-				if (landed && !wasLanded) {
+				const air = this.#air;
+				if (!landed && air) {
+					air.maxSink = Math.max(air.maxSink, -(num(f, `${I}.vertical_speed_indicator`) ?? 0));
+					if (!air.counted && now - air.at >= MIN_AIRBORNE_MS) {
+						air.counted = true;
+						s.takeoffs++;
+						this.#event({ type: "takeoff", text: "LIFTOFF", level: "info" });
+					}
+				}
+				if (air) air.maxSink = Math.max(air.maxSink, ...this.#vs.filter(([t]) => t >= air.at).map(([, v]) => -v));
+				const settle = landed && !wasLanded && (!air || now - air.at < MIN_AIRBORNE_MS || air.maxSink < MIN_DESCENT);
+				if (settle) {
+					this.landingDebug = { sink: 0, peak25: 0, trace: "", ignored: `${air ? ((now - air.at) / 1000).toFixed(1) : "?"} s off the ground, ${air ? air.maxSink.toFixed(2) : "?"} m/s descent` };
+					this.emit("ignoredLanding", this.landingDebug.ignored);
+				}
+				if (landed && !wasLanded && !settle) {
 					// Sink rate at contact: the fastest descent in the last second only. The whole 2.5 s history (used before
 					// 0.27.1) also caught the approach, so a pilot who slowed from 6 m/s to a gentle touchdown got HARD.
 					const sink = this.#touchdownSink(now);
@@ -264,10 +291,8 @@ export class SessionTracker extends EventEmitter {
 					if (!s.bestLanding || l.score > s.bestLanding.score || (l.score === s.bestLanding.score && l.vs < s.bestLanding.vs)) s.bestLanding = l;
 					this.#event({ type: "landed", text: r.rating, detail: r.detail || `TOUCHDOWN ${l.vs.toFixed(1)} m/s`, level: r.score >= 65 ? "ok" : r.score >= 40 ? "warn" : "bad", score: r.score });
 				}
-				if (!landed && wasLanded) {
-					s.takeoffs++;
-					this.#event({ type: "takeoff", text: "LIFTOFF", level: "info" });
-				}
+				if (!landed && wasLanded) this.#air = { at: now, maxSink: 0, counted: false };
+				if (landed) this.#air = undefined;
 				// Threats (rising edges)
 				if (raised(f, "misl") && !raised(p, "misl")) { s.missileLocks++; this.#event({ type: "missile", text: "MISSILE", detail: "INCOMING", level: "bad" }); }
 				if (raised(f, "hit") && !raised(p, "hit")) { s.hits++; this.#event({ type: "hit", text: "HIT", detail: "TAKING FIRE", level: "bad" }); }

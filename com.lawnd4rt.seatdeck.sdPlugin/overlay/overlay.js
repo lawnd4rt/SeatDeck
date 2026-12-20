@@ -62,7 +62,7 @@
 	// ---- themes (themes.css). Main theme plus an optional second theme for a situation, per output (dashboard / OBS).
 	const THEMES = [["mfd", "MFD (default)"], ["bureau", "Bureau (minimal office)"], ["bureau-dark", "Bureau Dark"], ["vector", "Vector (wireframe)"], ["command", "Command (bridge console)"],
 		["amber", "Amber CRT"], ["blueprint", "Blueprint"], ["kneeboard", "Kneeboard (paper)"], ["redlight", "Red Light (night vision)"], ["glass", "Glass"],
-		["hazard", "Hazard (industrial)"], ["neon", "Neon (synthwave)"], ["contrast", "High Contrast"]];
+		["hazard", "Hazard (industrial)"], ["neon", "Neon (synthwave)"], ["contrast", "High Contrast"], ["phosphor", "Phosphor (green terminal)"], ["tactical", "Tactical (red-orange HUD)"]];
 	const WHEN = [["", "Never"], ["combat", "Under fire (hit, missile or proximity warning)"], ["combatmode", "In combat mode or under fire (guns / missile operator mode too)"], ["quantum", "During quantum travel"], ["onfoot", "On foot"], ["armistice", "In an armistice zone"], ["hours", "Between set hours"]];
 	window.SC_THEMES = THEMES; window.SC_THEME_WHEN = WHEN;
 	const THEME_IDS = new Set(THEMES.map((t) => t[0]));
@@ -96,14 +96,43 @@
 		}
 		if (theme.manual) useAlt = theme.manual === "alt" && !!alt;
 		setTheme(q.get("theme") || (useAlt ? alt : main));
+		applyLook();
+	}
+	// ---- Mk II look (0.28): html.mk2 plus frame / header / background / number style. Each setting is the user's choice
+	// (layout theme, OBS theme or &frame= ... on the address) or else the theme's default (--mk-frame ... in the CSS).
+	const LOOK = { frame: ["notched", "brackets", "double", "none"], head: ["bar", "inverted", "ticks", "plain"], bg: ["grid", "scanlines", "glow", "none"], num: ["solid", "hollow"] };
+	window.SC_LOOK = LOOK;
+	let lookKey = "";
+	// Fonts without equal-width digits get a digits-only copy that has them (fonts/sdnum-*), so numbers don't jitter.
+	const NUM_FONT = { Orbitron: 1, Rajdhani: 1, Oswald: 1, Antonio: 1 };
+	const numFont = (stack) => { const first = stack.split(",")[0].replace(/["']/g, "").trim(); return NUM_FONT[first] ? `"SeatDeck Num ${first}", ${stack}` : stack; };
+	function applyLook() {
+		const cfg = theme.cfg || {}, root = document.documentElement;
+		const mk2 = (q.get("look") || cfg.look || "classic") === "mk2";
+		const pick2 = (k) => q.get(k) || cfg[k] || "";
+		const key = [mk2, theme.current, ...Object.keys(LOOK).map(pick2), cfg.style].join("|");
+		if (key === lookKey) return;
+		lookKey = key;
+		root.classList.toggle("mk2", mk2);
+		root.style.removeProperty("--font-head"); root.style.removeProperty("--font-body");
+		// Dashboard panel style: blended (one surface, thin dividers; Classic's default) or separate cards (always in Mk II).
+		if (theme.role === "dash" && document.body) document.body.classList.toggle("blended", !mk2 && (q.get("style") || cfg.style || "blended") === "blended");
+		if (!mk2) { for (const k of Object.keys(LOOK)) delete root.dataset["mk" + k[0].toUpperCase() + k.slice(1)]; cssCache = {}; return; }
+		const cs = getComputedStyle(root);
+		for (const [k, opts] of Object.entries(LOOK)) {
+			const v = pick2(k) || cs.getPropertyValue(`--mk-${k}`).trim();
+			root.dataset["mk" + k[0].toUpperCase() + k.slice(1)] = opts.includes(v) ? v : opts[0];
+		}
+		root.style.setProperty("--font-head", numFont(cs.getPropertyValue("--font-head").trim()));
+		root.style.setProperty("--font-body", numFont(cs.getPropertyValue("--font-body").trim()));
+		cssCache = {};
 	}
 	async function themeInit() {
 		try {
 			if (theme.role === "dash") theme.cfg = window.__scDashTheme || {};
 			else if (!q.has("default")) { const st = (await (await fetch("/layout", { cache: "no-store" })).json()).store; theme.cfg = (st && st.obs) || {}; }
 		} catch (_) { theme.cfg = {}; }
-		// Dashboard panel style: blended (one surface, thin dividers; the default) or separate cards.
-		if (theme.role === "dash") document.body.classList.toggle("blended", (q.get("style") || theme.cfg.style || "blended") === "blended");
+		lookKey = "";
 		themeTick(undefined);
 	}
 	if (document.querySelector("[data-widget]") || document.getElementById("stage")) themeInit();
@@ -343,6 +372,73 @@
 					const col = v <= c ? C.bad : v <= w ? C.warn : C.ok, a = rings[i].querySelector(".arc");
 					a.style.strokeDashoffset = 314 * (1 - v / 100); a.style.stroke = col; rings[i].querySelector("text").textContent = v; rings[i].classList.toggle("flash", v <= c);
 				});
+			},
+		},
+		// ---- on-foot panels (0.28): one big number per item with a plain-language line under it
+		suit: {
+			w: 560, h: 600, name: "Suit vitals (health, heart rate, body temperature)",
+			build: (p) => {
+				p.appendChild(el(`<div class="title">Vitals</div>`));
+				const R = 104, arc = (a0, a1) => { const pt = (a) => [130 + R * Math.sin((a * Math.PI) / 180), 140 - R * Math.cos((a * Math.PI) / 180)]; const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `M${x0} ${y0} A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+				const svg = el(`<svg viewBox="0 0 260 230" style="position:absolute;left:105px;top:48px;width:350px;height:310px">
+					<path d="${arc(-135, 135)}" fill="none" style="stroke:var(--track)" stroke-width="16"/>
+					<path class="hp" d="" fill="none" stroke-width="16" style="transition:stroke .4s"/>
+					<text class="num" x="130" y="156" text-anchor="middle" style="fill:var(--text);font-family:var(--font-head)" font-weight="700" font-size="64">—</text>
+					<text x="130" y="190" text-anchor="middle" style="fill:var(--dim);font-family:var(--font-head)" font-size="15" letter-spacing="3">HEALTH</text></svg>`);
+				const word = el(`<div class="mk-sub" style="position:absolute;left:20px;right:20px;text-align:center;top:334px;font-size:22px">&nbsp;</div>`);
+				const col = el(`<div style="position:absolute;left:24px;right:24px;top:400px;display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:16px"></div>`);
+				const item = (lbl, unit) => { const d = el(`<div><div class="mk-row"><span class="lbl">${lbl}</span><span class="mk-sub">&nbsp;</span></div><div class="mk-num" style="font-size:54px;margin-top:4px">—<small style="font-size:18px;color:var(--dim);margin-left:6px;font-weight:500">${unit}</small></div></div>`); col.appendChild(d); return d; };
+				const hr = item("HEART RATE", "BPM"), cv = el(`<canvas style="position:relative;left:0;right:0;bottom:auto;width:100%;height:54px;margin-top:-8px"></canvas>`); hr.appendChild(cv);
+				const bt = item("BODY TEMP", "°C");
+				p.append(svg, word, col);
+				const ch = chart(cv, C.bad); frameLoop(() => { if (!cv.isConnected) return false; ch.draw(); });
+				const set = (d, v, txt, c) => { d.querySelector(".mk-num").firstChild.textContent = v; d.querySelector(".mk-num").style.color = c; d.querySelector(".mk-sub").textContent = txt; };
+				return (f) => {
+					const h = pct(pick(f, "actor.vitals.health"));
+					if (h !== undefined) {
+						const c = h <= 30 ? C.bad : h <= 60 ? C.warn : C.ok, a = -135 + 2.7 * Math.max(0, Math.min(100, h)), pth = svg.querySelector(".hp");
+						pth.setAttribute("d", h > 0 ? arc(-135, a) : ""); pth.style.stroke = c;
+						svg.querySelector(".num").textContent = h; word.textContent = h <= 30 ? "Critical: heal now" : h <= 60 ? "Injured" : "Healthy"; word.style.color = c;
+						svg.classList.toggle("flash", h <= 30);
+					}
+					const b = num(f, "actor.vitals.heart_rate");
+					if (b !== undefined) { ch.push(b); set(hr, Math.round(b), b >= 150 ? "Racing" : b >= 100 ? "Elevated" : "Resting", b >= 150 ? C.bad : b >= 100 ? C.warn : C.text); }
+					const t = num(f, "actor.vitals.body_temperature.current");
+					if (t !== undefined) set(bt, t.toFixed(1), t < 35 ? "Freezing" : t < 36 ? "Cold" : t > 39 ? "Overheating" : t > 38 ? "Hot" : "Normal", t < 35 || t > 39 ? C.bad : t < 36 || t > 38 ? C.warn : C.ok);
+				};
+			},
+		},
+		sustain: {
+			w: 560, h: 600, name: "Sustenance (oxygen, hunger, thirst)",
+			build: (p) => {
+				p.appendChild(el(`<div class="title">Sustenance</div>`));
+				const defs = [["OXYGEN", "oxygen", 50, 20, ["Good", "Watch your air", "Refill now"]], ["HUNGER", "hunger", 30, 10, ["Fed", "Eat soon", "Starving"]], ["THIRST", "thirst", 30, 10, ["Hydrated", "Drink soon", "Dehydrated"]]];
+				const rows = defs.map(([l]) => { const r = el(`<div style="margin-top:38px"><div class="mk-row"><span class="lbl" style="font-size:19px">${l}</span><span class="mk-num" style="font-size:56px">—<small style="font-size:18px;color:var(--dim);margin-left:4px">%</small></span></div><div class="track" style="height:24px;margin-top:8px"><div class="fill" style="width:0%"></div></div><div class="mk-sub" style="margin-top:7px;font-size:17px">&nbsp;</div></div>`); p.appendChild(r); return r; });
+				return (f) => defs.forEach(([, k, w, c, words], i) => {
+					const v = pct(pick(f, `actor.vitals.${k}`)); if (v === undefined) return;
+					const col = v <= c ? C.bad : v <= w ? C.warn : C.ok, r = rows[i];
+					r.querySelector(".mk-num").firstChild.textContent = v; r.querySelector(".mk-num").style.color = col;
+					const fl = r.querySelector(".fill"); fl.style.width = v + "%"; fl.style.background = col;
+					const sub = r.querySelector(".mk-sub"); sub.textContent = v <= c ? words[2] : v <= w ? words[1] : words[0]; sub.style.color = v <= w ? col : "";
+					r.classList.toggle("flash", v <= c);
+				});
+			},
+		},
+		"vitals-bar": {
+			w: 1300, h: 110, name: "Vitals strip (health, oxygen, hunger, thirst, heart rate)",
+			build: (p) => {
+				const g = el(`<div style="display:grid;grid-template-columns:repeat(4,1fr) 0.8fr;gap:26px;height:100%;align-items:center"></div>`); p.appendChild(g);
+				const cells = VITALS.map(([n]) => { const d = el(`<div><div class="mk-row"><span class="lbl">${n}</span><span class="mk-num" style="font-size:30px">—</span></div><div class="track" style="height:12px;margin-top:6px"><div class="fill" style="width:0%"></div></div></div>`); g.appendChild(d); return d; });
+				const hr = el(`<div style="text-align:right"><div class="lbl" style="font-family:var(--font-head);font-size:16px;letter-spacing:var(--head-ls);color:var(--dim)">HEART</div><div class="mk-num" style="font-size:40px">—<small style="font-size:15px;color:var(--dim);margin-left:4px">BPM</small></div></div>`); g.appendChild(hr);
+				return (f) => {
+					VITALS.forEach(([, k, w, c], i) => {
+						const v = pct(pick(f, `actor.vitals.${k}`)); if (v === undefined) return;
+						const col = v <= c ? C.bad : v <= w ? C.warn : C.ok, d = cells[i];
+						d.querySelector(".mk-num").textContent = v; d.querySelector(".mk-num").style.color = col;
+						const fl = d.querySelector(".fill"); fl.style.width = v + "%"; fl.style.background = col; d.classList.toggle("flash", v <= c);
+					});
+					const b = num(f, "actor.vitals.heart_rate"); if (b !== undefined) { hr.querySelector(".mk-num").firstChild.textContent = Math.round(b); hr.querySelector(".mk-num").style.color = b >= 150 ? C.bad : b >= 100 ? C.warn : C.text; }
+				};
 			},
 		},
 		heart: { w: 440, h: 200, name: "Heart rate", build: lineWidget("Heart rate", C.bad, (f) => { const v = num(f, "actor.vitals.heart_rate"); return v === undefined ? null : [v, Math.round(v), "bpm"]; }) },
@@ -924,7 +1020,7 @@
 		if (f.weapons) Object.assign(f.weapons, { preset_name: "All Weapons", preset_index: 0, settings: { staggered_fire: true, use_lag_pips: true, gimbals_locked: false },
 			weapons: [{ name: "CF-227 Badger Repeater", is_powered: true, ready_to_fire: true, contained_in_preset: true }, { name: "CF-227 Badger Repeater", is_powered: true, ready_to_fire: true, contained_in_preset: true }, { name: "Size 3 Missile Rack", is_powered: true, ready_to_fire: Math.sin(t) > 0, contained_in_preset: false }] });
 		if (f.actor) {
-			f.actor.vitals = Object.assign({ pressure: 0.98, intoxication_level: 0, gravity: 0.97 }, f.actor.vitals || {});
+			f.actor.vitals = Object.assign({ pressure: 0.98, intoxication_level: 0, gravity: 0.97, body_temperature: { current: 36.9 } }, f.actor.vitals || {});
 			f.actor.environment = Object.assign({ ambient_radiation_rate: 0, external_temperature: 18, breathable_atmosphere: true }, f.actor.environment || {});
 			Object.assign(f.actor.state, { player_name: "DemoPilot", locomotion: "ACTOR_LOCOMOTION_STATE_SEATED", crew_role: "ACTOR_CREW_ROLE_PILOT", seat_name: "Pilot seat" });
 		}

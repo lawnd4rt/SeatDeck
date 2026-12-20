@@ -189,3 +189,46 @@
 [data-theme="amber"] body.blended main::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px); }
 [data-theme="amber"] body.blended main { position: relative; }
 [data-theme="amber"] body.blended.panels .panel::after { display: none; }
+
+/* Phosphor (0.28): a green-screen terminal drawn in thin lines. Best with the Mk II look. */
+[data-theme="phosphor"] {
+	--ok: #7dff5a; --warn: #e8ff5a; --bad: #ff5a4a; --off: #2f6b3a; --info: #4cff8a; --idle: #123a1c; --text: #b8ffb0; --dim: #4fbf62;
+	--line: rgba(77, 255, 138, 0.45); --grid: rgba(77, 255, 138, 0.1); --track: rgba(77, 255, 138, 0.12);
+	--panel-bg: rgba(2, 8, 4, 0.82); --panel-border: 1px; --panel-shadow: none; --radius: 0px;
+	--chip-bg: transparent; --chip-solid: #020403; --chip-radius: 0px; --chip-border: 1px;
+	--lamp-glow: 0 0 10px -3px currentColor;
+	--font-head: "Share Tech Mono", monospace; --font-body: "Share Tech Mono", monospace;
+	--head-weight: 400; --head-ls: 3px; --big-weight: 400; --line-w: 1.5; --glow-blur: 10; --glow-blur-px: 4px;
+	--page-bg: radial-gradient(ellipse at 50% 40%, #071a0c 0%, #020403 75%);
+	--mk-frame: brackets; --mk-head: ticks; --mk-bg: scanlines; --mk-num: hollow; --mk-accent: #7dff5a;
+}
+[data-theme="phosphor"] .panel { text-shadow: 0 0 6px rgba(77, 255, 138, 0.45); }
+
+/* Tactical (0.28): a dark red-orange combat display. Best with the Mk II look. */
+[data-theme="tactical"] {
+	--ok: #ffb36b; --warn: #ffc23a; --bad: #ff3b30; --off: #6a4a3e; --info: #ff5a2a; --idle: #2a1814; --text: #ffe6d6; --dim: #b8826a;
+	--line: rgba(255, 90, 42, 0.42); --grid: rgba(255, 90, 42, 0.1); --track: rgba(255, 140, 90, 0.13);
+	--panel-bg: rgba(14, 9, 9, 0.86); --panel-border: 1px; --panel-shadow: none; --radius: 0px;
+	--chip-bg: rgba(255, 90, 42, 0.06); --chip-solid: #08090c; --chip-radius: 0px; --chip-border: 2px;
+	--lamp-glow: inset 0 0 14px -6px currentColor;
+	--font-head: Oswald, sans-serif; --font-body: Rajdhani, sans-serif;
+	--head-weight: 600; --head-ls: 3px; --big-weight: 700; --line-w: 2.5; --glow-blur: 6; --glow-blur-px: 3px;
+	--page-bg: linear-gradient(180deg, #0d0a0a 0%, #08090c 100%);
+	--mk-frame: notched; --mk-head: inverted; --mk-bg: grid; --mk-num: solid; --mk-accent: #ff5a2a;
+}
+
+/* Mk II defaults for the older themes (used when Frames / Panel titles / Background / Numbers are "Theme default"). */
+[data-theme="bureau"], [data-theme="bureau-dark"] { --mk-frame: none; --mk-head: bar; --mk-bg: none; }
+[data-theme="vector"] { --mk-frame: brackets; --mk-head: ticks; --mk-bg: grid; --mk-num: hollow; }
+[data-theme="command"] { --mk-frame: none; --mk-head: inverted; --mk-bg: none; --mk-accent: #e8944a; }
+[data-theme="amber"] { --mk-frame: double; --mk-head: ticks; --mk-bg: scanlines; }
+[data-theme="blueprint"] { --mk-frame: double; --mk-head: plain; --mk-bg: grid; --mk-accent: #ffffff; }
+[data-theme="kneeboard"] { --mk-frame: double; --mk-head: plain; --mk-bg: none; }
+[data-theme="redlight"] { --mk-bg: none; }
+[data-theme="glass"] { --mk-frame: brackets; --mk-bg: glow; }
+[data-theme="hazard"] { --mk-frame: notched; --mk-head: inverted; --mk-bg: none; --mk-accent: var(--warn); }
+[data-theme="neon"] { --mk-frame: notched; --mk-head: bar; --mk-bg: glow; --mk-accent: #ff2a6d; }
+[data-theme="contrast"] { --mk-frame: double; --mk-head: inverted; --mk-bg: none; --mk-accent: #ffffff; }
+[data-theme="tactical"] .name { line-height: 1.05; margin-top: 4px; }
+[data-theme="tactical"] .pills { gap: 8px; }
+[data-theme="tactical"] .pill { padding: 4px 8px; }

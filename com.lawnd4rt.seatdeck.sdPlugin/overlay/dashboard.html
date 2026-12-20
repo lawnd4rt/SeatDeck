@@ -34,6 +34,20 @@
 	[data-widget="speed"] { grid-area: speed; } [data-widget="altitude"] { grid-area: alt; } [data-widget="gload"] { grid-area: gload; }
 	[data-widget="heart"] { grid-area: heart; } [data-widget="landing"] { grid-area: landing; } [data-widget="stats"] { grid-area: stats; }
 	[data-widget="combat"] { grid-area: combat; }
+	/* Built-in On foot / Pilot layouts (0.28, Mk II or &context=auto with nothing saved). */
+	main.bi-foot, main.bi-pilot { grid-template-columns: none; }
+	@media (min-aspect-ratio: 12/5) {
+		main.bi-foot { grid-template-columns: 1.1fr 1.1fr 1fr 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "suit sustain environment location" "suit sustain contract player"; }
+		main.bi-pilot { grid-template-columns: 1.1fr 1fr 1fr 1fr 1.1fr; grid-template-rows: 0.75fr 2fr 1.1fr; grid-template-areas: "vitals-bar vitals-bar lights lights lights" "ship gauge-speed altitude fuel landing" "combat combat combat heart heart"; }
+	}
+	@media (max-aspect-ratio: 12/5) and (min-aspect-ratio: 5/4) {
+		main.bi-foot { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 0.9fr; grid-template-areas: "suit sustain environment" "suit sustain location" "contract contract player"; }
+		main.bi-pilot { grid-template-columns: repeat(4, 1fr); grid-template-rows: 0.4fr 0.4fr 1.3fr 0.9fr 0.45fr; grid-template-areas: "vitals-bar vitals-bar vitals-bar vitals-bar" "lights lights lights lights" "ship gauge-speed altitude fuel" "landing landing heart heart" "combat combat combat combat"; }
+	}
+	@media (max-aspect-ratio: 5/4) {
+		main.bi-foot { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1.3fr 0.8fr 0.8fr; grid-template-areas: "suit suit" "sustain sustain" "environment location" "contract player"; }
+		main.bi-pilot { grid-template-columns: 1fr 1fr; grid-template-rows: 0.35fr 0.3fr 1fr 1fr 0.8fr 0.35fr; grid-template-areas: "vitals-bar vitals-bar" "lights lights" "ship gauge-speed" "altitude fuel" "landing heart" "combat combat"; }
+	}
 	/* Custom layout from the main page: columns and rows set by the script below. */
 	main.custom { grid-template-areas: none !important; }
 	/* Blended style: the panels share one surface, split by thin lines (default). */
@@ -58,17 +72,26 @@
 	<div data-widget="combat"></div>
 </main>
 <div id="alerts" data-widget="alerts"></div>
+<div id="ctx-toast"></div>
 <div id="sc-idle-msg"><b>SEATDECK</b><span>Waiting for Star Citizen</span></div>
 <footer>SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games.</footer>
 <script>
 // Layouts: ?layout=<base64 JSON> (one layout, preview from the main page), else the ones saved in SeatDeck for this
 // output (?profile=icue for the iCUE widget, else Web), else the default above. Mode layouts (Mining, Salvage, Combat)
 // switch automatically with the game's operator mode when set to Automatic, or by tap on the Page controls panel.
+// On foot (0.28): a layout for when you're not in a seat, switched to after 2 s on foot and back 2 s after sitting
+// down. Built in with the Mk II look (&look=mk2) or &context=auto when nothing is saved; &context=foot|pilot pins one.
 (async () => {
 	const q = new URLSearchParams(location.search);
 	const MODE_OF = { MINING: "mining", SALVAGE: "salvage", COMBAT: "combat", TURRET: "combat", MISSILE: "combat" };
-	const NAMES = { normal: "NORMAL", mining: "MINING", salvage: "SALVAGE", combat: "COMBAT" };
-	let profile = null, current = "normal", manual = null, leaveAt = 0;
+	const NAMES = { normal: "NORMAL", mining: "MINING", salvage: "SALVAGE", combat: "COMBAT", foot: "ON FOOT" };
+	const P = (list) => list.map((x) => { const [id, size] = x.split(":"); return { id, size }; });
+	const BUILTIN = {
+		foot: { v: 1, alerts: true, builtin: "foot", panels: P(["suit:l", "sustain:l", "environment:m", "location:m", "contract:m", "player:m"]) },
+		normal: { v: 1, alerts: true, builtin: "pilot", panels: P(["vitals-bar:w", "lights:w", "ship:m", "gauge-speed:s", "altitude:s", "fuel:s", "landing:s", "combat:w", "heart:s"]) },
+	};
+	window.SC_BUILTIN_LAYOUTS = BUILTIN;
+	let profile = null, current = "normal", manual = null, leaveAt = 0, pending = null, pendingAt = 0;
 	try {
 		if (q.get("layout")) profile = { modes: {}, layouts: { normal: JSON.parse(decodeURIComponent(escape(atob(q.get("layout"))))) } };
 		else if (!q.has("default")) {
@@ -76,17 +99,29 @@
 			if (st) profile = (q.get("profile") === "icue" && st.outputs.icue) || st.outputs.web;
 		}
 	} catch (_) { profile = null; }
+	const ctxQ = q.get("context") || "";
+	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") === "mk2" || ctxQ)) profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) };
+	if (profile && ctxQ === "foot" && profile.layouts.foot) { manual = "foot"; current = "foot"; }
+	else if (ctxQ === "pilot") manual = "normal";
 	const layoutOf = (m) => (profile && profile.layouts[m]) || null;
 	const usable = (l) => l && Array.isArray(l.panels) && l.panels.length;
-	if (usable(layoutOf("normal"))) apply(layoutOf("normal"));
-	window.__scDashTheme = (layoutOf("normal") && layoutOf("normal").theme) || {};
+	if (usable(layoutOf(current))) apply(layoutOf(current));
+	window.__scDashTheme = (layoutOf(current) && layoutOf(current).theme) || {};
 	const s = document.createElement("script"); s.src = "overlay.js"; s.onload = () => window.scFit && window.scFit(); document.body.appendChild(s);
 	// Layouts saved on the main page reload this page.
 	window.__scReloadOnLayout = !q.get("layout") && !q.has("demo"); // overlay.js reloads on "layout" over its one feed connection
 
 	const modes = () => (profile ? Object.keys(profile.modes).filter((m) => profile.layouts[m]) : []);
-	function show(m) {
+	let toastTimer = 0;
+	function toast(m) {
+		const t = document.getElementById("ctx-toast"); if (!t || q.get("toast") === "0") return;
+		t.textContent = m === "normal" ? (lastInV ? "PILOT" : "NORMAL") : NAMES[m] || m.toUpperCase();
+		t.classList.add("in"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("in"), 1800);
+	}
+	let lastInV = false;
+	function show(m, auto) {
 		if (m === current) return;
+		if (auto) toast(m);
 		const next = layoutOf(m), now = layoutOf(current);
 		current = m;
 		if (!usable(next) || JSON.stringify(next) === JSON.stringify(now)) return; // same layout: nothing to rebuild
@@ -97,12 +132,20 @@
 	}
 	// Called by overlay.js once a second with the latest frame.
 	window.scOnFrame = (f) => {
-		if (!profile || manual) return;
-		const om = String((f && f.actor && f.actor.state && f.actor.state.operator_mode) || "").replace("ACTOR_OPERATOR_MODE_", "");
+		if (!profile || manual || !f) return;
+		const now = Date.now();
+		const om = String((f.actor && f.actor.state && f.actor.state.operator_mode) || "").replace("ACTOR_OPERATOR_MODE_", "");
 		const m = MODE_OF[om];
-		const want = m && profile.modes[m] && profile.modes[m].auto ? m : null;
-		if (want) { leaveAt = Date.now() + 5000; show(want); }
-		else if (current !== "normal" && Date.now() > leaveAt) show("normal");
+		const auto = (k) => profile.modes[k] && profile.modes[k].auto && profile.layouts[k];
+		const inV = !!(f.vehicle && f.vehicle.state && f.vehicle.state.class_name);
+		lastInV = inV;
+		let want = m && auto(m) ? m : null;
+		if (!want && f.actor && !inV && auto("foot")) want = "foot";
+		// On foot waits 2 s before switching (getting up for a moment, seat changes); operator modes switch at once.
+		if (want !== pending) { pending = want; pendingAt = now; }
+		const settled = want !== "foot" || now - pendingAt >= 2000;
+		if (want && settled) { leaveAt = now + (want === "foot" ? 2000 : 5000); show(want, true); }
+		else if (!want && current !== "normal" && now > leaveAt) show("normal", true);
 	};
 	// Page controls: Auto -> Normal -> each mode layout -> Auto.
 	window.scLayoutCycle = () => {
@@ -115,8 +158,16 @@
 
 	function apply(l) {
 		const main = document.getElementById("main");
-		main.innerHTML = ""; main.classList.add("custom");
+		main.innerHTML = ""; main.className = "";
 		const al = document.getElementById("alerts"); if (al) al.style.display = l.alerts === false ? "none" : "";
+		if (l.builtin) {
+			// Hand-tuned grids (CSS above): each panel's grid area is its widget id.
+			main.classList.add("bi-" + l.builtin); main.style.gridTemplateColumns = main.style.gridTemplateRows = "";
+			for (const p of l.panels) { const d = document.createElement("div"); d.dataset.widget = p.id; d.style.gridArea = p.id; main.appendChild(d); }
+			window.scFit = () => {};
+			return;
+		}
+		main.classList.add("custom");
 		const span = { s: [1, 1], m: [2, 1], l: [2, 2], w: [0, 1] };
 		const place = (cols) => {
 			const occ = [], spots = [];

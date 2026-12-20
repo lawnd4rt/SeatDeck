@@ -95,3 +95,93 @@ html.sc-idle footer { position: fixed; left: 0; right: 0; bottom: 4px; }
 /* OBS widgets: the waiting line only for the first 20 s after loading, or always with &idle=show. */
 html.sc-idle body.obs:not(.hint) #sc-idle-msg { display: none; }
 body.obs #sc-idle-msg { font-size: 16px; }
+
+/* ======================================================================================================================
+ * Mk II look (0.28). Turned on per output (dashboard / OBS) on the main page, or with &look=mk2 on any address.
+ * html.mk2 plus data-mk-frame / data-mk-head / data-mk-bg / data-mk-num, set by overlay.js from the user's choice or
+ * the theme's defaults (--mk-frame, --mk-head, --mk-bg, --mk-num below; themes.css can change them).
+ * Classic (no html.mk2) is untouched.
+ * ==================================================================================================================== */
+@font-face { font-family: "SeatDeck Num Orbitron"; font-weight: 500; unicode-range: U+30-39; src: url(fonts/sdnum-orbitron-500.woff2) format("woff2"); }
+@font-face { font-family: "SeatDeck Num Orbitron"; font-weight: 700; unicode-range: U+30-39; src: url(fonts/sdnum-orbitron-700.woff2) format("woff2"); }
+@font-face { font-family: "SeatDeck Num Rajdhani"; font-weight: 500 600; unicode-range: U+30-39; src: url(fonts/sdnum-rajdhani-600.woff2) format("woff2"); }
+@font-face { font-family: "SeatDeck Num Rajdhani"; font-weight: 700; unicode-range: U+30-39; src: url(fonts/sdnum-rajdhani-700.woff2) format("woff2"); }
+@font-face { font-family: "SeatDeck Num Oswald"; font-weight: 100 900; unicode-range: U+30-39; src: url(fonts/sdnum-oswald-700.woff2) format("woff2"); }
+@font-face { font-family: "SeatDeck Num Antonio"; font-weight: 100 900; unicode-range: U+30-39; src: url(fonts/sdnum-antonio-700.woff2) format("woff2"); }
+:root { --mk-frame: notched; --mk-head: bar; --mk-bg: grid; --mk-num: solid; --mk-accent: var(--info); --notch: 18px; --seg: 12px; }
+
+html.mk2 .stage, html.mk2 #stage { font-variant-numeric: tabular-nums; }
+html.mk2 .panel { border-radius: 0 !important; }
+html.mk2 .lamp, html.mk2 .pill, html.mk2 .tbtn {
+	border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+/* Segmented bars */
+html.mk2 .track { border-radius: 0; background: var(--track);
+	-webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 3px), transparent calc(var(--seg) - 3px) var(--seg));
+	mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 3px), transparent calc(var(--seg) - 3px) var(--seg)); }
+html.mk2 .fill { border-radius: 0; }
+
+/* Frames (only on panels with a background) */
+html.mk2[data-mk-frame] body.panels .panel { border: 0; }
+html.mk2 .panel.bare { clip-path: none !important; }
+html.mk2 .panel.bare::before, html.mk2 .panel.bare::after { display: none !important; }
+html.mk2[data-mk-frame] body.panels .panel::before, html.mk2[data-mk-frame] body.panels .panel::after {
+	content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 0; }
+/* Notched: two cut corners, accent on the cuts and the first stretch of the edges. */
+html.mk2[data-mk-frame="notched"] body.panels .panel {
+	clip-path: polygon(var(--notch) 0, 100% 0, 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, 0 100%, 0 var(--notch)); }
+html.mk2[data-mk-frame="notched"] body.panels .panel::before { padding: max(1px, var(--panel-border)); background: var(--line);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+html.mk2[data-mk-frame="notched"] body.panels .panel::after { background:
+	linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--mk-accent) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) 0 0 / var(--notch) var(--notch) no-repeat,
+	linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--mk-accent) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) 100% 100% / var(--notch) var(--notch) no-repeat,
+	linear-gradient(var(--mk-accent), var(--mk-accent)) var(--notch) 0 / 56px 3px no-repeat,
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 0 var(--notch) / 3px 28px no-repeat,
+	linear-gradient(var(--mk-accent), var(--mk-accent)) calc(100% - var(--notch)) 100% / 56px 3px no-repeat,
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 100% calc(100% - var(--notch)) / 3px 28px no-repeat; }
+/* Brackets: corner brackets over a faint outline. */
+html.mk2[data-mk-frame="brackets"] body.panels .panel { border: 1px solid var(--grid); }
+html.mk2[data-mk-frame="brackets"] body.panels .panel::after { inset: -1px; --bk: 26px; --bt: 3px; background:
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 0 0 / var(--bk) var(--bt), linear-gradient(var(--mk-accent), var(--mk-accent)) 0 0 / var(--bt) var(--bk),
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 100% 0 / var(--bk) var(--bt), linear-gradient(var(--mk-accent), var(--mk-accent)) 100% 0 / var(--bt) var(--bk),
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 0 100% / var(--bk) var(--bt), linear-gradient(var(--mk-accent), var(--mk-accent)) 0 100% / var(--bt) var(--bk),
+	linear-gradient(var(--mk-accent), var(--mk-accent)) 100% 100% / var(--bk) var(--bt), linear-gradient(var(--mk-accent), var(--mk-accent)) 100% 100% / var(--bt) var(--bk);
+	background-repeat: no-repeat; }
+/* Double line */
+html.mk2[data-mk-frame="double"] body.panels .panel { border: max(1px, var(--panel-border)) solid var(--line); }
+html.mk2[data-mk-frame="double"] body.panels .panel::after { inset: 5px; border: 1px solid var(--line); opacity: 0.6; }
+/* No frame */
+html.mk2[data-mk-frame="none"] body.panels .panel { border: 0; }
+
+/* Panel headers (direct titles only) */
+html.mk2[data-mk-head="bar"] .panel > .title { border-left: 4px solid var(--mk-accent); padding-left: 10px; line-height: 1.1; }
+html.mk2[data-mk-head="inverted"] .panel > .title { display: inline-block; background: var(--mk-accent); color: var(--chip-solid); padding: 2px 12px 1px; margin: -2px 0 -1px -2px; line-height: 1.2; }
+html.mk2[data-mk-head="ticks"] .panel > .title { display: flex; align-items: center; gap: 12px; }
+html.mk2[data-mk-head="ticks"] .panel > .title::after { content: ""; flex: 1; height: 9px; min-width: 20px;
+	background: repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 2px 9px); }
+
+/* Hollow numbers */
+html.mk2[data-mk-num="hollow"] .big, html.mk2[data-mk-num="hollow"] .val span, html.mk2[data-mk-num="hollow"] .stats b,
+html.mk2[data-mk-num="hollow"] .bar .row b, html.mk2[data-mk-num="hollow"] .mk-num {
+	-webkit-text-fill-color: transparent; -webkit-text-stroke: 1.4px currentColor; }
+html.mk2[data-mk-num="hollow"] svg text.num { fill: transparent !important; stroke: var(--text); stroke-width: 1.4px; }
+
+/* Page backgrounds (dashboard only, not OBS) */
+html.mk2[data-mk-bg="grid"] body:not(.obs) { background-image:
+	linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px), var(--page-bg);
+	background-size: 48px 48px, 48px 48px, auto; }
+html.mk2[data-mk-bg="scanlines"] body:not(.obs)::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4;
+	background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); }
+html.mk2[data-mk-bg="glow"] body:not(.obs) { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--mk-accent) 22%, transparent) 0%, transparent 60%), var(--page-bg); }
+
+/* Mk II widgets (also fine in Classic) */
+.mk-sub { font-size: 15px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+.mk-row { display: flex; justify-content: space-between; align-items: baseline; }
+.mk-row .lbl { font-family: var(--font-head); font-size: 16px; letter-spacing: var(--head-ls); color: var(--dim); }
+.mk-num { font-family: var(--font-head); font-weight: var(--big-weight); line-height: 1; }
+/* Layout-change toast (dashboard) */
+#ctx-toast { position: fixed; left: 50%; top: 10px; transform: translate(-50%, -40px); opacity: 0; transition: transform 0.35s, opacity 0.35s; z-index: 6; pointer-events: none;
+	background: var(--chip-solid); color: var(--mk-accent); border: 1px solid var(--mk-accent); padding: 4px 18px;
+	font-family: var(--font-head); letter-spacing: var(--head-ls); font-size: clamp(12px, 1.6vh, 20px); }
+#ctx-toast.in { transform: translate(-50%, 0); opacity: 1; }
+#ctx-toast:empty { display: none; }

@@ -230,14 +230,31 @@ sent to FleetYards. Adds key items *My ship's name* and *My hangar size*, a *My 
 OBS, and an "in your hangar" line on the *Ship details* panel. *Sign out* deletes the sign-in and the copy on your
 PC. Needs the dashboard feed on (the sign-in returns to `http://127.0.0.1:2943/fleetyards/callback`).
 
-**Panel style.** *Blended* (default) puts the dashboard panels on one surface split by thin lines; *Cards* shows
-them as separate boxes.
+**Look: Classic or Mk II.** *Classic* is the look up to 0.27. *Mk II* (new in 0.28) has framed panels, segmented bars,
+one big number per item with a plain-language line ("Eat soon", "Drink soon"), and digits that keep their width so
+changing numbers don't jitter. Choose it per dashboard layout and separately for OBS widgets (main page → Themes →
+*Look*), or add `&look=mk2` to any address. Mk II works with every theme; each theme brings its own frame, panel
+title, background and number style, which you can change (*Frames*: notched corners, corner brackets, double line,
+none; *Panel titles*: accent bar, solid band, tick strip, plain; *Background* (dashboard only): grid, scan lines, glow,
+none; *Numbers*: solid, outlined). On an address: `&frame=`, `&head=`, `&bg=`, `&num=` with those values
+(`notched|brackets|double|none`, `bar|inverted|ticks|plain`, `grid|scanlines|glow|none`, `solid|hollow`).
+
+**On foot layout.** The dashboard can switch to an on-foot layout when you leave your seat (2 s after you stand up,
+back 2 s after you sit down) on the same address, so the iCUE widget on a Xeneon Edge follows you. With nothing saved
+and Mk II on, it's built in: on foot shows *Suit vitals* (health, heart rate, body temperature), *Sustenance* (oxygen,
+hunger, thirst), environment, location, contract and player; in a seat a *Vitals strip* stays on top of the flight
+panels. With your own layouts, tick the **On foot** layout tab on the main page (it starts with the on-foot panels).
+`&context=foot` or `&context=pilot` pins one; `&context=auto` turns the built-in switching on in Classic;
+`&context=off` turns it off; `&toast=0` hides the short "ON FOOT" / "PILOT" banner.
+
+**Panel style (Classic).** *Blended* (default) puts the dashboard panels on one surface split by thin lines; *Cards*
+shows them as separate boxes. Mk II always uses separate boxes.
 
 **Themes.** Pick a theme for each dashboard layout and a separate one for OBS widgets, each with an optional second theme for
 a situation: under fire (hit, missile or proximity warning, held 10 s), in combat mode or under fire (also guns /
 missile operator mode), quantum travel, on foot, armistice zone, or set
 hours. Built in: MFD (default), Bureau, Bureau Dark, Vector, Command, Amber CRT, Blueprint, Kneeboard, Red Light, Glass, Hazard,
-Neon, High Contrast. All are original designs with open-licence fonts (SIL OFL, see `overlay/fonts`). Add
+Neon, High Contrast, Phosphor (green terminal) and Tactical (red-orange HUD; both new in 0.28, made for Mk II). All are original designs with open-licence fonts (SIL OFL, see `overlay/fonts`). Add
 `&theme=<id>` to any overlay or dashboard URL to force one. Stream Deck keys keep their current look for now.
 
 **https (iCUE web widget).** iCUE opens only https pages. Tick **Also serve them at https://localhost:2944** in
@@ -271,6 +288,9 @@ unchanged. An address SeatDeck doesn't know shows **UNKNOWN WIDGET**: copy it ag
 | Session (player name, on foot/EVA/seated, crew role, seat, game mode, menu) | `session` | 560×210 |
 | Force feedback (stick shaker, recoil, axis resistance) | `ffb` | 440×300 |
 | Pilot vitals | `vitals` | 520×180 |
+| Suit vitals (health, heart rate, body temperature) | `suit` | 560×600 |
+| Sustenance (oxygen, hunger, thirst) | `sustain` | 560×600 |
+| Vitals strip (health, oxygen, hunger, thirst, heart rate) | `vitals-bar` | 1300×110 |
 | Heart rate | `heart` | 440×200 |
 | Ship and status | `ship` | 560×250 |
 | Boost, guns and countermeasures | `combat` | 1100×110 |
@@ -304,8 +324,9 @@ changes again.
 Landings are rated from the sink rate at touchdown (BUTTER, SMOOTH, FIRM, HARD, CALL A MEDIC). Telemetry Link
 settings → *Landing rating*: **Normal** (default: under 1.5 / 3 / 5 / 8 m/s), **Strict** (1 / 2 / 3.5 / 6),
 **Relaxed** (2 / 4 / 6 / 10), or **Custom** with four rising numbers in *Custom limits*, for example `1.5, 3, 5, 8`.
-The sink rate is taken at the moment of contact (the first sudden stop in descent), not the approach. Each landing's
-sink rate is written to the plugin log. Touching down with
+The sink rate is taken at the moment of contact (the first sudden stop in descent), not the approach. A landing
+counts only after at least 3 s off the ground with some descent, so the gear settling (the game briefly saying
+"not landed") doesn't add extra landings. Each landing's sink rate is written to the plugin log. Touching down with
 the gear up gives BELLY LANDING or LITHOBRAKING; dying or being downed in flight (or leaving the seat at speed and
 hitting 0 health) counts as an UNSCHEDULED DISASSEMBLY; leaving the seat at speed and surviving is a PUNCH OUT. Session stats and landings count from when the feed started; the picker
 page has a **Reset session** button.

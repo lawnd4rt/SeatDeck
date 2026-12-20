@@ -190,6 +190,7 @@ export class DashboardFeed {
 			const d = this.session.landingDebug;
 			if (e.type === "landed" && d) this.log("info", `landing: ${e.text}, sink ${d.sink.toFixed(2)} m/s at touchdown (fastest in the last 2.5 s: ${d.peak25.toFixed(2)}). Trace: ${d.trace}`);
 		});
+		this.session.on("ignoredLanding", (why: string) => this.log("info", `landing ignored (gear settling, not a real landing): ${why}`));
 		this.session.on("stats", (st) => {
 			const now = Date.now();
 			if (now - this.#lastStats < 1000) return;

@@ -67,7 +67,7 @@
 		<label style="display:block;margin-bottom:10px"><input type="checkbox" id="use-icue" /> I use the iCUE web widget (Xeneon Edge): give it its own layouts and themes</label>
 		<div class="tabs" id="out-tabs" hidden><span class="lbl">Output</span><button data-out="web">Web</button><button data-out="icue">iCUE</button>
 			<button class="alt" id="copy-web" style="margin-left:auto">Copy Web layouts to iCUE</button></div>
-		<div class="tabs" id="mode-tabs"><span class="lbl">Layout</span><button data-mode="normal">Normal</button><button data-mode="mining">Mining</button><button data-mode="salvage">Salvage</button><button data-mode="combat">Combat</button></div>
+		<div class="tabs" id="mode-tabs"><span class="lbl">Layout</span><button data-mode="normal">Normal</button><button data-mode="mining">Mining</button><button data-mode="salvage">Salvage</button><button data-mode="combat">Combat</button><button data-mode="foot">On foot</button></div>
 		<div class="modeopts" id="mode-opts" hidden>
 			<label><input type="checkbox" id="mode-on" /> <span id="mode-on-text">Use this layout</span></label>
 			<select id="mode-auto"></select>
@@ -82,13 +82,13 @@
 		</div>
 		<label style="display:block;margin-top:10px"><input type="checkbox" id="alerts" checked /> Pop-up alerts in the middle (missile, hit, landed, ...)</label>
 		</div>
-		<p class="note" id="mode-off-note" hidden>This layout is off. Tick it above to set it up; it starts as a copy of the Normal layout.</p>
+		<p class="note" id="mode-off-note" hidden>This layout is off. Tick it above to set it up; it starts as a copy of the Normal layout (On foot starts with the on-foot panels).</p>
 		<div class="btns">
 			<button id="save">Save to SeatDeck</button>
 			<button class="alt" id="reset-layout">Back to the default layout</button>
 			<span id="save-ok" class="note"></span>
 		</div>
-		<p class="note">Save stores every layout (all outputs and modes) in SeatDeck. Open dashboards reload by themselves. Mode layouts set to Automatic follow the game (mining, salvage, combat/turret/missile operator modes) and go back to Normal 5 s after the mode ends; a Page controls panel switches layouts by tap.</p>
+		<p class="note">Save stores every layout (all outputs and modes) in SeatDeck. Open dashboards reload by themselves. Mode layouts set to Automatic follow the game (mining, salvage, combat/turret/missile operator modes) and go back to Normal 5 s after the mode ends. On foot switches 2 s after you leave a seat and back 2 s after you sit down. A Page controls panel switches layouts by tap. Add <code>&amp;context=foot</code> or <code>&amp;context=pilot</code> to a dashboard address to pin one.</p>
 	</div>
 	<div class="card">
 		<h3>Preview</h3>
@@ -106,13 +106,19 @@
 		</div>
 		<h3 style="margin-top:18px">Themes <span class="note" id="theme-for"></span></h3>
 		<div class="themes">
-			<label>Panel style</label><select class="wide" id="t-style"><option value="blended">Blended (one surface)</option><option value="cards">Cards (separate boxes)</option></select>
+			<label class="cl">Panel style</label><select class="wide cl" id="t-style"><option value="blended">Blended (one surface)</option><option value="cards">Cards (separate boxes)</option></select>
 			<label>Dashboard</label><select class="wide" id="t-dash"></select>
 			<label>Dashboard, second</label><select class="wide" id="t-dashAlt"></select>
 			<label>Use the second theme</label><select class="wide" id="t-when"></select>
 			<label class="hrs">Hours</label><span class="hrs">from <select id="t-from"></select> to <select id="t-to"></select></span>
+			<label>Look</label><select class="wide" id="t-look"><option value="classic">Classic</option><option value="mk2">Mk II (new)</option></select>
+			<label class="mk">Frames</label><select class="wide mk" id="t-frame"></select>
+			<label class="mk">Panel titles</label><select class="wide mk" id="t-head"></select>
+			<label class="mk">Background</label><select class="wide mk" id="t-bg"></select>
+			<label class="mk">Numbers</label><select class="wide mk" id="t-num"></select>
 		</div>
 		<p class="note">The second theme takes over while the situation lasts (combat holds it 10 s after the last warning), for example Red Light at night or Hazard in combat. A Page controls panel on the dashboard can also switch it by tap. Each layout keeps its own themes.</p>
+		<p class="note"><b>Look:</b> Classic is SeatDeck's look up to 0.27. Mk II has framed panels, segmented bars and steady numbers, and works with every theme. "Theme default" uses what suits the theme. Try it on any address with <code>&amp;look=mk2</code>.</p>
 	</div>
 </div>
 
@@ -149,6 +155,10 @@
 	<label>Second theme</label><select class="wide" id="t-obsAlt"></select>
 	<label>Use the second theme</label><select class="wide" id="t-owhen"></select>
 	<label class="ohrs">Hours</label><span class="hrs ohrs">from <select id="t-ofrom"></select> to <select id="t-oto"></select></span>
+	<label>Look</label><select class="wide" id="t-olook"><option value="classic">Classic</option><option value="mk2">Mk II (new)</option></select>
+	<label class="omk">Frames</label><select class="wide omk" id="t-oframe"></select>
+	<label class="omk">Panel titles</label><select class="wide omk" id="t-ohead"></select>
+	<label class="omk">Numbers</label><select class="wide omk" id="t-onum"></select>
 </div>
 <div class="opts">
 	<label>Background
@@ -197,7 +207,8 @@
 		const p = new URLSearchParams({ w: id });
 		const bg = document.getElementById("bg").value; if (bg) p.set("bg", bg);
 		if (!document.getElementById("panel").checked) p.set("panel", "0");
-		if (demo) { p.set("demo", ""); const t = document.getElementById("t-obs")?.value; if (t && t !== "mfd") p.set("theme", t); }
+		if (demo) { p.set("demo", ""); const t = document.getElementById("t-obs")?.value; if (t && t !== "mfd") p.set("theme", t);
+			if (document.getElementById("t-olook")?.value === "mk2") { p.set("look", "mk2"); for (const k of ["frame", "head", "num"]) { const v = document.getElementById("t-o" + k).value; if (v) p.set(k, v); } } }
 		return `${location.origin}/overlay.html?${p}`.replace(/=$/, "").replace(/=&/g, "&");
 	}
 	function render() {
@@ -224,8 +235,9 @@
 	// ---- dashboard builder: layouts per output (Web, iCUE) and mode (Normal, Mining, Salvage, Combat)
 	const DEFAULT = ["lights:w", "ship:m", "vitals:m", "speed:s", "altitude:s", "gload:s", "heart:s", "landing:s", "stats:s", "combat:w"].map((x) => { const [id, size] = x.split(":"); return { id, size }; });
 	const SKIP = new Set(["director", "alerts", "buttons"]);
-	const MODES = ["mining", "salvage", "combat"];
-	const MODE_TEXT = { mining: "mining mode", salvage: "salvage mode", combat: "combat, turret or missile mode" };
+	const MODES = ["mining", "salvage", "combat", "foot"];
+	const MODE_TEXT = { mining: "mining mode", salvage: "salvage mode", combat: "combat, turret or missile mode", foot: "on foot (not in a seat)" };
+	const FOOT = ["suit:l", "sustain:l", "environment:m", "location:m", "contract:m", "player:m"].map((x) => { const [id, size] = x.split(":"); return { id, size }; });
 	const clone = (o) => JSON.parse(JSON.stringify(o));
 	const freshLayout = () => ({ v: 1, panels: clone(DEFAULT), alerts: true, theme: { style: "blended", dash: "mfd" } });
 	// Mining and Salvage start on (as copies of Normal); Combat stays off until the user ticks it.
@@ -252,6 +264,10 @@
 	const fill = (id, none) => { const sel = $(id); if (none) sel.add(new Option("None", "")); for (const [v, n] of window.SC_THEMES) sel.add(new Option(n, v)); };
 	fill("t-dash"); fill("t-dashAlt", true); fill("t-obs"); fill("t-obsAlt", true);
 	for (const id of ["t-when", "t-owhen"]) for (const [v, n] of window.SC_THEME_WHEN) $(id).add(new Option(n, v));
+	const LOOK_NAMES = { notched: "Notched corners", brackets: "Corner brackets", double: "Double line", none: "None", bar: "Accent bar", inverted: "Solid band", ticks: "Tick strip", plain: "Plain",
+		grid: "Grid", scanlines: "Scan lines", glow: "Glow", solid: "Solid", hollow: "Outlined" };
+	for (const [k, opts] of Object.entries(window.SC_LOOK)) for (const id of ["t-" + k, "t-o" + k]) { const sel = $(id); if (!sel) continue; sel.add(new Option("Theme default", "")); for (const o of opts) sel.add(new Option(LOOK_NAMES[o] || o, o)); }
+	const showLook = () => { document.querySelectorAll(".themes .mk").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "" : "none")); document.querySelectorAll(".themes .cl").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "none" : "")); document.querySelectorAll(".themes .omk").forEach((e) => (e.style.display = $("t-olook").value === "mk2" ? "" : "none")); };
 	for (const id of ["t-from", "t-to", "t-ofrom", "t-oto"]) for (let h = 0; h < 24; h++) $(id).add(new Option(String(h).padStart(2, "0") + ":00", String(h)));
 	const showHours = () => {
 		document.querySelectorAll(".themes > .hrs, .themes > label.hrs").forEach((e) => (e.style.visibility = $("t-when").value === "hours" ? "visible" : "hidden"));
@@ -261,29 +277,34 @@
 		t = t || {};
 		$("t-style").value = t.style || "blended"; $("t-dash").value = t.dash || "mfd"; $("t-dashAlt").value = t.dashAlt || "";
 		$("t-when").value = t.when || ""; $("t-from").value = String(t.from ?? 20); $("t-to").value = String(t.to ?? 6);
-		showHours();
+		$("t-look").value = t.look || "classic"; for (const k of ["frame", "head", "bg", "num"]) $("t-" + k).value = t[k] || "";
+		showHours(); showLook();
 	}
 	function dashTheme() {
 		const v = (id) => $(id).value, t = { style: v("t-style"), dash: v("t-dash") };
 		if (v("t-dashAlt")) t.dashAlt = v("t-dashAlt");
 		if (v("t-when")) t.when = v("t-when");
 		if (t.when === "hours") { t.from = Number(v("t-from")); t.to = Number(v("t-to")); }
+		if (v("t-look") === "mk2") { t.look = "mk2"; for (const k of ["frame", "head", "bg", "num"]) if (v("t-" + k)) t[k] = v("t-" + k); }
 		return t;
 	}
 	function setObsTheme(t) {
 		t = t || {};
 		$("t-obs").value = t.obs || "mfd"; $("t-obsAlt").value = t.obsAlt || ""; $("t-owhen").value = t.when || "";
-		$("t-ofrom").value = String(t.from ?? 20); $("t-oto").value = String(t.to ?? 6); showHours();
+		$("t-ofrom").value = String(t.from ?? 20); $("t-oto").value = String(t.to ?? 6);
+		$("t-olook").value = t.look || "classic"; for (const k of ["frame", "head", "num"]) $("t-o" + k).value = t[k] || "";
+		showHours(); showLook();
 	}
 	function obsTheme() {
 		const v = (id) => $(id).value, t = { obs: v("t-obs") };
 		if (v("t-obsAlt")) t.obsAlt = v("t-obsAlt");
 		if (v("t-owhen")) t.when = v("t-owhen");
 		if (t.when === "hours") { t.from = Number(v("t-ofrom")); t.to = Number(v("t-oto")); }
+		if (v("t-olook") === "mk2") { t.look = "mk2"; for (const k of ["frame", "head", "num"]) if (v("t-o" + k)) t[k] = v("t-o" + k); }
 		return t;
 	}
-	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to"]) $(id).onchange = () => { showHours(); commit(); preview(); };
-	for (const id of ["t-obs", "t-obsAlt", "t-owhen", "t-ofrom", "t-oto"]) $(id).onchange = () => { showHours(); store.obs = obsTheme(); if (id === "t-obs") render(); };
+	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to", "t-look", "t-frame", "t-head", "t-bg", "t-num"]) $(id).onchange = () => { showHours(); showLook(); commit(); preview(); };
+	for (const id of ["t-obs", "t-obsAlt", "t-owhen", "t-ofrom", "t-oto", "t-olook", "t-oframe", "t-ohead", "t-onum"]) $(id).onchange = () => { showHours(); showLook(); store.obs = obsTheme(); if (["t-obs", "t-olook", "t-oframe", "t-ohead", "t-onum"].includes(id)) render(); };
 	// ---- current layout <-> editor
 	const layout = () => ({ v: 1, panels: model.filter((m) => m.on).map(({ id, size, actions }) => (id === "buttons" ? { id, size, actions } : { id, size })), alerts: $("alerts").checked, theme: dashTheme() });
 	function commit() { if (modeOn()) prof().layouts[mode] = layout(); }
@@ -293,12 +314,12 @@
 		document.querySelectorAll("#mode-tabs [data-mode]").forEach((b) => { const m = b.dataset.mode; b.classList.toggle("on", m === mode); b.classList.toggle("dim", m !== "normal" && !(p.modes[m] && p.layouts[m])); });
 		$("mode-opts").hidden = mode === "normal";
 		if (mode !== "normal") {
-			$("mode-on").checked = on; $("mode-on-text").textContent = `Use a ${mode[0].toUpperCase() + mode.slice(1)} layout`;
-			const sel = $("mode-auto"); sel.innerHTML = ""; sel.add(new Option(`Automatic: when the game is in ${MODE_TEXT[mode]}`, "1")); sel.add(new Option("Tap only (Page controls panel)", "0"));
+			$("mode-on").checked = on; $("mode-on-text").textContent = mode === "foot" ? "Use an On foot layout" : `Use a ${mode[0].toUpperCase() + mode.slice(1)} layout`;
+			const sel = $("mode-auto"); sel.innerHTML = ""; sel.add(new Option(mode === "foot" ? "Automatic: when you're on foot (not in a seat)" : `Automatic: when the game is in ${MODE_TEXT[mode]}`, "1")); sel.add(new Option("Tap only (Page controls panel)", "0"));
 			sel.value = p.modes[mode] && p.modes[mode].auto === false ? "0" : "1"; sel.disabled = !on;
 		}
 		$("editor").style.display = on ? "" : "none"; $("mode-off-note").hidden = on;
-		$("theme-for").textContent = `(${store.icue ? (out === "icue" ? "iCUE" : "Web") + " · " : ""}${mode[0].toUpperCase() + mode.slice(1)})`;
+		$("theme-for").textContent = `(${store.icue ? (out === "icue" ? "iCUE" : "Web") + " · " : ""}${mode === "foot" ? "On foot" : mode[0].toUpperCase() + mode.slice(1)})`;
 		document.querySelectorAll(".themes select[id^='t-'], .themes select#t-style").forEach((e) => { if (!/^t-o|t-obs/.test(e.id)) e.disabled = !on; });
 		const l = on ? p.layouts[mode] : p.layouts.normal;
 		$("alerts").checked = l.alerts !== false; setDashTheme(l.theme); setModel(l.panels);
@@ -308,7 +329,7 @@
 	document.querySelectorAll("#mode-tabs [data-mode]").forEach((b) => (b.onclick = () => { commit(); mode = b.dataset.mode; loadEditor(); }));
 	$("mode-on").onchange = (e) => {
 		const p = prof();
-		if (e.target.checked) { p.modes[mode] = { auto: true }; p.layouts[mode] = clone(p.layouts.normal); }
+		if (e.target.checked) { p.modes[mode] = { auto: true }; p.layouts[mode] = clone(p.layouts.normal); if (mode === "foot") p.layouts.foot.panels = clone(FOOT); }
 		else { delete p.modes[mode]; delete p.layouts[mode]; }
 		loadEditor();
 	};
@@ -388,7 +409,7 @@
 		ok(r && r.ok ? "Windows will ask on the desktop: choose Yes" : "Turn on the https option in SeatDeck first");
 	};
 	$("reset-layout").onclick = async () => {
-		if (!confirm("Back to the default layout?\n\nThis deletes ALL saved dashboard layouts (Web and iCUE, Normal, Mining, Salvage and Combat), their themes and the OBS theme.")) return;
+		if (!confirm("Back to the default layout?\n\nThis deletes ALL saved dashboard layouts (Web and iCUE, Normal, Mining, Salvage, Combat and On foot), their themes and the OBS theme.")) return;
 		if (!(await post({ reset: true }))) return ok("Could not reach SeatDeck");
 		store = { v: 2, icue: false, obs: { obs: "mfd" }, outputs: { web: freshProfile() } }; out = "web"; mode = "normal";
 		$("use-icue").checked = false; $("out-tabs").hidden = true; setObsTheme(store.obs); loadEditor(); render(); ok("Back to the default");

@@ -2,6 +2,22 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.28.0 (beta)
+
+- **New look: Mk II.** Framed panels, segmented bars, one big number per item with a plain-language line, and
+  numbers that keep their width so they don't jitter. Switch between *Classic* (unchanged) and *Mk II* per dashboard
+  layout and for OBS widgets on the main page, or with `&look=mk2` on any address. Works with every theme; frames,
+  panel titles, background and number style follow the theme or your choice.
+- **On foot layout on the same address.** The dashboard switches to on-foot panels 2 s after you leave your seat and
+  back 2 s after you sit down, so the Xeneon Edge / iCUE widget follows you. Built in with Mk II; with your own layouts,
+  use the new **On foot** layout tab. `&context=foot|pilot` pins one.
+- **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`) and *Vitals strip* (`vitals-bar`), for the
+  dashboard and OBS, in both looks.
+- **New themes:** Phosphor (green terminal) and Tactical (red-orange HUD).
+- **Landing rating:** extra BUTTER landings at 0.0 m/s no longer count. As the gear settles the game briefly reports
+  "not landed"; a landing (and a takeoff) now needs at least 3 s off the ground, and a landing some descent. Ignored
+  ones are noted in the plugin log.
+
 ## 0.27.1 (beta)
 
 - **Landing rating fixed.** It used the fastest descent in the 2.5 seconds before the game said "landed", which caught
