@@ -255,7 +255,7 @@ shows them as separate boxes. Mk II always uses separate boxes.
 a situation: under fire (hit, missile or proximity warning, held 10 s), in combat mode or under fire (also guns /
 missile operator mode), quantum travel, on foot, armistice zone, or set
 hours. Built in: MFD (default), Bureau, Bureau Dark, Vector, Command, Amber CRT, Blueprint, Kneeboard, Red Light, Glass, Hazard,
-Neon, High Contrast, Phosphor (green terminal) and Tactical (red-orange HUD; both new in 0.28, made for Mk II). All are original designs with open-licence fonts (SIL OFL, see `overlay/fonts`). Add
+Neon, High Contrast, Phosphor (green terminal), Tactical (red-orange HUD; both made for Mk II) and Soundings (navy and cyan; all three new in 0.28). All are original designs with open-licence fonts (SIL OFL, see `overlay/fonts`). Add
 `&theme=<id>` to any overlay or dashboard URL to force one. Stream Deck keys keep their current look for now.
 
 **https (iCUE web widget).** iCUE opens only https pages. Tick **Also serve them at https://localhost:2944** in

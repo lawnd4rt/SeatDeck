@@ -13,7 +13,7 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
   change or turn it off on the new **On foot** layout tab. `&context=foot|pilot` pins one.
 - **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`) and *Vitals strip* (`vitals-bar`), for the
   dashboard and OBS, in both looks.
-- **New themes:** Phosphor (green terminal) and Tactical (red-orange HUD).
+- **New themes:** Phosphor (green terminal), Tactical (red-orange HUD) and Soundings (navy and cyan).
 - **Tall portrait screens** (e.g. a 1440×2560 monitor turned on its side) get their own built-in layouts; in a seat they
   also show session stats and quantum travel.
 - Outside the Persistent Universe (Arena Commander) the game sends no hunger or thirst; the panels now say so instead

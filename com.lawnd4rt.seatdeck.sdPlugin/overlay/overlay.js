@@ -62,7 +62,7 @@
 	// ---- themes (themes.css). Main theme plus an optional second theme for a situation, per output (dashboard / OBS).
 	const THEMES = [["mfd", "MFD (default)"], ["bureau", "Bureau (minimal office)"], ["bureau-dark", "Bureau Dark"], ["vector", "Vector (wireframe)"], ["command", "Command (bridge console)"],
 		["amber", "Amber CRT"], ["blueprint", "Blueprint"], ["kneeboard", "Kneeboard (paper)"], ["redlight", "Red Light (night vision)"], ["glass", "Glass"],
-		["hazard", "Hazard (industrial)"], ["neon", "Neon (synthwave)"], ["contrast", "High Contrast"], ["phosphor", "Phosphor (green terminal)"], ["tactical", "Tactical (red-orange HUD)"]];
+		["hazard", "Hazard (industrial)"], ["neon", "Neon (synthwave)"], ["contrast", "High Contrast"], ["phosphor", "Phosphor (green terminal)"], ["tactical", "Tactical (red-orange HUD)"], ["soundings", "Soundings (navy and cyan)"]];
 	const WHEN = [["", "Never"], ["combat", "Under fire (hit, missile or proximity warning)"], ["combatmode", "In combat mode or under fire (guns / missile operator mode too)"], ["quantum", "During quantum travel"], ["onfoot", "On foot"], ["armistice", "In an armistice zone"], ["hours", "Between set hours"]];
 	window.SC_THEMES = THEMES; window.SC_THEME_WHEN = WHEN;
 	const THEME_IDS = new Set(THEMES.map((t) => t[0]));

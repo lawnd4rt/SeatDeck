@@ -178,6 +178,21 @@
 /* Page header on the dashboard for the paper themes. */
 [data-theme="kneeboard"] header { color: #b9b19a; } [data-theme="kneeboard"] header b { color: #f3ecd8; }
 
+/* Soundings: deep navy surfaces with crisp cyan instruments and mint indicators. */
+[data-theme="soundings"] {
+  --ok: #80edbb; --warn: #ffbc66; --bad: #ff6877; --off: #8193a5;
+  --info: #72dfef; --idle: #09131e; --text: #eff6fc; --dim: #a7bacc;
+  --line: #345164; --grid: rgba(114,223,239,.14); --track: #304555;
+  --panel-bg: rgba(16,31,45,.91); --panel-border: 1px;
+  --panel-shadow: none; --panel-blur: none; --radius: 16px;
+  --chip-bg: rgba(9,15,24,.78); --chip-solid: #101f2d;
+  --chip-radius: 10px; --chip-border: 2px; --lamp-glow: none;
+  --font-head: "Plex Sans", sans-serif; --font-body: "Plex Sans", sans-serif;
+  --head-weight: 600; --head-ls: 1.5px; --head-case: uppercase; --big-weight: 600;
+  --line-w: 3; --glow-blur: 0; --glow-blur-px: 0px;
+  --page-bg: radial-gradient(ellipse at 75% 40%, #12273a, #090f18 80%);
+}
+
 /* Blended dashboard: theme decorations go on the shared surface, not on each panel. */
 [data-theme="hazard"] body.blended main { border-top: 12px solid; border-image: repeating-linear-gradient(-45deg, #ffcc00 0 14px, #11110e 14px 28px) 12 0 0 0 / 12px 2px 2px 2px stretch; }
 [data-theme="hazard"] body.blended.panels .panel { border-image: none !important; }
