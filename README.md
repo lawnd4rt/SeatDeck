@@ -172,7 +172,9 @@ second monitor or touchscreen. It rearranges itself for wide strips (e.g. 2560×
 portrait screens; press F11 in the browser for full screen. It uses SeatDeck's own styling only.
 
 **Choose what it shows** on the main page, **http://127.0.0.1:2943/**: tick panels, order them, and size each
-one (S, M, L or a full row), then **Save to SeatDeck**. Layouts are kept in `%APPDATA%\SeatDeck\dashboard.json` (they
+one (S normal, M larger, L largest, or Wide for a row of its own), then **Save to SeatDeck**. All panels share one
+scale, as large as the screen allows, so they shrink together as you add more; charts and bars stretch to fill their
+row. The header shows which output and layout a window is on (e.g. WEB · NORMAL). Layouts are kept in `%APPDATA%\SeatDeck\dashboard.json` (they
 survive reinstalls) and every open dashboard reloads with it. **Back to the default layout** restores the standard page.
 
 **Your own pages.** Put your own HTML (for example a personal Xeneon Edge page) in `%APPDATA%\SeatDeck\pages` and

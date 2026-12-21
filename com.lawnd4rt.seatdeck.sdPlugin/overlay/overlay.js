@@ -966,7 +966,10 @@
 		},
 	};
 	WIDGETS["radar-alt"] = { ...WIDGETS.altitude, hidden: true }; // 0.23.1 name, now the same as "altitude"
-	window.SC_WIDGETS = Object.fromEntries(Object.entries(WIDGETS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, { w: v.w, h: v.h, name: v.name, dashOnly: !!v.dashOnly }]));
+	// Panels whose content reflows, so the dashboard may make them wider or taller than their design size to fill a row.
+	const FLEX = new Set(["lights", "lights-system", "lights-threat", "combat", "vitals-bar", "speed", "altitude", "alt-sea", "gload", "heart", "vsi", "atmo", "fuel-h2", "fuel-qt",
+		"fuel", "ffb", "quantum", "contract", "location", "heading", "ifcs", "systems", "environment", "session", "stats", "player", "buttons", "controls", "weapons", "sustain", "ship", "landing", "deaths", "deaths-only"]);
+	window.SC_WIDGETS = Object.fromEntries(Object.entries(WIDGETS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, { w: v.w, h: v.h, name: v.name, dashOnly: !!v.dashOnly, flex: FLEX.has(k) }]));
 	// ---- dashboard mode: many widgets on one page, one connection (dashboard.html)
 	const cells = [...document.querySelectorAll("[data-widget]")];
 	if (cells.length) {
@@ -986,7 +989,15 @@
 				const pn = el(`<div class="panel"></div>`); st.appendChild(pn); cell.appendChild(st);
 				if (wd.nopanel) pn.classList.add("bare");
 				const b = wd.build(pn, cell.dataset); all.push({ cell, ...(typeof b === "function" ? { frame: b } : b) });
-				const fitCell = () => { const s2 = Math.min(cell.clientWidth / wd.w, cell.clientHeight / wd.h); st.style.transform = `translate(${(cell.clientWidth - wd.w * s2) / 2}px,${(cell.clientHeight - wd.h * s2) / 2}px) scale(${s2})`; };
+				// A custom layout may give a panel a design size other than its own (data-sw / data-sh) so it fills its box at the
+				// page's common scale; otherwise the panel keeps its shape and is centred in its cell.
+				const fitCell = () => {
+					const sw = Number(cell.dataset.sw) || wd.w, sh = Number(cell.dataset.sh) || wd.h;
+					st.style.width = sw + "px"; st.style.height = sh + "px";
+					const s2 = Math.min(cell.clientWidth / sw, cell.clientHeight / sh);
+					st.style.transform = `translate(${(cell.clientWidth - sw * s2) / 2}px,${(cell.clientHeight - sh * s2) / 2}px) scale(${s2})`;
+				};
+				cell.__scFit = fitCell;
 				const ro = new ResizeObserver(fitCell); ro.observe(cell); observers.set(cell, ro); fitCell();
 			}
 		};

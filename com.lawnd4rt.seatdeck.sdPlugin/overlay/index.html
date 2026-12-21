@@ -76,7 +76,7 @@
 		</div>
 		<div id="editor">
 		<h3>Panels</h3>
-		<p class="note" style="margin-top:0">Tick the panels to show, put them in order with the arrows, and pick a size: S (one cell), M (two wide), L (two by two), Wide (a full row). The page fits them to any screen.</p>
+		<p class="note" style="margin-top:0">Tick the panels to show, put them in order with the arrows, and pick a size: S (normal), M (larger), L (largest), Wide (a full row of its own). All panels share one scale, as large as the screen allows, so they shrink together as you add more; charts and bars stretch to fill their row.</p>
 		<div class="rows" id="rows"></div>
 		<div class="btns" style="margin-top:8px">
 			<button class="alt" id="add-buttons">+ Touch buttons panel</button>
@@ -342,6 +342,7 @@
 			sel.value = p.modes[mode] && p.modes[mode].auto === false ? "0" : "1"; sel.disabled = !on;
 		}
 		$("editor").style.display = on ? "" : "none"; $("mode-off-note").hidden = on;
+		$("open-dash").textContent = store.icue ? `Open ${out === "icue" ? "iCUE" : "Web"} dashboard` : "Open dashboard";
 		pvPick();
 		$("theme-for").textContent = `(${store.icue ? (out === "icue" ? "iCUE" : "Web") + " · " : ""}${mode === "foot" ? "On foot" : mode[0].toUpperCase() + mode.slice(1)})`;
 		document.querySelectorAll(".themes select[id^='t-'], .themes select#t-style").forEach((e) => { if (!/^t-o|t-obs/.test(e.id)) e.disabled = !on; });
@@ -382,7 +383,7 @@
 			const name = m.id === "buttons" ? `Touch buttons <span class="note">(${m.actions.length}/12)</span>` : esc(window.SC_WIDGETS[m.id].name);
 			r.innerHTML = `${m.id === "buttons" ? `<button class="del" aria-label="Remove panel" title="Remove panel" style="padding:2px 6px;background:#5a2a2a">✕</button>` : `<input type="checkbox" ${m.on ? "checked" : ""} aria-label="Show" />`}
 				<span>${name}</span>
-				<select aria-label="Size"><option value="s">S</option><option value="m">M (wide)</option><option value="l">L (big)</option><option value="w">Wide row</option></select>
+				<select aria-label="Size"><option value="s">S</option><option value="m">M (larger)</option><option value="l">L (largest)</option><option value="w">Wide row</option></select>
 				<span><button aria-label="Move up" class="up">▲</button><button aria-label="Move down" class="dn">▼</button></span>`;
 			r.querySelector("select").value = m.size;
 			if (m.id === "buttons") {

@@ -19,6 +19,12 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 - Outside the Persistent Universe (Arena Commander) the game sends no hunger or thirst; the panels now say so instead
   of showing dashes.
 - The Mk II settings' *Theme default* now names what the theme uses, e.g. *Theme default (Solid band)*.
+- **Dashboard layouts size panels consistently.** All panels share one scale, as large as the screen allows: S is
+  normal, M larger, L largest, and Wide takes a row of its own at only the height it needs. Adding a panel shrinks them
+  all evenly; charts and bars stretch to fill their row. Before, an S panel could be huge or tiny, L could come out
+  smaller than S, and a Wide row could take most of a Xeneon Edge.
+- The dashboard header shows which output and layout a window is showing (e.g. *WEB · NORMAL*, *ICUE · ON FOOT*); the
+  main page's button says which dashboard it opens.
 - **Main page preview at your screen's real size:** pick Xeneon Edge (2560×720), portrait monitor (1440×2560) or a
   16:9 monitor; the preview renders at that size, scaled down, and shows changes before you save.
 - **Landing rating:** extra BUTTER landings at 0.0 m/s no longer count. As the gear settles the game briefly reports

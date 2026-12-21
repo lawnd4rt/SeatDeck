@@ -10,6 +10,7 @@
 	body { display: flex; flex-direction: column; height: 100vh; color: var(--text); font-family: var(--font-body); }
 	header { display: flex; align-items: center; gap: 18px; padding: 0.6vh 1.2vw; font-family: var(--font-head); letter-spacing: 3px; color: var(--dim); font-size: clamp(11px, 1.4vh, 18px); }
 	header b { color: var(--text); }
+	header #which { color: var(--text); opacity: 0.75; }
 	header #link { margin-left: auto; }
 	main { flex: 1; display: grid; gap: 0.8vmin; padding: 0 1vmin 1vmin; min-height: 0; }
 	main > div { position: relative; min-width: 0; min-height: 0; }
@@ -57,7 +58,8 @@
 		main.bi-pilot > [data-widget="stats"], main.bi-pilot > [data-widget="quantum"] { display: block; }
 	}
 	/* Custom layout from the main page: columns and rows set by the script below. */
-	main.custom { grid-template-areas: none !important; }
+	main.custom { display: block; position: relative; grid-template-areas: none !important; }
+	main.custom > div { box-sizing: border-box; }
 	/* Blended style: the panels share one surface, split by thin lines (default). */
 	body.blended main { gap: 0; background: var(--panel-bg); backdrop-filter: var(--panel-blur); margin: 0 1vmin 1vmin; padding: 0; border: var(--panel-border) solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--panel-shadow); }
 	body.blended main > div { box-shadow: 0 0 0 0.5px var(--grid); }
@@ -66,7 +68,7 @@
 </style>
 </head>
 <body>
-<header><b>SEATDECK</b> DASHBOARD <span id="link">CONNECTING…</span></header>
+<header><b>SEATDECK</b> DASHBOARD <span id="which"></span> <span id="link">CONNECTING…</span></header>
 <main id="main">
 	<div data-widget="lights"></div>
 	<div data-widget="ship"></div>
@@ -99,19 +101,20 @@
 		normal: { v: 1, alerts: true, builtin: "pilot", panels: P(["vitals-bar:w", "lights:w", "ship:m", "gauge-speed:s", "altitude:s", "fuel:s", "landing:s", "combat:w", "heart:s", "stats:s", "quantum:s"]) },
 	};
 	window.SC_BUILTIN_LAYOUTS = BUILTIN;
+	let profileFrom = "store";
 	let profile = null, current = "normal", manual = null, leaveAt = 0, pending = null, pendingAt = 0;
 	try {
 		if (q.get("layout")) profile = { modes: {}, layouts: { normal: JSON.parse(decodeURIComponent(escape(atob(q.get("layout"))))) } };
 		else if (!q.has("default")) {
 			const st = (await (await fetch("/layout", { cache: "no-store" })).json()).store;
-			if (st) profile = (q.get("profile") === "icue" && st.outputs.icue) || st.outputs.web;
+			if (st) { const ic = q.get("profile") === "icue" && st.outputs.icue; profile = ic || st.outputs.web; profileFrom = ic ? "icue" : "web"; }
 		}
 	} catch (_) { profile = null; }
 	const sameP = (a, b) => JSON.stringify(a.map((p) => p.id + ":" + p.size)) === JSON.stringify(b.map((p) => p.id + ":" + p.size));
 	const ctxQ = q.get("context") || "";
 	// Main page preview of the default On foot panels: use the hand-tuned grid, as the live page does.
 	if (profile && q.get("layout") && sameP(profile.layouts.normal.panels || [], BUILTIN.foot.panels)) profile.layouts.normal.builtin = "foot";
-	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") !== "classic" || ctxQ)) profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) };
+	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") !== "classic" || ctxQ)) { profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) }; profileFrom = "builtin"; }
 	else if (profile && !q.get("layout") && ctxQ !== "off") {
 		// Saved before 0.28 (no On foot entry): On foot is on by default, with the built-in panels and the Normal themes.
 		if (!profile.modes.foot && !profile.layouts.foot) { profile.modes.foot = { auto: true }; profile.layouts.foot = { ...BUILTIN.foot, theme: profile.layouts.normal.theme }; }
@@ -129,6 +132,10 @@
 	window.__scReloadOnLayout = !q.get("layout") && !q.has("demo"); // overlay.js reloads on "layout" over its one feed connection
 
 	const modes = () => (profile ? Object.keys(profile.modes).filter((m) => profile.layouts[m]) : []);
+	// Header: which output and layout this page shows (a window opened for iCUE keeps showing the iCUE layouts).
+	const outName = q.get("layout") ? "PREVIEW" : !profile ? "" : profileFrom === "builtin" ? "BUILT-IN" : profileFrom === "icue" ? "ICUE" : "WEB";
+	const which = () => { const w = document.getElementById("which"); if (w) w.textContent = outName ? `· ${outName}${q.get("layout") ? "" : " · " + (NAMES[current] || current.toUpperCase())}` : ""; };
+	which();
 	let toastTimer = 0;
 	function toast(m) {
 		const t = document.getElementById("ctx-toast"); if (!t || q.get("toast") === "0") return;
@@ -139,6 +146,7 @@
 	function show(m, auto) {
 		if (m === current) return;
 		if (auto) toast(m);
+		setTimeout(which);
 		const next = layoutOf(m), now = layoutOf(current);
 		current = m;
 		if (!usable(next) || JSON.stringify(next) === JSON.stringify(now)) return; // same layout: nothing to rebuild
@@ -185,34 +193,55 @@
 			return;
 		}
 		main.classList.add("custom");
-		const span = { s: [1, 1], m: [2, 1], l: [2, 2], w: [0, 1] };
-		const place = (cols) => {
-			const occ = [], spots = [];
-			const free = (r, c, w, h) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (x >= cols || (occ[y] && occ[y][x])) return false; return true; };
-			for (const p of l.panels) {
-				let [w, h] = span[p.size] || span.s; if (w === 0 || w > cols) w = cols;
-				let r = 0, c = 0;
-				for (;; r++) { for (c = 0; c <= cols - w; c++) if (free(r, c, w, h)) break; if (c <= cols - w) break; }
-				for (let y = r; y < r + h; y++) { occ[y] = occ[y] || []; for (let x = c; x < c + w; x++) occ[y][x] = true; }
-				spots.push([r, c, w, h]);
-			}
-			return { spots, rows: occ.length };
-		};
-		// Picks the column count that shows the panels biggest; rows get the height their panels need.
+		// Every panel is drawn at one common scale (times 1 / 1.4 / 2 for S / M / L), as large as fits the screen, so sizes
+		// are consistent and adding a panel shrinks them all evenly. Panels fill rows in order; a Wide panel gets a row of its
+		// own at full width. Panels whose content reflows (SC_WIDGETS[id].flex) widen and heighten into their row's leftover
+		// space at that same scale; the rest keep their shape. (0.28: replaces the column grid, where an S panel could be huge
+		// or tiny and a Wide row could take most of the screen.)
+		const MULT = { s: 1, m: 1.4, l: 2, w: 1 };
 		const fit = () => {
-			const dims = window.SC_WIDGETS || {};
-			const W = main.clientWidth || innerWidth, H = main.clientHeight || innerHeight;
-			let best = null;
-			for (let cols = 1; cols <= 12; cols++) {
-				const r = place(cols), colW = W / cols, need = new Array(r.rows).fill(0);
-				r.spots.forEach(([row, , w, h], i) => { const d = dims[l.panels[i].id] || { w: 4, h: 3 }; const per = (w * colW * d.h) / d.w / h; for (let y = row; y < row + h; y++) need[y] = Math.max(need[y], per); });
-				const total = need.reduce((a, b) => a + b, 0) || 1, k = Math.min(1, H / total);
-				let area = 0; r.spots.forEach(([, , w], i) => { const d = dims[l.panels[i].id] || { w: 4, h: 3 }; const wide = w * colW * k; area += (wide * wide * d.h) / d.w; });
-				if (!best || area > best.area * 1.02) best = { cols, area, need, ...r };
+			const dims = window.SC_WIDGETS || {}, cs = getComputedStyle(main);
+			const padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0;
+			const W = (main.clientWidth || innerWidth) - padL - (parseFloat(cs.paddingRight) || 0), H = (main.clientHeight || innerHeight) - padT - (parseFloat(cs.paddingBottom) || 0);
+			const G = Math.max(4, Math.round(0.006 * Math.min(W, H)));
+			const info = l.panels.map((p) => { const d = dims[p.id] || { w: 440, h: 300 }; return { w: d.w, h: d.h, m: MULT[p.size] || 1, wide: p.size === "w", flex: !!d.flex }; });
+			const pack = (u) => {
+				const rows = []; let row = null;
+				info.forEach((x, i) => {
+					const bw = x.w * u * x.m, bh = x.h * u * x.m;
+					if (x.wide) { rows.push({ items: [{ i, bw: W, bh, x }], used: W, h: bh, wide: true }); row = null; return; }
+					if (!row || row.used + G + bw > W) { row = { items: [], used: -G, h: 0 }; rows.push(row); }
+					row.used += G + bw; row.items.push({ i, bw, bh, x }); row.h = Math.max(row.h, bh);
+				});
+				return { rows, total: rows.reduce((a, r) => a + r.h, 0) + G * Math.max(0, rows.length - 1) };
+			};
+			const ok = (u) => info.every((x) => x.wide || x.w * u * x.m <= W + 0.5) && pack(u).total <= H + 0.5;
+			let lo = 0.02, hi = 6; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+			const u = lo, { rows, total } = pack(u);
+			// Leftover height goes to rows with flex panels (they grow into it); without any, it spaces the rows out.
+			const hasFlex = (r) => !r.wide && r.items.some((it) => it.x.flex); // Wide rows keep the height they need
+			const spare = Math.max(0, H - total), growRows = rows.filter(hasFlex), addH = growRows.length ? spare / growRows.length : 0;
+			const gapY = growRows.length ? G : G + spare / (rows.length + 1);
+			let y = padT + (growRows.length ? 0 : gapY - G);
+			const cells = [...main.children];
+			for (const r of rows) {
+				const rh = r.h + (hasFlex(r) ? addH : 0);
+				// Leftover width: flex panels share it (each up to double its width); what's left spaces the row out evenly.
+				const flexItems = r.items.filter((it) => it.x.flex), flexW = flexItems.reduce((a, b) => a + b.bw, 0);
+				let free = Math.max(0, W - r.used);
+				for (const it of flexItems) { const add = Math.min(it.bw, (free * it.bw) / flexW); it.add = add; }
+				for (const it of flexItems) { it.bw += it.add; free -= it.add; }
+				const n = r.items.length, gapX = n > 1 ? G + free / (n + 1) : 0;
+				let x = padL + (n > 1 ? free / (n + 1) : free / 2);
+				for (const it of r.items) {
+					const bh = it.x.flex && !r.wide ? rh : it.bh, d = cells[it.i], sc = u * it.x.m;
+					Object.assign(d.style, { position: "absolute", gridArea: "auto", left: `${x}px`, top: `${y + (rh - bh) / 2}px`, width: `${it.bw}px`, height: `${bh}px` });
+					if (it.x.flex) { d.dataset.sw = String(it.bw / sc); d.dataset.sh = String(bh / sc); } else { delete d.dataset.sw; delete d.dataset.sh; }
+					if (d.__scFit) d.__scFit();
+					x += it.bw + gapX;
+				}
+				y += rh + gapY;
 			}
-			main.style.gridTemplateColumns = `repeat(${best.cols}, 1fr)`;
-			main.style.gridTemplateRows = best.need.map((n) => `${Math.max(1, Math.round(n))}fr`).join(" ");
-			[...main.children].forEach((d, i) => { const [r, c, w, h] = best.spots[i]; d.style.gridArea = "auto"; d.style.gridColumn = `${c + 1} / span ${w}`; d.style.gridRow = `${r + 1} / span ${h}`; });
 		};
 		window.scFit = fit;
 		for (const p of l.panels) { const d = document.createElement("div"); d.dataset.widget = p.id; if (Array.isArray(p.actions)) d.dataset.actions = p.actions.join(","); main.appendChild(d); }
