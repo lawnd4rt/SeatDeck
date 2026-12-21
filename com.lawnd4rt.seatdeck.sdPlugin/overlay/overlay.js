@@ -108,7 +108,7 @@
 	const numFont = (stack) => { const first = stack.split(",")[0].replace(/["']/g, "").trim(); return NUM_FONT[first] ? `"SeatDeck Num ${first}", ${stack}` : stack; };
 	function applyLook() {
 		const cfg = theme.cfg || {}, root = document.documentElement;
-		const mk2 = (q.get("look") || cfg.look || "classic") === "mk2";
+		const mk2 = (q.get("look") || cfg.look || "mk2") === "mk2"; // Mk II is the default from 0.28; Classic by choice
 		const pick2 = (k) => q.get(k) || cfg[k] || "";
 		const key = [mk2, theme.current, ...Object.keys(LOOK).map(pick2), cfg.style].join("|");
 		if (key === lookKey) return;

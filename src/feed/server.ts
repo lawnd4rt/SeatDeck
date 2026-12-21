@@ -24,7 +24,13 @@ export const FEED_TLS_PORT = 2944;
 
 /** A dashboard layout chosen on the local main page. */
 export type LayoutPanel = { id: string; size: "s" | "m" | "l" | "w"; actions?: string[] };
-export type ThemeChoice = { style?: "cards" | "blended"; dash?: string; dashAlt?: string; obs?: string; obsAlt?: string; when?: string; from?: number; to?: number };
+export type ThemeChoice = { style?: "cards" | "blended"; dash?: string; dashAlt?: string; obs?: string; obsAlt?: string; when?: string; from?: number; to?: number;
+	look?: "classic" | "mk2"; frame?: string; head?: string; bg?: string; num?: string };
+/** Mk II look settings (0.28) and the values each may take. */
+const LOOK_OPTS: Record<"look" | "frame" | "head" | "bg" | "num", Set<string>> = {
+	look: new Set(["classic", "mk2"]), frame: new Set(["notched", "brackets", "double", "none"]), head: new Set(["bar", "inverted", "ticks", "plain"]),
+	bg: new Set(["grid", "scanlines", "glow", "none"]), num: new Set(["solid", "hollow"]),
+};
 export type DashboardLayout = { v: 1; panels: LayoutPanel[]; alerts: boolean; theme?: ThemeChoice };
 
 const SIZES = new Set(["s", "m", "l", "w"]);
@@ -72,14 +78,20 @@ export function validLayout(x: unknown): DashboardLayout | undefined {
 			if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 23) return undefined;
 			theme[k] = v;
 		}
+		for (const k of Object.keys(LOOK_OPTS) as (keyof typeof LOOK_OPTS)[]) {
+			const v = t[k];
+			if (v === undefined || v === "") continue;
+			if (typeof v !== "string" || !LOOK_OPTS[k].has(v)) return undefined;
+			(theme as Record<string, string>)[k] = v;
+		}
 		layout.theme = theme;
 	}
 	return layout;
 }
 
-export const MODES = ["mining", "salvage", "combat"] as const;
+export const MODES = ["mining", "salvage", "combat", "foot"] as const;
 export type ModeKey = (typeof MODES)[number];
-export type OutputProfile = { modes: Partial<Record<ModeKey, { auto: boolean }>>; layouts: { normal: DashboardLayout } & Partial<Record<ModeKey, DashboardLayout>> };
+export type OutputProfile = { modes: Partial<Record<ModeKey, { auto: boolean; off?: boolean }>>; layouts: { normal: DashboardLayout } & Partial<Record<ModeKey, DashboardLayout>> };
 /** Everything the main page saves: dashboard layouts per output (Web, iCUE) and mode, plus the OBS widget theme. */
 export type DashboardStore = { v: 2; icue: boolean; obs: ThemeChoice; outputs: { web: OutputProfile; icue?: OutputProfile } };
 
@@ -90,8 +102,10 @@ function validProfile(x: unknown): OutputProfile | undefined {
 	if (!normal) return undefined;
 	const out: OutputProfile = { modes: {}, layouts: { normal } };
 	for (const m of MODES) {
-		const mode = (o.modes as Record<string, unknown> | undefined)?.[m] as { auto?: unknown } | undefined;
+		const mode = (o.modes as Record<string, unknown> | undefined)?.[m] as { auto?: unknown; off?: unknown } | undefined;
 		const l = o.layouts[m];
+		// On foot is on by default (built-in panels); "off" records that the user turned it off.
+		if (m === "foot" && mode && mode.off === true && l === undefined) { out.modes.foot = { auto: false, off: true }; continue; }
 		if (!mode || l === undefined) continue;
 		const v = validLayout(l);
 		if (!v) return undefined;
@@ -105,8 +119,8 @@ function validObsTheme(t: unknown): ThemeChoice | undefined {
 	if (t === undefined) return {};
 	const l = validLayout({ v: 1, panels: [], theme: t });
 	if (!l) return undefined;
-	const { obs, obsAlt, when, from, to } = l.theme ?? {};
-	return { obs, obsAlt, when, from, to };
+	const { obs, obsAlt, when, from, to, look, frame, head, bg, num } = l.theme ?? {};
+	return { obs, obsAlt, when, from, to, look, frame, head, bg, num };
 }
 
 /** Checks a store sent by the main page. Also accepts (and converts) a layout saved by version 0.17/0.18. */

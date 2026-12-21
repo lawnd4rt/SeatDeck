@@ -5,12 +5,12 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 ## 0.28.0 (beta)
 
 - **New look: Mk II.** Framed panels, segmented bars, one big number per item with a plain-language line, and
-  numbers that keep their width so they don't jitter. Switch between *Classic* (unchanged) and *Mk II* per dashboard
-  layout and for OBS widgets on the main page, or with `&look=mk2` on any address. Works with every theme; frames,
+  numbers that keep their width so they don't jitter. Mk II is the new default; *Classic* (unchanged) can be chosen
+  per dashboard layout and for OBS widgets on the main page, or with `&look=classic` on any address. Works with every theme; frames,
   panel titles, background and number style follow the theme or your choice.
 - **On foot layout on the same address.** The dashboard switches to on-foot panels 2 s after you leave your seat and
-  back 2 s after you sit down, so the Xeneon Edge / iCUE widget follows you. Built in with Mk II; with your own layouts,
-  use the new **On foot** layout tab. `&context=foot|pilot` pins one.
+  back 2 s after you sit down, so the Xeneon Edge / iCUE widget follows you. On by default, also for saved layouts;
+  change or turn it off on the new **On foot** layout tab. `&context=foot|pilot` pins one.
 - **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`) and *Vitals strip* (`vitals-bar`), for the
   dashboard and OBS, in both looks.
 - **New themes:** Phosphor (green terminal) and Tactical (red-orange HUD).

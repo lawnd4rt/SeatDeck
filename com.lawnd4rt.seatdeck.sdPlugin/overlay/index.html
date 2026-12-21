@@ -111,14 +111,14 @@
 			<label>Dashboard, second</label><select class="wide" id="t-dashAlt"></select>
 			<label>Use the second theme</label><select class="wide" id="t-when"></select>
 			<label class="hrs">Hours</label><span class="hrs">from <select id="t-from"></select> to <select id="t-to"></select></span>
-			<label>Look</label><select class="wide" id="t-look"><option value="classic">Classic</option><option value="mk2">Mk II (new)</option></select>
+			<label>Look</label><select class="wide" id="t-look"><option value="mk2">Mk II (new)</option><option value="classic">Classic</option></select>
 			<label class="mk">Frames</label><select class="wide mk" id="t-frame"></select>
 			<label class="mk">Panel titles</label><select class="wide mk" id="t-head"></select>
 			<label class="mk">Background</label><select class="wide mk" id="t-bg"></select>
 			<label class="mk">Numbers</label><select class="wide mk" id="t-num"></select>
 		</div>
 		<p class="note">The second theme takes over while the situation lasts (combat holds it 10 s after the last warning), for example Red Light at night or Hazard in combat. A Page controls panel on the dashboard can also switch it by tap. Each layout keeps its own themes.</p>
-		<p class="note"><b>Look:</b> Classic is SeatDeck's look up to 0.27. Mk II has framed panels, segmented bars and steady numbers, and works with every theme. "Theme default" uses what suits the theme. Try it on any address with <code>&amp;look=mk2</code>.</p>
+		<p class="note"><b>Look:</b> Mk II (the default) has framed panels, segmented bars and steady numbers, and works with every theme. "Theme default" uses what suits the theme. Classic is SeatDeck's look up to 0.27; try either on any address with <code>&amp;look=classic</code> or <code>&amp;look=mk2</code>.</p>
 	</div>
 </div>
 
@@ -155,7 +155,7 @@
 	<label>Second theme</label><select class="wide" id="t-obsAlt"></select>
 	<label>Use the second theme</label><select class="wide" id="t-owhen"></select>
 	<label class="ohrs">Hours</label><span class="hrs ohrs">from <select id="t-ofrom"></select> to <select id="t-oto"></select></span>
-	<label>Look</label><select class="wide" id="t-olook"><option value="classic">Classic</option><option value="mk2">Mk II (new)</option></select>
+	<label>Look</label><select class="wide" id="t-olook"><option value="mk2">Mk II (new)</option><option value="classic">Classic</option></select>
 	<label class="omk">Frames</label><select class="wide omk" id="t-oframe"></select>
 	<label class="omk">Panel titles</label><select class="wide omk" id="t-ohead"></select>
 	<label class="omk">Numbers</label><select class="wide omk" id="t-onum"></select>
@@ -241,7 +241,9 @@
 	const clone = (o) => JSON.parse(JSON.stringify(o));
 	const freshLayout = () => ({ v: 1, panels: clone(DEFAULT), alerts: true, theme: { style: "blended", dash: "mfd" } });
 	// Mining and Salvage start on (as copies of Normal); Combat stays off until the user ticks it.
-	const freshProfile = () => { const n = freshLayout(); return { modes: { mining: { auto: true }, salvage: { auto: true } }, layouts: { normal: n, mining: clone(n), salvage: clone(n) } }; };
+	const freshProfile = () => { const n = freshLayout(); return addFoot({ modes: { mining: { auto: true }, salvage: { auto: true } }, layouts: { normal: n, mining: clone(n), salvage: clone(n) } }); };
+	// On foot is on by default (0.28): a profile without it gets the on-foot panels, with the Normal layout's themes.
+	function addFoot(p) { if (p && !p.modes.foot && !p.layouts.foot) { p.modes.foot = { auto: true }; p.layouts.foot = { ...clone(p.layouts.normal), panels: clone(FOOT) }; } return p; }
 	let store = { v: 2, icue: false, obs: { obs: "mfd" }, outputs: { web: freshProfile() } };
 	let out = "web", mode = "normal";
 	let model = [], acts = [], actsBy = new Map();
@@ -277,7 +279,7 @@
 		t = t || {};
 		$("t-style").value = t.style || "blended"; $("t-dash").value = t.dash || "mfd"; $("t-dashAlt").value = t.dashAlt || "";
 		$("t-when").value = t.when || ""; $("t-from").value = String(t.from ?? 20); $("t-to").value = String(t.to ?? 6);
-		$("t-look").value = t.look || "classic"; for (const k of ["frame", "head", "bg", "num"]) $("t-" + k).value = t[k] || "";
+		$("t-look").value = t.look || "mk2"; for (const k of ["frame", "head", "bg", "num"]) $("t-" + k).value = t[k] || "";
 		showHours(); showLook();
 	}
 	function dashTheme() {
@@ -285,14 +287,14 @@
 		if (v("t-dashAlt")) t.dashAlt = v("t-dashAlt");
 		if (v("t-when")) t.when = v("t-when");
 		if (t.when === "hours") { t.from = Number(v("t-from")); t.to = Number(v("t-to")); }
-		if (v("t-look") === "mk2") { t.look = "mk2"; for (const k of ["frame", "head", "bg", "num"]) if (v("t-" + k)) t[k] = v("t-" + k); }
+		t.look = v("t-look"); if (t.look === "mk2") for (const k of ["frame", "head", "bg", "num"]) if (v("t-" + k)) t[k] = v("t-" + k);
 		return t;
 	}
 	function setObsTheme(t) {
 		t = t || {};
 		$("t-obs").value = t.obs || "mfd"; $("t-obsAlt").value = t.obsAlt || ""; $("t-owhen").value = t.when || "";
 		$("t-ofrom").value = String(t.from ?? 20); $("t-oto").value = String(t.to ?? 6);
-		$("t-olook").value = t.look || "classic"; for (const k of ["frame", "head", "num"]) $("t-o" + k).value = t[k] || "";
+		$("t-olook").value = t.look || "mk2"; for (const k of ["frame", "head", "num"]) $("t-o" + k).value = t[k] || "";
 		showHours(); showLook();
 	}
 	function obsTheme() {
@@ -300,7 +302,7 @@
 		if (v("t-obsAlt")) t.obsAlt = v("t-obsAlt");
 		if (v("t-owhen")) t.when = v("t-owhen");
 		if (t.when === "hours") { t.from = Number(v("t-ofrom")); t.to = Number(v("t-oto")); }
-		if (v("t-olook") === "mk2") { t.look = "mk2"; for (const k of ["frame", "head", "num"]) if (v("t-o" + k)) t[k] = v("t-o" + k); }
+		t.look = v("t-olook"); if (t.look === "mk2") for (const k of ["frame", "head", "num"]) if (v("t-o" + k)) t[k] = v("t-o" + k);
 		return t;
 	}
 	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to", "t-look", "t-frame", "t-head", "t-bg", "t-num"]) $(id).onchange = () => { showHours(); showLook(); commit(); preview(); };
@@ -330,6 +332,7 @@
 	$("mode-on").onchange = (e) => {
 		const p = prof();
 		if (e.target.checked) { p.modes[mode] = { auto: true }; p.layouts[mode] = clone(p.layouts.normal); if (mode === "foot") p.layouts.foot.panels = clone(FOOT); }
+		else if (mode === "foot") { p.modes.foot = { auto: false, off: true }; delete p.layouts.foot; } // remembered as off (On foot is on by default)
 		else { delete p.modes[mode]; delete p.layouts[mode]; }
 		loadEditor();
 	};
@@ -420,6 +423,7 @@
 		fetch("/info", { cache: "no-store" }).then((r) => r.json()).then((d) => (httpsPort = d.https)).catch(() => {}),
 	]).then(([, d]) => {
 		if (d && d.store) store = d.store;
+		addFoot(store.outputs.web); if (store.outputs.icue) addFoot(store.outputs.icue);
 		if (store.icue && !store.outputs.icue) store.outputs.icue = clone(store.outputs.web);
 		$("use-icue").checked = !!store.icue; $("out-tabs").hidden = !store.icue;
 		setObsTheme(store.obs); loadEditor(); render();

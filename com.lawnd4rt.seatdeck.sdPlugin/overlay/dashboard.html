@@ -100,7 +100,14 @@
 		}
 	} catch (_) { profile = null; }
 	const ctxQ = q.get("context") || "";
-	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") === "mk2" || ctxQ)) profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) };
+	const sameP = (a, b) => JSON.stringify(a.map((p) => p.id + ":" + p.size)) === JSON.stringify(b.map((p) => p.id + ":" + p.size));
+	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") !== "classic" || ctxQ)) profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) };
+	else if (profile && !q.get("layout") && ctxQ !== "off") {
+		// Saved before 0.28 (no On foot entry): On foot is on by default, with the built-in panels and the Normal themes.
+		if (!profile.modes.foot && !profile.layouts.foot) { profile.modes.foot = { auto: true }; profile.layouts.foot = { ...BUILTIN.foot, theme: profile.layouts.normal.theme }; }
+		// The main page's default On foot panels use the hand-tuned grid.
+		const fl = profile.layouts.foot; if (fl && Array.isArray(fl.panels) && sameP(fl.panels, BUILTIN.foot.panels)) fl.builtin = "foot";
+	}
 	if (profile && ctxQ === "foot" && profile.layouts.foot) { manual = "foot"; current = "foot"; }
 	else if (ctxQ === "pilot") manual = "normal";
 	const layoutOf = (m) => (profile && profile.layouts[m]) || null;

@@ -230,22 +230,21 @@ sent to FleetYards. Adds key items *My ship's name* and *My hangar size*, a *My 
 OBS, and an "in your hangar" line on the *Ship details* panel. *Sign out* deletes the sign-in and the copy on your
 PC. Needs the dashboard feed on (the sign-in returns to `http://127.0.0.1:2943/fleetyards/callback`).
 
-**Look: Classic or Mk II.** *Classic* is the look up to 0.27. *Mk II* (new in 0.28) has framed panels, segmented bars,
+**Look: Mk II or Classic.** *Mk II* (new in 0.28, the default) has framed panels, segmented bars,
 one big number per item with a plain-language line ("Eat soon", "Drink soon"), and digits that keep their width so
-changing numbers don't jitter. Choose it per dashboard layout and separately for OBS widgets (main page → Themes →
-*Look*), or add `&look=mk2` to any address. Mk II works with every theme; each theme brings its own frame, panel
+changing numbers don't jitter. *Classic* is the look up to 0.27: choose it per dashboard layout and separately for OBS
+widgets (main page → Themes → *Look*), or add `&look=classic` (or `&look=mk2`) to any address. Mk II works with every theme; each theme brings its own frame, panel
 title, background and number style, which you can change (*Frames*: notched corners, corner brackets, double line,
 none; *Panel titles*: accent bar, solid band, tick strip, plain; *Background* (dashboard only): grid, scan lines, glow,
 none; *Numbers*: solid, outlined). On an address: `&frame=`, `&head=`, `&bg=`, `&num=` with those values
 (`notched|brackets|double|none`, `bar|inverted|ticks|plain`, `grid|scanlines|glow|none`, `solid|hollow`).
 
 **On foot layout.** The dashboard can switch to an on-foot layout when you leave your seat (2 s after you stand up,
-back 2 s after you sit down) on the same address, so the iCUE widget on a Xeneon Edge follows you. With nothing saved
-and Mk II on, it's built in: on foot shows *Suit vitals* (health, heart rate, body temperature), *Sustenance* (oxygen,
+back 2 s after you sit down) on the same address, so the iCUE widget on a Xeneon Edge follows you. It's on by default,
+also for layouts saved before 0.28: on foot shows *Suit vitals* (health, heart rate, body temperature), *Sustenance* (oxygen,
 hunger, thirst), environment, location, contract and player; in a seat a *Vitals strip* stays on top of the flight
-panels. With your own layouts, tick the **On foot** layout tab on the main page (it starts with the on-foot panels).
-`&context=foot` or `&context=pilot` pins one; `&context=auto` turns the built-in switching on in Classic;
-`&context=off` turns it off; `&toast=0` hides the short "ON FOOT" / "PILOT" banner.
+panels (with nothing saved). Change its panels or turn it off on the main page's **On foot** layout tab.
+`&context=foot` or `&context=pilot` pins one; `&context=off` turns switching off on that address; `&toast=0` hides the short "ON FOOT" / "PILOT" banner.
 
 **Panel style (Classic).** *Blended* (default) puts the dashboard panels on one surface split by thin lines; *Cards*
 shows them as separate boxes. Mk II always uses separate boxes.
