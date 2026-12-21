@@ -11,8 +11,12 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 - **On foot layout on the same address.** The dashboard switches to on-foot panels 2 s after you leave your seat and
   back 2 s after you sit down, so the Xeneon Edge / iCUE widget follows you. On by default, also for saved layouts;
   change or turn it off on the new **On foot** layout tab. `&context=foot|pilot` pins one.
-- **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`) and *Vitals strip* (`vitals-bar`), for the
-  dashboard and OBS, in both looks.
+- **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`), *Vitals strip* (`vitals-bar`) and *Vitals,
+  numbers only* (`vitals-num`: health, hunger and thirst as big numbers, no bars), for the dashboard and OBS, in both looks.
+- **Panel icons.** Mk II panel titles get a matching line icon (from Lucide, ISC licence). *Panel icons: On / Off* on
+  the main page, or `&icons=on|off`.
+- **Panels no longer stretch into empty space.** Charts, warning lights and buttons still grow to fill a row; other
+  panels only grow wider and sit centred at the height they need.
 - **New themes:** Phosphor (green terminal), Tactical (red-orange HUD) and Soundings (navy and cyan).
 - **Tall portrait screens** (e.g. a 1440×2560 monitor turned on its side) get their own built-in layouts; in a seat they
   also show session stats and quantum travel.

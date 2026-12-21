@@ -186,6 +186,11 @@ html.mk2[data-mk-bg="glow"] body:not(.obs) { background: radial-gradient(ellipse
 .mk-row { display: flex; justify-content: space-between; align-items: baseline; }
 .mk-row .lbl { font-family: var(--font-head); font-size: 16px; letter-spacing: var(--head-ls); color: var(--dim); }
 .mk-num { font-family: var(--font-head); font-weight: var(--big-weight); line-height: 1; }
+/* Panel title icons (Lucide, ISC): accent-coloured line icons, shown only with html.sd-icons */
+.title .sd-ico { display: none; width: 1.45em; height: 1.45em; margin: -0.4em 0.5em -0.4em 0; vertical-align: -0.35em; fill: none; stroke: currentColor;
+	stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--mk-accent, var(--info)); flex: none; }
+html.sd-icons .title .sd-ico { display: inline-block; }
+html.mk2[data-mk-head="inverted"] .title .sd-ico { color: inherit; }
 /* Layout-change toast (dashboard) */
 #ctx-toast { position: fixed; left: 50%; top: 10px; transform: translate(-50%, -40px); opacity: 0; transition: transform 0.35s, opacity 0.35s; z-index: 6; pointer-events: none;
 	background: var(--chip-solid); color: var(--mk-accent); border: 1px solid var(--mk-accent); padding: 4px 18px;

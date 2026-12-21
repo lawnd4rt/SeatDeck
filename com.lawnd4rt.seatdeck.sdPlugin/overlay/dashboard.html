@@ -204,7 +204,7 @@
 			const padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0;
 			const W = (main.clientWidth || innerWidth) - padL - (parseFloat(cs.paddingRight) || 0), H = (main.clientHeight || innerHeight) - padT - (parseFloat(cs.paddingBottom) || 0);
 			const G = Math.max(4, Math.round(0.006 * Math.min(W, H)));
-			const info = l.panels.map((p) => { const d = dims[p.id] || { w: 440, h: 300 }; return { w: d.w, h: d.h, m: MULT[p.size] || 1, wide: p.size === "w", flex: !!d.flex }; });
+			const info = l.panels.map((p) => { const d = dims[p.id] || { w: 440, h: 300 }; return { w: d.w, h: d.h, m: MULT[p.size] || 1, wide: p.size === "w", flex: !!d.flex, fill: !!d.fill }; });
 			const pack = (u) => {
 				const rows = []; let row = null;
 				info.forEach((x, i) => {
@@ -219,7 +219,7 @@
 			let lo = 0.02, hi = 6; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
 			const u = lo, { rows, total } = pack(u);
 			// Leftover height goes to rows with flex panels (they grow into it); without any, it spaces the rows out.
-			const hasFlex = (r) => !r.wide && r.items.some((it) => it.x.flex); // Wide rows keep the height they need
+			const hasFlex = (r) => !r.wide && r.items.some((it) => it.x.fill); // only panels that fill their height make a row taller; Wide rows keep theirs
 			const spare = Math.max(0, H - total), growRows = rows.filter(hasFlex), addH = growRows.length ? spare / growRows.length : 0;
 			const gapY = growRows.length ? G : G + spare / (rows.length + 1);
 			let y = padT + (growRows.length ? 0 : gapY - G);
@@ -234,7 +234,7 @@
 				const n = r.items.length, gapX = n > 1 ? G + free / (n + 1) : 0;
 				let x = padL + (n > 1 ? free / (n + 1) : free / 2);
 				for (const it of r.items) {
-					const bh = it.x.flex && !r.wide ? rh : it.bh, d = cells[it.i], sc = u * it.x.m;
+					const bh = it.x.fill && !r.wide ? rh : it.bh, d = cells[it.i], sc = u * it.x.m;
 					Object.assign(d.style, { position: "absolute", gridArea: "auto", left: `${x}px`, top: `${y + (rh - bh) / 2}px`, width: `${it.bw}px`, height: `${bh}px` });
 					if (it.x.flex) { d.dataset.sw = String(it.bw / sc); d.dataset.sh = String(bh / sc); } else { delete d.dataset.sw; delete d.dataset.sh; }
 					if (d.__scFit) d.__scFit();

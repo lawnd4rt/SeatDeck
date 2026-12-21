@@ -119,6 +119,7 @@
 			<label class="mk">Panel titles</label><select class="wide mk" id="t-head"></select>
 			<label class="mk">Background</label><select class="wide mk" id="t-bg"></select>
 			<label class="mk">Numbers</label><select class="wide mk" id="t-num"></select>
+			<label class="mk">Panel icons</label><select class="wide mk" id="t-icons"><option value="on">On</option><option value="off">Off</option></select>
 		</div>
 		<p class="note">The second theme takes over while the situation lasts (combat holds it 10 s after the last warning), for example Red Light at night or Hazard in combat. A Page controls panel on the dashboard can also switch it by tap. Each layout keeps its own themes.</p>
 		<p class="note"><b>Look:</b> Mk II (the default) has framed panels, segmented bars and steady numbers, and works with every theme. "Theme default" uses what suits the theme. Classic is SeatDeck's look up to 0.27; try either on any address with <code>&amp;look=classic</code> or <code>&amp;look=mk2</code>.</p>
@@ -162,6 +163,7 @@
 	<label class="omk">Frames</label><select class="wide omk" id="t-oframe"></select>
 	<label class="omk">Panel titles</label><select class="wide omk" id="t-ohead"></select>
 	<label class="omk">Numbers</label><select class="wide omk" id="t-onum"></select>
+	<label class="omk">Panel icons</label><select class="wide omk" id="t-oicons"><option value="on">On</option><option value="off">Off</option></select>
 </div>
 <div class="opts">
 	<label>Background
@@ -211,7 +213,7 @@
 		const bg = document.getElementById("bg").value; if (bg) p.set("bg", bg);
 		if (!document.getElementById("panel").checked) p.set("panel", "0");
 		if (demo) { p.set("demo", ""); const t = document.getElementById("t-obs")?.value; if (t && t !== "mfd") p.set("theme", t);
-			if (document.getElementById("t-olook")?.value === "mk2") { p.set("look", "mk2"); for (const k of ["frame", "head", "num"]) { const v = document.getElementById("t-o" + k).value; if (v) p.set(k, v); } } }
+			if (document.getElementById("t-olook")?.value === "mk2") { p.set("look", "mk2"); for (const k of ["frame", "head", "num", "icons"]) { const v = document.getElementById("t-o" + k).value; if (v) p.set(k, v); } } }
 		return `${location.origin}/overlay.html?${p}`.replace(/=$/, "").replace(/=&/g, "&");
 	}
 	function render() {
@@ -300,7 +302,7 @@
 		t = t || {};
 		$("t-style").value = t.style || "blended"; $("t-dash").value = t.dash || "mfd"; $("t-dashAlt").value = t.dashAlt || "";
 		$("t-when").value = t.when || ""; $("t-from").value = String(t.from ?? 20); $("t-to").value = String(t.to ?? 6);
-		$("t-look").value = t.look || "mk2"; for (const k of ["frame", "head", "bg", "num"]) $("t-" + k).value = t[k] || "";
+		$("t-look").value = t.look || "mk2"; for (const k of ["frame", "head", "bg", "num"]) $("t-" + k).value = t[k] || ""; $("t-icons").value = t.icons || "on";
 		showHours(); showLook();
 	}
 	function dashTheme() {
@@ -308,14 +310,14 @@
 		if (v("t-dashAlt")) t.dashAlt = v("t-dashAlt");
 		if (v("t-when")) t.when = v("t-when");
 		if (t.when === "hours") { t.from = Number(v("t-from")); t.to = Number(v("t-to")); }
-		t.look = v("t-look"); if (t.look === "mk2") for (const k of ["frame", "head", "bg", "num"]) if (v("t-" + k)) t[k] = v("t-" + k);
+		t.look = v("t-look"); if (t.look === "mk2") { for (const k of ["frame", "head", "bg", "num"]) if (v("t-" + k)) t[k] = v("t-" + k); t.icons = v("t-icons"); }
 		return t;
 	}
 	function setObsTheme(t) {
 		t = t || {};
 		$("t-obs").value = t.obs || "mfd"; $("t-obsAlt").value = t.obsAlt || ""; $("t-owhen").value = t.when || "";
 		$("t-ofrom").value = String(t.from ?? 20); $("t-oto").value = String(t.to ?? 6);
-		$("t-olook").value = t.look || "mk2"; for (const k of ["frame", "head", "num"]) $("t-o" + k).value = t[k] || "";
+		$("t-olook").value = t.look || "mk2"; for (const k of ["frame", "head", "num"]) $("t-o" + k).value = t[k] || ""; $("t-oicons").value = t.icons || "on";
 		showHours(); showLook();
 	}
 	function obsTheme() {
@@ -323,11 +325,11 @@
 		if (v("t-obsAlt")) t.obsAlt = v("t-obsAlt");
 		if (v("t-owhen")) t.when = v("t-owhen");
 		if (t.when === "hours") { t.from = Number(v("t-ofrom")); t.to = Number(v("t-oto")); }
-		t.look = v("t-olook"); if (t.look === "mk2") for (const k of ["frame", "head", "num"]) if (v("t-o" + k)) t[k] = v("t-o" + k);
+		t.look = v("t-olook"); if (t.look === "mk2") { for (const k of ["frame", "head", "num"]) if (v("t-o" + k)) t[k] = v("t-o" + k); t.icons = v("t-oicons"); }
 		return t;
 	}
-	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to", "t-look", "t-frame", "t-head", "t-bg", "t-num"]) $(id).onchange = () => { showHours(); showLook(); commit(); preview(); };
-	for (const id of ["t-obs", "t-obsAlt", "t-owhen", "t-ofrom", "t-oto", "t-olook", "t-oframe", "t-ohead", "t-onum"]) $(id).onchange = () => { showHours(); showLook(); store.obs = obsTheme(); if (["t-obs", "t-olook", "t-oframe", "t-ohead", "t-onum"].includes(id)) render(); };
+	for (const id of ["t-style", "t-dash", "t-dashAlt", "t-when", "t-from", "t-to", "t-look", "t-frame", "t-head", "t-bg", "t-num", "t-icons"]) $(id).onchange = () => { showHours(); showLook(); commit(); preview(); };
+	for (const id of ["t-obs", "t-obsAlt", "t-owhen", "t-ofrom", "t-oto", "t-olook", "t-oframe", "t-ohead", "t-onum", "t-oicons"]) $(id).onchange = () => { showHours(); showLook(); store.obs = obsTheme(); if (["t-obs", "t-olook", "t-oframe", "t-ohead", "t-onum", "t-oicons"].includes(id)) render(); };
 	// ---- current layout <-> editor
 	const layout = () => ({ v: 1, panels: model.filter((m) => m.on).map(({ id, size, actions }) => (id === "buttons" ? { id, size, actions } : { id, size })), alerts: $("alerts").checked, theme: dashTheme() });
 	function commit() { if (modeOn()) prof().layouts[mode] = layout(); }

@@ -25,11 +25,11 @@ export const FEED_TLS_PORT = 2944;
 /** A dashboard layout chosen on the local main page. */
 export type LayoutPanel = { id: string; size: "s" | "m" | "l" | "w"; actions?: string[] };
 export type ThemeChoice = { style?: "cards" | "blended"; dash?: string; dashAlt?: string; obs?: string; obsAlt?: string; when?: string; from?: number; to?: number;
-	look?: "classic" | "mk2"; frame?: string; head?: string; bg?: string; num?: string };
+	look?: "classic" | "mk2"; frame?: string; head?: string; bg?: string; num?: string; icons?: string };
 /** Mk II look settings (0.28) and the values each may take. */
-const LOOK_OPTS: Record<"look" | "frame" | "head" | "bg" | "num", Set<string>> = {
+const LOOK_OPTS: Record<"look" | "frame" | "head" | "bg" | "num" | "icons", Set<string>> = {
 	look: new Set(["classic", "mk2"]), frame: new Set(["notched", "brackets", "double", "rounded", "none"]), head: new Set(["bar", "inverted", "ticks", "plain"]),
-	bg: new Set(["grid", "scanlines", "glow", "none"]), num: new Set(["solid", "hollow"]),
+	bg: new Set(["grid", "scanlines", "glow", "none"]), num: new Set(["solid", "hollow"]), icons: new Set(["on", "off"]),
 };
 export type DashboardLayout = { v: 1; panels: LayoutPanel[]; alerts: boolean; theme?: ThemeChoice };
 
@@ -119,8 +119,8 @@ function validObsTheme(t: unknown): ThemeChoice | undefined {
 	if (t === undefined) return {};
 	const l = validLayout({ v: 1, panels: [], theme: t });
 	if (!l) return undefined;
-	const { obs, obsAlt, when, from, to, look, frame, head, bg, num } = l.theme ?? {};
-	return { obs, obsAlt, when, from, to, look, frame, head, bg, num };
+	const { obs, obsAlt, when, from, to, look, frame, head, bg, num, icons } = l.theme ?? {};
+	return { obs, obsAlt, when, from, to, look, frame, head, bg, num, icons };
 }
 
 /** Checks a store sent by the main page. Also accepts (and converts) a layout saved by version 0.17/0.18. */

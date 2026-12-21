@@ -110,10 +110,12 @@
 		const cfg = theme.cfg || {}, root = document.documentElement;
 		const mk2 = (q.get("look") || cfg.look || "mk2") === "mk2"; // Mk II is the default from 0.28; Classic by choice
 		const pick2 = (k) => q.get(k) || cfg[k] || "";
-		const key = [mk2, theme.current, ...Object.keys(LOOK).map(pick2), cfg.style].join("|");
+		const key = [mk2, theme.current, ...Object.keys(LOOK).map(pick2), cfg.style, q.get("icons"), cfg.icons].join("|");
 		if (key === lookKey) return;
 		lookKey = key;
 		root.classList.toggle("mk2", mk2);
+		const icons = q.get("icons") || cfg.icons || (mk2 ? "on" : "off");
+		root.classList.toggle("sd-icons", icons === "on" || icons === "1");
 		root.style.removeProperty("--font-head"); root.style.removeProperty("--font-body");
 		// Dashboard panel style: blended (one surface, thin dividers; the default) or separate cards; both looks.
 		if (theme.role === "dash" && document.body) document.body.classList.toggle("blended", (q.get("style") || cfg.style || "blended") === "blended");
@@ -430,6 +432,22 @@
 					const fl = r.querySelector(".fill"); fl.style.width = v + "%"; fl.style.background = col;
 					const sub = r.querySelector(".mk-sub"); sub.textContent = v <= c ? words[2] : v <= w ? words[1] : words[0]; sub.style.color = v <= w ? col : "";
 					r.classList.toggle("flash", v <= c);
+				});
+			},
+		},
+		"vitals-num": {
+			w: 560, h: 200, name: "Vitals, numbers only (health, hunger, thirst)",
+			build: (p) => {
+				p.appendChild(el(`<div class="title">Vitals</div>`));
+				const defs = [["HEALTH", "health", 60, 30, ["Healthy", "Injured", "Critical"]], ["HUNGER", "hunger", 30, 10, ["Fed", "Eat soon", "Starving"]], ["THIRST", "thirst", 30, 10, ["Hydrated", "Drink soon", "Dehydrated"]]];
+				const g = el(`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px"></div>`); p.appendChild(g);
+				const cells = defs.map(([l]) => { const d = el(`<div><div style="font-family:var(--font-head);font-size:16px;letter-spacing:var(--head-ls,1px);color:var(--dim)">${l}</div><div class="mk-num" style="font-family:var(--font-head);font-size:64px;line-height:1.05;margin-top:6px"><span>—</span><small style="font-size:20px;color:var(--dim);margin-left:4px">%</small></div><div class="mk-sub" style="margin-top:6px;font-size:16px;color:var(--dim)">&nbsp;</div></div>`); g.appendChild(d); return d; });
+				return (f) => defs.forEach(([, k, w, c, words], i) => {
+					const d = cells[i], n = d.querySelector(".mk-num"), num = n.querySelector("span"), sub = d.querySelector(".mk-sub"), na = notInMode(f, k);
+					if (na) { num.textContent = "—"; n.style.color = C.off; sub.textContent = na; sub.style.color = ""; return; }
+					const v = pct(pick(f, `actor.vitals.${k}`)); if (v === undefined) return;
+					const col = v <= c ? C.bad : v <= w ? C.warn : C.ok;
+					num.textContent = v; n.style.color = col; sub.textContent = v <= c ? words[2] : v <= w ? words[1] : words[0]; sub.style.color = v <= w ? col : "";
 				});
 			},
 		},
@@ -969,7 +987,15 @@
 	// Panels whose content reflows, so the dashboard may make them wider or taller than their design size to fill a row.
 	const FLEX = new Set(["lights", "lights-system", "lights-threat", "combat", "vitals-bar", "speed", "altitude", "alt-sea", "gload", "heart", "vsi", "atmo", "fuel-h2", "fuel-qt",
 		"fuel", "ffb", "quantum", "contract", "location", "heading", "ifcs", "systems", "environment", "session", "stats", "player", "buttons", "controls", "weapons", "sustain", "ship", "landing", "deaths", "deaths-only"]);
-	window.SC_WIDGETS = Object.fromEntries(Object.entries(WIDGETS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, { w: v.w, h: v.h, name: v.name, dashOnly: !!v.dashOnly, flex: FLEX.has(k) }]));
+	// Flex panels whose content fills their height (charts, lamp rows, buttons) may also grow taller. Other flex panels
+	// lay out top-down, so they only grow wider (0.28: a taller Boost panel left its bars at the top of an empty card).
+	const PANEL_ICONS = {"ship":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\" /><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\" /><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\" /><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\" />","speed":"<path d=\"m12 14 4-4\" /><path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />","altitude":"<path d=\"m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114\" /><path d=\"M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z\" />","alt-sea":"<path d=\"m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114\" /><path d=\"M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z\" />","gload":"<circle cx=\"12\" cy=\"5\" r=\"3\" /><path d=\"M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z\" />","vsi":"<path d=\"m3 16 4 4 4-4\" /><path d=\"M7 20V4\" /><path d=\"m21 8-4-4-4 4\" /><path d=\"M17 4v16\" />","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","vitals":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />","suit":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />","vitals-num":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />","sustain":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />","environment":"<path d=\"M12 2v2\" /><path d=\"M12 8a4 4 0 0 0-1.645 7.647\" /><path d=\"M2 12h2\" /><path d=\"M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m6.34 17.66-1.41 1.41\" />","location":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","quantum":"<path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\" /><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\" /><circle cx=\"12\" cy=\"12\" r=\"3\" /><circle cx=\"19\" cy=\"5\" r=\"2\" /><circle cx=\"5\" cy=\"19\" r=\"2\" />","contract":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"M12 11h4\" /><path d=\"M12 16h4\" /><path d=\"M8 11h.01\" /><path d=\"M8 16h.01\" />","player":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\" /><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\" /><path d=\"M2 21h13\" /><path d=\"M3 9h11\" />","fuel-h2":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\" /><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\" /><path d=\"M2 21h13\" /><path d=\"M3 9h11\" />","fuel-qt":"<path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\" /><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\" /><circle cx=\"12\" cy=\"12\" r=\"3\" /><circle cx=\"19\" cy=\"5\" r=\"2\" /><circle cx=\"5\" cy=\"19\" r=\"2\" />","landing":"<path d=\"M2 22h20\" /><path d=\"M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38\" />","stats":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"m19 9-5 5-4-4-3 3\" />","deaths":"<path d=\"m12.5 17-.5-1-.5 1z\" /><path d=\"M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z\" /><circle cx=\"15\" cy=\"12\" r=\"1\" /><circle cx=\"9\" cy=\"12\" r=\"1\" />","deaths-only":"<path d=\"m12.5 17-.5-1-.5 1z\" /><path d=\"M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z\" /><circle cx=\"15\" cy=\"12\" r=\"1\" /><circle cx=\"9\" cy=\"12\" r=\"1\" />","weapons":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","systems":"<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />","ifcs":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","shipstatus":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M12 22V2\" />","shipinfo":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","session":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />","perf":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />","connection":"<path d=\"M12 20h.01\" /><path d=\"M2 8.82a15 15 0 0 1 20 0\" /><path d=\"M5 12.859a10 10 0 0 1 14 0\" /><path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />","ffb":"<path d=\"m2 8 2 2-2 2 2 2-2 2\" /><path d=\"m22 8-2 2 2 2-2 2 2 2\" /><rect x=\"8\" y=\"5\" width=\"8\" height=\"14\" rx=\"2\" />","hangar":"<path d=\"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11\" /><path d=\"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z\" /><path d=\"M6 13h12\" /><path d=\"M6 17h12\" />","atmo":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"M16 17H7\" /><path d=\"M17 21H9\" />","heading":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />","combat":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />"};
+	// Panel title icons (Mk II): Lucide (https://lucide.dev, ISC licence, see THIRD-PARTY-NOTICES), embedded so no outside
+	// request is made. Shown when html.sd-icons is set (Panel icons setting, &icons=on|off).
+	function addIcon(id, panel) { const t = panel.querySelector(":scope > .title"), d = PANEL_ICONS[id]; if (!t || !d || t.querySelector(".sd-ico")) return;
+		t.insertAdjacentHTML("afterbegin", `<svg class="sd-ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`); }
+	const FILL = new Set(["lights", "lights-system", "lights-threat", "vitals-bar", "speed", "altitude", "alt-sea", "gload", "heart", "vsi", "atmo", "fuel-h2", "fuel-qt", "heading", "buttons", "controls"]);
+	window.SC_WIDGETS = Object.fromEntries(Object.entries(WIDGETS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, { w: v.w, h: v.h, name: v.name, dashOnly: !!v.dashOnly, flex: FLEX.has(k), fill: FILL.has(k) }]));
 	// ---- dashboard mode: many widgets on one page, one connection (dashboard.html)
 	const cells = [...document.querySelectorAll("[data-widget]")];
 	if (cells.length) {
@@ -988,7 +1014,7 @@
 				const st = el(`<div class="stage"></div>`); st.style.width = wd.w + "px"; st.style.height = wd.h + "px";
 				const pn = el(`<div class="panel"></div>`); st.appendChild(pn); cell.appendChild(st);
 				if (wd.nopanel) pn.classList.add("bare");
-				const b = wd.build(pn, cell.dataset); all.push({ cell, ...(typeof b === "function" ? { frame: b } : b) });
+				const b = wd.build(pn, cell.dataset); all.push({ cell, ...(typeof b === "function" ? { frame: b } : b) }); addIcon(cell.dataset.widget, pn);
 				// A custom layout may give a panel a design size other than its own (data-sw / data-sh) so it fills its box at the
 				// page's common scale; otherwise the panel keeps its shape and is centred in its cell.
 				const fitCell = () => {
@@ -1091,7 +1117,7 @@
 	const stage = document.getElementById("stage");
 	stage.style.width = wd.w + "px"; stage.style.height = wd.h + "px";
 	const panel = el(`<div class="panel"></div>`); stage.appendChild(panel);
-	const built = wd.build(panel);
+	const built = wd.build(panel); addIcon(id, panel);
 	const hooks = typeof built === "function" ? { frame: built } : built;
 	const update = (f) => {
 		hooks.frame && hooks.frame(f);
