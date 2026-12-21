@@ -150,6 +150,13 @@ html.mk2[data-mk-frame="brackets"] body.panels .panel::after { inset: -1px; --bk
 /* Double line */
 html.mk2[data-mk-frame="double"] body.panels .panel { border: max(1px, var(--panel-border)) solid var(--line); }
 html.mk2[data-mk-frame="double"] body.panels .panel::after { inset: 5px; border: 1px solid var(--line); opacity: 0.6; }
+/* Rounded: soft corners and a plain outline, no notches (also on lamps, pills and buttons). */
+html.mk2[data-mk-frame="rounded"] body.panels .panel { border: max(1px, var(--panel-border)) solid var(--line); border-radius: max(10px, var(--radius)) !important; }
+html.mk2[data-mk-frame="rounded"] .lamp, html.mk2[data-mk-frame="rounded"] .pill, html.mk2[data-mk-frame="rounded"] .tbtn { clip-path: none; border-radius: max(6px, var(--chip-radius)); }
+/* Blended (one shared surface): panels lose their own frames in Mk II too. */
+html.mk2 body.blended .panel { clip-path: none !important; }
+html.mk2 body.blended .panel::before, html.mk2 body.blended .panel::after { display: none !important; }
+html.mk2 body.blended main { border-radius: max(10px, var(--radius)); }
 /* No frame */
 html.mk2[data-mk-frame="none"] body.panels .panel { border: 0; }
 

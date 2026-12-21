@@ -237,9 +237,9 @@ one big number per item with a plain-language line ("Eat soon", "Drink soon"), a
 changing numbers don't jitter. *Classic* is the look up to 0.27: choose it per dashboard layout and separately for OBS
 widgets (main page → Themes → *Look*), or add `&look=classic` (or `&look=mk2`) to any address. Mk II works with every theme; each theme brings its own frame, panel
 title, background and number style, which you can change (*Frames*: notched corners, corner brackets, double line,
-none; *Panel titles*: accent bar, solid band, tick strip, plain; *Background* (dashboard only): grid, scan lines, glow,
+rounded, none; *Panel titles*: accent bar, solid band, tick strip, plain; *Background* (dashboard only): grid, scan lines, glow,
 none; *Numbers*: solid, outlined). On an address: `&frame=`, `&head=`, `&bg=`, `&num=` with those values
-(`notched|brackets|double|none`, `bar|inverted|ticks|plain`, `grid|scanlines|glow|none`, `solid|hollow`).
+(`notched|brackets|double|rounded|none`, `bar|inverted|ticks|plain`, `grid|scanlines|glow|none`, `solid|hollow`).
 
 **On foot layout.** The dashboard can switch to an on-foot layout when you leave your seat (2 s after you stand up,
 back 2 s after you sit down) on the same address, so the iCUE widget on a Xeneon Edge follows you. It's on by default,
@@ -248,8 +248,8 @@ hunger, thirst), environment, location, contract and player; in a seat a *Vitals
 panels (with nothing saved). Change its panels or turn it off on the main page's **On foot** layout tab.
 `&context=foot` or `&context=pilot` pins one; `&context=off` turns switching off on that address; `&toast=0` hides the short "ON FOOT" / "PILOT" banner.
 
-**Panel style (Classic).** *Blended* (default) puts the dashboard panels on one surface split by thin lines; *Cards*
-shows them as separate boxes. Mk II always uses separate boxes.
+**Panel style.** *Blended* (default) puts the dashboard panels on one surface split by thin lines, with no frame on
+each panel; *Cards* shows them as separate boxes with the Mk II frames. Works in both looks.
 
 **Themes.** Pick a theme for each dashboard layout and a separate one for OBS widgets, each with an optional second theme for
 a situation: under fire (hit, missile or proximity warning, held 10 s), in combat mode or under fire (also guns /

@@ -100,7 +100,7 @@
 	}
 	// ---- Mk II look (0.28): html.mk2 plus frame / header / background / number style. Each setting is the user's choice
 	// (layout theme, OBS theme or &frame= ... on the address) or else the theme's default (--mk-frame ... in the CSS).
-	const LOOK = { frame: ["notched", "brackets", "double", "none"], head: ["bar", "inverted", "ticks", "plain"], bg: ["grid", "scanlines", "glow", "none"], num: ["solid", "hollow"] };
+	const LOOK = { frame: ["notched", "brackets", "double", "rounded", "none"], head: ["bar", "inverted", "ticks", "plain"], bg: ["grid", "scanlines", "glow", "none"], num: ["solid", "hollow"] };
 	window.SC_LOOK = LOOK;
 	let lookKey = "";
 	// Fonts without equal-width digits get a digits-only copy that has them (fonts/sdnum-*), so numbers don't jitter.
@@ -115,8 +115,8 @@
 		lookKey = key;
 		root.classList.toggle("mk2", mk2);
 		root.style.removeProperty("--font-head"); root.style.removeProperty("--font-body");
-		// Dashboard panel style: blended (one surface, thin dividers; Classic's default) or separate cards (always in Mk II).
-		if (theme.role === "dash" && document.body) document.body.classList.toggle("blended", !mk2 && (q.get("style") || cfg.style || "blended") === "blended");
+		// Dashboard panel style: blended (one surface, thin dividers; the default) or separate cards; both looks.
+		if (theme.role === "dash" && document.body) document.body.classList.toggle("blended", (q.get("style") || cfg.style || "blended") === "blended");
 		if (!mk2) { for (const k of Object.keys(LOOK)) delete root.dataset["mk" + k[0].toUpperCase() + k.slice(1)]; cssCache = {}; return; }
 		const cs = getComputedStyle(root);
 		for (const [k, opts] of Object.entries(LOOK)) {

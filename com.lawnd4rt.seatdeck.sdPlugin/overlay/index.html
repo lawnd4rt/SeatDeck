@@ -109,7 +109,7 @@
 		</div>
 		<h3 style="margin-top:18px">Themes <span class="note" id="theme-for"></span></h3>
 		<div class="themes">
-			<label class="cl">Panel style</label><select class="wide cl" id="t-style"><option value="blended">Blended (one surface)</option><option value="cards">Cards (separate boxes)</option></select>
+			<label class="cl">Panel style</label><select class="wide cl" id="t-style"><option value="blended">Blended (one surface, no boxes)</option><option value="cards">Cards (separate boxes)</option></select>
 			<label>Dashboard</label><select class="wide" id="t-dash"></select>
 			<label>Dashboard, second</label><select class="wide" id="t-dashAlt"></select>
 			<label>Use the second theme</label><select class="wide" id="t-when"></select>
@@ -269,7 +269,7 @@
 	const fill = (id, none) => { const sel = $(id); if (none) sel.add(new Option("None", "")); for (const [v, n] of window.SC_THEMES) sel.add(new Option(n, v)); };
 	fill("t-dash"); fill("t-dashAlt", true); fill("t-obs"); fill("t-obsAlt", true);
 	for (const id of ["t-when", "t-owhen"]) for (const [v, n] of window.SC_THEME_WHEN) $(id).add(new Option(n, v));
-	const LOOK_NAMES = { notched: "Notched corners", brackets: "Corner brackets", double: "Double line", none: "None", bar: "Accent bar", inverted: "Solid band", ticks: "Tick strip", plain: "Plain",
+	const LOOK_NAMES = { notched: "Notched corners", brackets: "Corner brackets", double: "Double line", rounded: "Rounded (soft)", none: "None", bar: "Accent bar", inverted: "Solid band", ticks: "Tick strip", plain: "Plain",
 		grid: "Grid", scanlines: "Scan lines", glow: "Glow", solid: "Solid", hollow: "Outlined" };
 	for (const [k, opts] of Object.entries(window.SC_LOOK)) for (const id of ["t-" + k, "t-o" + k]) { const sel = $(id); if (!sel) continue; sel.add(new Option("Theme default", "")); for (const o of opts) sel.add(new Option(LOOK_NAMES[o] || o, o)); }
 	// "Theme default" names what the chosen theme uses, read from the pages' own CSS (--mk-frame ... per theme).
@@ -290,7 +290,7 @@
 			sel.options[0].text = d ? `Theme default (${LOOK_NAMES[d] || d})` : "Theme default";
 		}
 	};
-	const showLook = () => { lookLabels(); document.querySelectorAll(".themes .mk").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "" : "none")); document.querySelectorAll(".themes .cl").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "none" : "")); document.querySelectorAll(".themes .omk").forEach((e) => (e.style.display = $("t-olook").value === "mk2" ? "" : "none")); };
+	const showLook = () => { lookLabels(); document.querySelectorAll(".themes .mk").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "" : "none")); document.querySelectorAll(".themes .omk").forEach((e) => (e.style.display = $("t-olook").value === "mk2" ? "" : "none")); };
 	for (const id of ["t-from", "t-to", "t-ofrom", "t-oto"]) for (let h = 0; h < 24; h++) $(id).add(new Option(String(h).padStart(2, "0") + ":00", String(h)));
 	const showHours = () => {
 		document.querySelectorAll(".themes > .hrs, .themes > label.hrs").forEach((e) => (e.style.visibility = $("t-when").value === "hours" ? "visible" : "hidden"));

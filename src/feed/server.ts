@@ -28,7 +28,7 @@ export type ThemeChoice = { style?: "cards" | "blended"; dash?: string; dashAlt?
 	look?: "classic" | "mk2"; frame?: string; head?: string; bg?: string; num?: string };
 /** Mk II look settings (0.28) and the values each may take. */
 const LOOK_OPTS: Record<"look" | "frame" | "head" | "bg" | "num", Set<string>> = {
-	look: new Set(["classic", "mk2"]), frame: new Set(["notched", "brackets", "double", "none"]), head: new Set(["bar", "inverted", "ticks", "plain"]),
+	look: new Set(["classic", "mk2"]), frame: new Set(["notched", "brackets", "double", "rounded", "none"]), head: new Set(["bar", "inverted", "ticks", "plain"]),
 	bg: new Set(["grid", "scanlines", "glow", "none"]), num: new Set(["solid", "hollow"]),
 };
 export type DashboardLayout = { v: 1; panels: LayoutPanel[]; alerts: boolean; theme?: ThemeChoice };

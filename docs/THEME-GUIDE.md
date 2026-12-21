@@ -97,7 +97,7 @@ each one on the main page or with `&frame=` / `&head=` / `&bg=` / `&num=`.
 
 | Variable | Values | Default |
 |---|---|---|
-| `--mk-frame` | `notched`, `brackets`, `double`, `none` | `notched` |
+| `--mk-frame` | `notched`, `brackets`, `double`, `rounded`, `none` | `notched` |
 | `--mk-head` | `bar`, `inverted`, `ticks`, `plain` | `bar` |
 | `--mk-bg` | `grid`, `scanlines`, `glow`, `none` (dashboard page only) | `grid` |
 | `--mk-num` | `solid`, `hollow` | `solid` |

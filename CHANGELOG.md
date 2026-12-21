@@ -25,6 +25,8 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
   smaller than S, and a Wide row could take most of a Xeneon Edge.
 - The dashboard header shows which output and layout a window is showing (e.g. *WEB · NORMAL*, *ICUE · ON FOOT*); the
   main page's button says which dashboard it opens.
+- **Panel style** (Blended: one surface with no frame on each panel, or Cards) works in Mk II too; new **Rounded**
+  frame style for soft corners (the Soundings theme's default).
 - **Main page preview at your screen's real size:** pick Xeneon Edge (2560×720), portrait monitor (1440×2560) or a
   16:9 monitor; the preview renders at that size, scaled down, and shows changes before you save.
 - **Landing rating:** extra BUTTER landings at 0.0 m/s no longer count. As the gear settles the game briefly reports
