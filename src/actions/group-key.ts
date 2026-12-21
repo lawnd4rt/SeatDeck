@@ -6,6 +6,7 @@ import streamDeck from "@elgato/streamdeck";
 import { actions, deaths, hub } from "../shared";
 import { pick } from "../telemetry/hub";
 import { mfdKey } from "../ui/mfd";
+import { alternateAction, alternates } from "./alternate";
 
 /**
  * A key that shows one catalog item. Subclasses fix the group, which limits the items offered in
@@ -77,7 +78,11 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 			? prefer
 			: whenOn && hub.status.state === "live" && pick(hub.latest, whenOn.path) === true
 				? whenOn.action
-				: item.command.action;
+				: alternateAction(id, item.command.action);
+		if (alternates(item.command.action)) {
+			const r = await actions.trigger(gameAction);
+			return r.ok ? void (await ev.action.showOk()) : this.#showNotice(id, r.text, r.state === "bad" ? "bad" : "warn");
+		}
 		const before = hub.status.state === "live" ? JSON.stringify(pick(hub.latest, confirm ?? "")) : undefined;
 		const res = await actions.trigger(gameAction);
 		if (!res.ok) return this.#showNotice(id, res.text, res.state === "bad" ? "bad" : "warn");

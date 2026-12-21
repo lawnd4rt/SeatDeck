@@ -4,6 +4,7 @@ import { COMMAND_BY_ACTION, COMMAND_GROUPS, COMMANDS, type CommandGroupId, type 
 import { ITEMS } from "../data/catalog";
 import { actions } from "../shared";
 import { mfdKey, type State } from "../ui/mfd";
+import { alternateAction } from "./alternate";
 
 type CommandSettings = { command?: string; [key: string]: string | number | boolean | null | undefined };
 
@@ -112,7 +113,7 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 	}
 
 	async #run(id: string, cmd: GameCommand, holdMs?: number): Promise<void> {
-		const res = await actions.trigger(cmd.action, holdMs);
+		const res = await actions.trigger(holdMs === undefined ? alternateAction(id, cmd.action) : cmd.action, holdMs);
 		if (!res.ok) return this.#showNotice(id, res.text, res.state);
 		const a = this.actions.find((x) => x.id === id);
 		if (a?.isKey()) await a.showOk();

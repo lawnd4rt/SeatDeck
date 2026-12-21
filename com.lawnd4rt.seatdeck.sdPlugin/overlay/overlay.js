@@ -148,7 +148,8 @@
 	const lit = (f, k) => { const s = ann(f, k); return s !== "" && !s.endsWith("_OFF") && !s.endsWith("_UNSPECIFIED"); };
 	// Warning lights (HIT, MISL, PROX) count only when raised (MINOR/MAJOR); NOMINAL means "no warning".
 	const raised = (f, k) => { const st = ann(f, k); return st.includes("MINOR") || st.includes("MAJOR"); };
-	const powered = (f) => lit(f, "radr") || lit(f, "thr");
+	// SHLD too: some ships never light RADR (Ironclad), so engines off must not read as a dead ship.
+	const powered = (f) => lit(f, "radr") || lit(f, "thr") || lit(f, "shld");
 	const POWER_FLAG = { wpn: "weapons", shld: "shield_generators", cool: "coolers" };
 	const MAKERS = { AEGS: "AEGIS", ANVL: "ANVIL", ARGO: "ARGO", BANU: "BANU", CNOU: "C.O.", CRUS: "CRUSADER", DRAK: "DRAKE", ESPR: "ESPERIA", GAMA: "GATAC",
 		KRIG: "KRUGER", MISC: "MISC", MRAI: "MIRAI", ORIG: "ORIGIN", RSI: "RSI", TMBL: "TUMBRIL", XNAA: "AOPOA", GRIN: "GREYCAT", ANVIL: "ANVIL" };

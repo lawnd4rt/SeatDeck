@@ -128,7 +128,9 @@ const lit = (f: Frame, key: string) => {
  * clear on power-down. RADR (sensors) follows it in both captured sequences (U, and flight-ready),
  * and THR covers engines; WPN can briefly report "nominal" in a cold ship at seat-in, so it is not used.
  */
-const shipPowered = (f: Frame) => ["radr", "thr"].some((k) => lit(f, k));
+// SHLD too: some ships never light RADR (Ironclad, 20 Dec 2026), so engines off looked like a dead ship. SHLD goes
+// off with ship power and stays lit with engines off.
+const shipPowered = (f: Frame) => ["radr", "thr", "shld"].some((k) => lit(f, k));
 
 /** State for a system that is off: orange when the ship is powered and the option is on, else gray. */
 const offState = (f: Frame, o: Opts): State => (o.bool("offOrange") && shipPowered(f) ? "warn" : "off");

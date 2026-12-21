@@ -15,6 +15,10 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
   numbers only* (`vitals-num`: health, hunger and thirst as big numbers, no bars), for the dashboard and OBS, in both looks.
 - **Panel icons.** Mk II panel titles get a matching line icon (from Lucide, ISC licence). *Panel icons: On / Off* on
   the main page, or `&icons=on|off`.
+- **Fix: engines off no longer shows Weapons, Shields and Coolers as OFF** on ships that never light RADR (Ironclad).
+  The ship now counts as powered while RADR, ENG or SHLD is lit.
+- **Fix: the DOORS key opens as well as closes.** Some ships (Ironclad) report their doors as open even when shut, so the
+  game's own toggle only closed them. SeatDeck now sends *Open all doors* and *Close all doors* alternately.
 - **Panels no longer stretch into empty space.** Charts, warning lights and buttons still grow to fill a row; other
   panels only grow wider and sit centred at the height they need.
 - **New themes:** Phosphor (green terminal), Tactical (red-orange HUD) and Soundings (navy and cyan).

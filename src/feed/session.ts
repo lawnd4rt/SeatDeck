@@ -304,7 +304,7 @@ export class SessionTracker extends EventEmitter {
 				if (gear !== pg && gear.endsWith("_DEPLOYED")) this.#event({ type: "gear", text: "GEAR DOWN", level: "ok" });
 				if (gear !== pg && gear.endsWith("_RETRACTED")) this.#event({ type: "gear", text: "GEAR UP", level: "info" });
 				// Power
-				const on = lit(f, "radr") || lit(f, "thr"), was = lit(p, "radr") || lit(p, "thr");
+				const on = lit(f, "radr") || lit(f, "thr") || lit(f, "shld"), was = lit(p, "radr") || lit(p, "thr") || lit(p, "shld");
 				if (on && !was) this.#event({ type: "power", text: "POWER ON", detail: cls.split("_").slice(1).join(" ").toUpperCase(), level: "ok" });
 				if (!on && was) this.#event({ type: "power", text: "POWER OFF", level: "info" });
 				// Countermeasures used
