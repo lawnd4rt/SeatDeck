@@ -2,7 +2,7 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
-## 0.28.0 (beta)
+## 0.28.1 (beta)
 
 - **New look: Mk II.** Framed panels, segmented bars, one big number per item with a plain-language line, and
   numbers that keep their width so they don't jitter. Mk II is the new default; *Classic* (unchanged) can be chosen
