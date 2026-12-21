@@ -2,7 +2,7 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
-## 0.28.1 (beta)
+## 0.28.2 (beta)
 
 - **New look: Mk II.** Framed panels, segmented bars, one big number per item with a plain-language line, and
   numbers that keep their width so they don't jitter. Mk II is the new default; *Classic* (unchanged) can be chosen
@@ -15,6 +15,7 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
   numbers only* (`vitals-num`: health, hunger and thirst as big numbers, no bars), for the dashboard and OBS, in both looks.
 - **Panel icons.** Mk II panel titles get a matching line icon (from Lucide, ISC licence). *Panel icons: On / Off* on
   the main page, or `&icons=on|off`.
+- Removed the old SC Deck upgrade notes and data-folder copy.
 - **Fix: engines off no longer shows Weapons, Shields and Coolers as OFF** on ships that never light RADR (Ironclad).
   The ship now counts as powered while RADR, ENG or SHLD is lit.
 - **Fix: the DOORS key opens as well as closes.** Some ships (Ironclad) report their doors as open even when shut, so the

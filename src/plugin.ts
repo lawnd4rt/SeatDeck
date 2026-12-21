@@ -9,15 +9,13 @@ import { FlightInstrumentDial } from "./actions/speed-dial";
 import { IndustrialKey, ModesKey, ShipOpsKey, SocialKey } from "./actions/command-key";
 import { deaths, feed, hub, passphrase, sound, ships } from "./shared";
 import { deleteCertFiles, ensureCert, existingThumbprint, isTrusted, trust, untrust } from "./feed/tls";
-import { dataPath, DATA_DIR, MIGRATION } from "./datadir";
+import { dataPath, DATA_DIR } from "./datadir";
 import { setLandingLimits } from "./feed/session";
 
 /** Plugin-wide settings, edited in the Telemetry Link key's settings panel. */
 type GlobalSettings = { gameFolder?: string; dashboardFeed?: boolean; passphrase?: string; dashboardLayout?: JsonValue; dashboardHttps?: boolean; fleetyards?: boolean; deathResetMinutes?: string | number; landingRating?: string; landingCustom?: string; httpsDeclined?: string };
 
 streamDeck.logger.setLevel("info");
-if (MIGRATION === "migrated") streamDeck.logger.info(`data: copied the old "SC Deck" folder to ${DATA_DIR}`);
-else if (MIGRATION === "failed") streamDeck.logger.warn(`data: could not copy the old "SC Deck" folder to ${DATA_DIR}; starting fresh`);
 
 streamDeck.actions.registerAction(new LinkStatusAction());
 streamDeck.actions.registerAction(new FlightInstrumentDial());

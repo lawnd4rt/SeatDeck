@@ -280,7 +280,7 @@ export class DashboardFeed {
 		const server = http.createServer((req, res) => this.#handle(req, res));
 		server.on("error", (err) => {
 			const inUse = (err as NodeJS.ErrnoException).code === "EADDRINUSE";
-			this.log("warn", inUse ? `dashboard feed: port ${FEED_PORT} is already in use. If the old "SC Deck" plugin is still installed, uninstall it (Stream Deck > Preferences > Plugins).` : `dashboard feed: ${String(err)}`);
+			this.log("warn", inUse ? `dashboard feed: port ${FEED_PORT} is already in use by another program.` : `dashboard feed: ${String(err)}`);
 			this.#server = undefined;
 		});
 		server.on("upgrade", (req, socket) => this.#upgrade(req, socket));

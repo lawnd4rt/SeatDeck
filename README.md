@@ -72,19 +72,6 @@ up a new one when you press **Regenerate** in the game's options. Only if the ke
 **BAD PASS**, copy the passphrase from the game's options into the **Passphrase** box in the Telemetry
 Link settings; a pasted passphrase is used instead of the game's. The passphrase is never logged.
 
-### Upgrading from SC Deck
-
-SeatDeck is the new name of SC Deck. Stream Deck treats it as a new plugin:
-
-1. **Uninstall SC Deck first** (Stream Deck > Preferences > Plugins > SC Deck > uninstall). Both use the same local
-   ports, so they can't run together.
-2. Install SeatDeck and put your keys back (the old ones show as missing).
-3. Open the Telemetry Link settings again: the game folder, passphrase and dashboard options start fresh.
-
-Your dashboard layouts, death counter, FleetYards pictures and localhost certificate are copied automatically
-from `%APPDATA%\SC Deck` to `%APPDATA%\SeatDeck` on first start. The old folder is left alone; delete it
-when you're happy.
-
 ## Actions
 
 | Action | Device | Shows / does |
@@ -381,7 +368,7 @@ Support and privacy contact: lawnd4rt@lawnd4rt.space. Security problems: email t
 |---|---|
 | Blank | Normal while the game isn't live (a waiting line shows for its first 20 s). Check the address on the main page, that OBS runs on the same PC as the game, and the source's width and height. |
 | UNKNOWN WIDGET | The `?w=` name is wrong: copy the address from http://127.0.0.1:2943/. |
-| Port in use (log) | The old SC Deck plugin is still installed: uninstall it, then fully restart Stream Deck. |
+| Port in use (log) | Another program is using port 2943 or 2944: close it, then fully restart Stream Deck. |
 
 Logs: `%APPDATA%\Elgato\StreamDeck\Plugins\com.lawnd4rt.seatdeck.sdPlugin\logs\`. Settings changes,
 game actions and results, connection changes and one-off game events (spawn, seat, downed, dead) are logged.

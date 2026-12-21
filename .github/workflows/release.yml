@@ -66,7 +66,7 @@ jobs:
           [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
           {
             echo
-            echo "**Install:** download \`SeatDeck-$TAG.streamDeckPlugin\` below and double-click it. Upgrading from SC Deck? Uninstall SC Deck first."
+            echo "**Install:** download \`SeatDeck-$TAG.streamDeckPlugin\` below and double-click it."
             echo
             echo "SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games."
           } >> notes.md
