@@ -107,8 +107,10 @@
 			if (st) profile = (q.get("profile") === "icue" && st.outputs.icue) || st.outputs.web;
 		}
 	} catch (_) { profile = null; }
-	const ctxQ = q.get("context") || "";
 	const sameP = (a, b) => JSON.stringify(a.map((p) => p.id + ":" + p.size)) === JSON.stringify(b.map((p) => p.id + ":" + p.size));
+	const ctxQ = q.get("context") || "";
+	// Main page preview of the default On foot panels: use the hand-tuned grid, as the live page does.
+	if (profile && q.get("layout") && sameP(profile.layouts.normal.panels || [], BUILTIN.foot.panels)) profile.layouts.normal.builtin = "foot";
 	if (!profile && !q.get("layout") && ctxQ !== "off" && (q.get("look") !== "classic" || ctxQ)) profile = { modes: { foot: { auto: true } }, layouts: JSON.parse(JSON.stringify(BUILTIN)) };
 	else if (profile && !q.get("layout") && ctxQ !== "off") {
 		// Saved before 0.28 (no On foot entry): On foot is on by default, with the built-in panels and the Normal themes.

@@ -33,8 +33,10 @@
 	button.alt { background: #26384a; }
 	button:disabled { opacity: 0.45; cursor: default; }
 	.note { color: #8aa2b6; font-size: 13px; margin-top: 8px; }
-	.prevbig { background: #060b10; border-radius: 6px; aspect-ratio: 16 / 9; overflow: hidden; }
-	.prevbig iframe { border: 0; width: 100%; height: 100%; }
+	.prevbig { position: relative; background: #060b10; border-radius: 6px; aspect-ratio: 16 / 9; overflow: hidden; margin: 0 auto; max-width: 100%; }
+	.prevbig iframe { position: absolute; left: 0; top: 0; border: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+	.pvbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #8aa2b6; font-size: 14px; }
+	.pvbar select { background: #0b1117; color: #cfe3f5; border: 1px solid #2a3b4b; border-radius: 4px; padding: 4px; }
 	.themes { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; align-items: center; }
 	.themes label { color: #8aa2b6; font-size: 14px; }
 	.themes > select { width: 100%; }
@@ -92,7 +94,8 @@
 	</div>
 	<div class="card">
 		<h3>Preview</h3>
-		<div class="prevbig"><iframe id="preview"></iframe></div>
+		<div class="pvbar">Screen <select id="pv-screen"><option value="edge">Xeneon Edge (2560 × 720)</option><option value="portrait">Portrait monitor (1440 × 2560)</option><option value="hd">16:9 monitor (1920 × 1080)</option><option value="qhd">16:9 monitor (2560 × 1440)</option></select><span id="pv-note">Shown at the screen's real size, scaled down. Changes show here before you save.</span></div>
+		<div class="prevbig" id="pv-box"><iframe id="preview"></iframe></div>
 		<div class="btns">
 			<button id="open-dash">Open dashboard</button>
 			<button class="alt" id="open-demo">Open with demo data</button>
@@ -339,6 +342,7 @@
 			sel.value = p.modes[mode] && p.modes[mode].auto === false ? "0" : "1"; sel.disabled = !on;
 		}
 		$("editor").style.display = on ? "" : "none"; $("mode-off-note").hidden = on;
+		pvPick();
 		$("theme-for").textContent = `(${store.icue ? (out === "icue" ? "iCUE" : "Web") + " · " : ""}${mode === "foot" ? "On foot" : mode[0].toUpperCase() + mode.slice(1)})`;
 		document.querySelectorAll(".themes select[id^='t-'], .themes select#t-style").forEach((e) => { if (!/^t-o|t-obs/.test(e.id)) e.disabled = !on; });
 		const l = on ? p.layouts[mode] : p.layouts.normal;
@@ -399,6 +403,19 @@
 	}
 	$("add-buttons").onclick = () => { model.unshift({ id: "buttons", on: true, size: "m", actions: [] }); drawRows(); };
 	let pvTimer;
+	// Preview at the target screen's real pixel size, scaled to fit, so the layout matches what iCUE / the monitor shows.
+	const SCREENS = { edge: [2560, 720], portrait: [1440, 2560], hd: [1920, 1080], qhd: [2560, 1440] };
+	const pvKey = () => "sd-pv-" + out;
+	function pvSize() {
+		const [w, h] = SCREENS[$("pv-screen").value] || SCREENS.hd, box = $("pv-box"), fr = $("preview");
+		box.style.aspectRatio = `${w} / ${h}`;
+		box.style.width = h > w ? `min(100%, ${Math.round((0.75 * innerHeight * w) / h)}px)` : "100%";
+		fr.style.width = w + "px"; fr.style.height = h + "px";
+		fr.style.transform = `scale(${box.clientWidth / w})`;
+	}
+	function pvPick() { let v = null; try { v = localStorage.getItem(pvKey()); } catch (_) {} $("pv-screen").value = v || (out === "icue" || store.icue ? "edge" : "portrait"); pvSize(); }
+	$("pv-screen").onchange = () => { try { localStorage.setItem(pvKey(), $("pv-screen").value); } catch (_) {} pvSize(); };
+	addEventListener("resize", pvSize);
 	function preview() {
 		clearTimeout(pvTimer);
 		const l = modeOn() ? layout() : prof().layouts.normal;

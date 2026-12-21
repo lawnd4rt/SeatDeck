@@ -19,6 +19,8 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 - Outside the Persistent Universe (Arena Commander) the game sends no hunger or thirst; the panels now say so instead
   of showing dashes.
 - The Mk II settings' *Theme default* now names what the theme uses, e.g. *Theme default (Solid band)*.
+- **Main page preview at your screen's real size:** pick Xeneon Edge (2560×720), portrait monitor (1440×2560) or a
+  16:9 monitor; the preview renders at that size, scaled down, and shows changes before you save.
 - **Landing rating:** extra BUTTER landings at 0.0 m/s no longer count. As the gear settles the game briefly reports
   "not landed"; a landing (and a takeoff) now needs at least 3 s off the ground, and a landing some descent. Ignored
   ones are noted in the plugin log.
