@@ -308,6 +308,13 @@
 	}
 	const dist = (m) => (Math.abs(m) >= 10000 ? [(m / 1000).toFixed(1), "km"] : [String(Math.round(m)), "m"]);
 	const VITALS = [["HEALTH", "health", 60, 30], ["OXYGEN", "oxygen", 50, 20], ["HUNGER", "hunger", 30, 10], ["THIRST", "thirst", 30, 10]];
+	// Hunger and thirst only exist in the Persistent Universe (game mode "SC_Default"); Arena Commander ("EA_...") doesn't
+	// send them. Returns the line to show instead of a blank, or "" when the value should be there.
+	const notInMode = (f, k) => {
+		if ((k !== "hunger" && k !== "thirst") || pct(pick(f, `actor.vitals.${k}`)) !== undefined) return "";
+		const m = String(pick(f, "game.game_mode") || "");
+		return !m || m === "SC_Default" ? "" : m.startsWith("EA_") ? "Not in Arena Commander" : "Not in this game mode";
+	};
 	function pills(p, defs) {
 		const g = el(`<div class="pills"></div>`); p.appendChild(g);
 		const m = {}; for (const [id, lbl] of defs) { m[id] = el(`<div class="pill">—<small>${lbl}</small></div>`); g.appendChild(m[id]); }
@@ -415,6 +422,8 @@
 				const defs = [["OXYGEN", "oxygen", 50, 20, ["Good", "Watch your air", "Refill now"]], ["HUNGER", "hunger", 30, 10, ["Fed", "Eat soon", "Starving"]], ["THIRST", "thirst", 30, 10, ["Hydrated", "Drink soon", "Dehydrated"]]];
 				const rows = defs.map(([l]) => { const r = el(`<div style="margin-top:38px"><div class="mk-row"><span class="lbl" style="font-size:19px">${l}</span><span class="mk-num" style="font-size:56px">—<small style="font-size:18px;color:var(--dim);margin-left:4px">%</small></span></div><div class="track" style="height:24px;margin-top:8px"><div class="fill" style="width:0%"></div></div><div class="mk-sub" style="margin-top:7px;font-size:17px">&nbsp;</div></div>`); p.appendChild(r); return r; });
 				return (f) => defs.forEach(([, k, w, c, words], i) => {
+					const na = notInMode(f, k);
+					if (na) { const r = rows[i]; r.querySelector(".mk-num").firstChild.textContent = "—"; r.querySelector(".mk-num").style.color = C.off; r.querySelector(".fill").style.width = "0%"; const sub = r.querySelector(".mk-sub"); sub.textContent = na; sub.style.color = ""; r.classList.remove("flash"); return; }
 					const v = pct(pick(f, `actor.vitals.${k}`)); if (v === undefined) return;
 					const col = v <= c ? C.bad : v <= w ? C.warn : C.ok, r = rows[i];
 					r.querySelector(".mk-num").firstChild.textContent = v; r.querySelector(".mk-num").style.color = col;
@@ -432,6 +441,7 @@
 				const hr = el(`<div style="text-align:right"><div class="lbl" style="font-family:var(--font-head);font-size:16px;letter-spacing:var(--head-ls);color:var(--dim)">HEART</div><div class="mk-num" style="font-size:40px">—<small style="font-size:15px;color:var(--dim);margin-left:4px">BPM</small></div></div>`); g.appendChild(hr);
 				return (f) => {
 					VITALS.forEach(([, k, w, c], i) => {
+						if (notInMode(f, k)) { const d = cells[i]; d.querySelector(".mk-num").textContent = "N/A"; d.querySelector(".mk-num").style.color = C.off; d.querySelector(".fill").style.width = "0%"; d.classList.remove("flash"); return; }
 						const v = pct(pick(f, `actor.vitals.${k}`)); if (v === undefined) return;
 						const col = v <= c ? C.bad : v <= w ? C.warn : C.ok, d = cells[i];
 						d.querySelector(".mk-num").textContent = v; d.querySelector(".mk-num").style.color = col;

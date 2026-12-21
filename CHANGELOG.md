@@ -14,6 +14,11 @@ All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 - **New panels:** *Suit vitals* (`suit`), *Sustenance* (`sustain`) and *Vitals strip* (`vitals-bar`), for the
   dashboard and OBS, in both looks.
 - **New themes:** Phosphor (green terminal) and Tactical (red-orange HUD).
+- **Tall portrait screens** (e.g. a 1440×2560 monitor turned on its side) get their own built-in layouts; in a seat they
+  also show session stats and quantum travel.
+- Outside the Persistent Universe (Arena Commander) the game sends no hunger or thirst; the panels now say so instead
+  of showing dashes.
+- The Mk II settings' *Theme default* now names what the theme uses, e.g. *Theme default (Solid band)*.
 - **Landing rating:** extra BUTTER landings at 0.0 m/s no longer count. As the gear settles the game briefly reports
   "not landed"; a landing (and a takeoff) now needs at least 3 s off the ground, and a landing some descent. Ignored
   ones are noted in the plugin log.

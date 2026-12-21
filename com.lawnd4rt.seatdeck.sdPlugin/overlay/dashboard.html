@@ -48,6 +48,14 @@
 		main.bi-foot { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1.3fr 0.8fr 0.8fr; grid-template-areas: "suit suit" "sustain sustain" "environment location" "contract player"; }
 		main.bi-pilot { grid-template-columns: 1fr 1fr; grid-template-rows: 0.35fr 0.3fr 1fr 1fr 0.8fr 0.35fr; grid-template-areas: "vitals-bar vitals-bar" "lights lights" "ship gauge-speed" "altitude fuel" "landing heart" "combat combat"; }
 	}
+	/* Extra pilot panels only the tall portrait grid has room for. */
+	main.bi-pilot > [data-widget="stats"], main.bi-pilot > [data-widget="quantum"] { display: none; }
+	/* Tall portrait (e.g. 1440x2560): two columns, rows sized to their panels. */
+	@media (max-aspect-ratio: 3/4) {
+		main.bi-foot { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1.05fr 1fr 1.1fr 0.8fr; grid-template-areas: "suit sustain" "environment environment" "location location" "contract contract" "player player"; }
+		main.bi-pilot { grid-template-columns: 1fr 1fr; grid-template-rows: 0.13fr 0.11fr 0.72fr 0.49fr 0.33fr 0.53fr 0.15fr; grid-template-areas: "vitals-bar vitals-bar" "lights lights" "ship gauge-speed" "altitude fuel" "landing heart" "stats quantum" "combat combat"; }
+		main.bi-pilot > [data-widget="stats"], main.bi-pilot > [data-widget="quantum"] { display: block; }
+	}
 	/* Custom layout from the main page: columns and rows set by the script below. */
 	main.custom { grid-template-areas: none !important; }
 	/* Blended style: the panels share one surface, split by thin lines (default). */
@@ -88,7 +96,7 @@
 	const P = (list) => list.map((x) => { const [id, size] = x.split(":"); return { id, size }; });
 	const BUILTIN = {
 		foot: { v: 1, alerts: true, builtin: "foot", panels: P(["suit:l", "sustain:l", "environment:m", "location:m", "contract:m", "player:m"]) },
-		normal: { v: 1, alerts: true, builtin: "pilot", panels: P(["vitals-bar:w", "lights:w", "ship:m", "gauge-speed:s", "altitude:s", "fuel:s", "landing:s", "combat:w", "heart:s"]) },
+		normal: { v: 1, alerts: true, builtin: "pilot", panels: P(["vitals-bar:w", "lights:w", "ship:m", "gauge-speed:s", "altitude:s", "fuel:s", "landing:s", "combat:w", "heart:s", "stats:s", "quantum:s"]) },
 	};
 	window.SC_BUILTIN_LAYOUTS = BUILTIN;
 	let profile = null, current = "normal", manual = null, leaveAt = 0, pending = null, pendingAt = 0;

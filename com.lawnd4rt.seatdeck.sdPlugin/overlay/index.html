@@ -269,7 +269,25 @@
 	const LOOK_NAMES = { notched: "Notched corners", brackets: "Corner brackets", double: "Double line", none: "None", bar: "Accent bar", inverted: "Solid band", ticks: "Tick strip", plain: "Plain",
 		grid: "Grid", scanlines: "Scan lines", glow: "Glow", solid: "Solid", hollow: "Outlined" };
 	for (const [k, opts] of Object.entries(window.SC_LOOK)) for (const id of ["t-" + k, "t-o" + k]) { const sel = $(id); if (!sel) continue; sel.add(new Option("Theme default", "")); for (const o of opts) sel.add(new Option(LOOK_NAMES[o] || o, o)); }
-	const showLook = () => { document.querySelectorAll(".themes .mk").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "" : "none")); document.querySelectorAll(".themes .cl").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "none" : "")); document.querySelectorAll(".themes .omk").forEach((e) => (e.style.display = $("t-olook").value === "mk2" ? "" : "none")); };
+	// "Theme default" names what the chosen theme uses, read from the pages' own CSS (--mk-frame ... per theme).
+	const MK = { "": {} };
+	Promise.all(["overlay.css", "themes.css"].map((f) => fetch(f).then((r) => r.text()).catch(() => ""))).then(([oc, tc]) => {
+		const vars = (body) => Object.fromEntries([...body.matchAll(/--mk-(frame|head|bg|num):\s*([a-z]+)/g)].map((m) => [m[1], m[2]]));
+		const root = /:root\s*\{[^}]*--mk-frame[^}]*\}/.exec(oc); MK[""] = root ? vars(root[0]) : {};
+		for (const m of tc.matchAll(/((?:\[data-theme="[a-z0-9-]+"\]\s*,?\s*)+)\{([^}]*)\}/g)) {
+			const v = vars(m[2]); if (!Object.keys(v).length) continue;
+			for (const id of m[1].matchAll(/data-theme="([a-z0-9-]+)"/g)) MK[id[1]] = { ...(MK[id[1]] || {}), ...v };
+		}
+		lookLabels();
+	});
+	const lookLabels = () => {
+		for (const [pre, th] of [["t-", $("t-dash").value], ["t-o", $("t-obs").value]]) for (const k of Object.keys(window.SC_LOOK)) {
+			const sel = $(pre + k); if (!sel) continue;
+			const d = (MK[th] && MK[th][k]) || MK[""][k];
+			sel.options[0].text = d ? `Theme default (${LOOK_NAMES[d] || d})` : "Theme default";
+		}
+	};
+	const showLook = () => { lookLabels(); document.querySelectorAll(".themes .mk").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "" : "none")); document.querySelectorAll(".themes .cl").forEach((e) => (e.style.display = $("t-look").value === "mk2" ? "none" : "")); document.querySelectorAll(".themes .omk").forEach((e) => (e.style.display = $("t-olook").value === "mk2" ? "" : "none")); };
 	for (const id of ["t-from", "t-to", "t-ofrom", "t-oto"]) for (let h = 0; h < 24; h++) $(id).add(new Option(String(h).padStart(2, "0") + ":00", String(h)));
 	const showHours = () => {
 		document.querySelectorAll(".themes > .hrs, .themes > label.hrs").forEach((e) => (e.style.visibility = $("t-when").value === "hours" ? "visible" : "hidden"));
