@@ -1,7 +1,9 @@
 /**
  * Game commands for the command keys (Ship Ops, Modes & HUD, Industrial, On Foot & Social).
  * Action names are Star Citizen's own action ids, run with TriggerGameAction (Star Citizen 5.0). The game
- * decides which ones apps may run; flight, driving and weapon fire are deliberately left out.
+ * decides which ones apps may run; only actions on the game's list (ListTriggerableActions, 5.0.4: 191 actions) are
+ * offered here. Flight, driving and weapon fire are never on it. Anything else can be set up with Stream Deck's own
+ * Hotkey action (see the User Guide).
  */
 
 export type CommandGroupId = "shipops" | "modes" | "industrial" | "social";
@@ -32,6 +34,8 @@ export type GameCommand = {
 	hold?: boolean;
 	/** Needs a second press within 2 s (eject, self-destruct, ...). */
 	confirm?: boolean;
+	/** A saved command SeatDeck no longer offers; the key does nothing. */
+	gone?: boolean;
 };
 
 type Row = [action: string, name: string, label: string, value: string, icon: string, flags?: Partial<GameCommand>];
@@ -40,25 +44,8 @@ function section(group: CommandGroupId, name: string, rows: Row[]): GameCommand[
 	return rows.map(([action, n, label, value, icon, flags]) => ({ action, group, section: name, name: n, label, value, icon, ...flags }));
 }
 
-const power = (sys: "weapons" | "engine" | "shields", label: string): Row[] => [
-	[`v_engineering_assignment_${sys}_increase`, `${label} power +1`, `${label} PWR`, "+1", "triangle"],
-	[`v_engineering_assignment_${sys}_decrease`, `${label} power -1`, `${label} PWR`, "-1", "triangle"],
-	[`v_engineering_assignment_${sys}_max`, `${label} power max`, `${label} PWR`, "MAX", "triangle"],
-	[`v_engineering_assignment_${sys}_min`, `${label} power min`, `${label} PWR`, "MIN", "triangle"],
-];
-
 export const COMMANDS: GameCommand[] = [
 	// ---- Ship Ops
-	...section("shipops", "Power distribution", [
-		...power("weapons", "WPN"),
-		...power("engine", "ENG"),
-		...power("shields", "SHLD"),
-		["v_engineering_assignment_reset", "Reset power distribution", "POWER", "RESET", "triangle"],
-		["v_power_throttle_up", "Power throttle up", "PWR THRTL", "UP", "bolt"],
-		["v_power_throttle_down", "Power throttle down", "PWR THRTL", "DOWN", "bolt"],
-		["v_cooler_throttle_up", "Cooler throttle up", "COOLER", "UP", "snowflake"],
-		["v_cooler_throttle_down", "Cooler throttle down", "COOLER", "DOWN", "snowflake"],
-	]),
 	...section("shipops", "Power on / off", [
 		["v_power_set_on", "Ship power on", "POWER", "ON", "power"],
 		["v_power_set_off", "Ship power off", "POWER", "OFF", "power"],
@@ -68,15 +55,6 @@ export const COMMANDS: GameCommand[] = [
 		["v_power_set_shields_off", "Shields off", "SHIELDS", "OFF", "shield"],
 		["v_power_set_weapons_on", "Weapons power on", "WEAPONS", "ON", "crosshair"],
 		["v_power_set_weapons_off", "Weapons power off", "WEAPONS", "OFF", "crosshair"],
-	]),
-	...section("shipops", "Shield faces", [
-		["v_shield_raise_level_forward", "Shields to front", "SHIELDS", "FRONT", "shield"],
-		["v_shield_raise_level_back", "Shields to back", "SHIELDS", "BACK", "shield"],
-		["v_shield_raise_level_left", "Shields to left", "SHIELDS", "LEFT", "shield"],
-		["v_shield_raise_level_right", "Shields to right", "SHIELDS", "RIGHT", "shield"],
-		["v_shield_raise_level_up", "Shields to top", "SHIELDS", "TOP", "shield"],
-		["v_shield_raise_level_down", "Shields to bottom", "SHIELDS", "BOTTOM", "shield"],
-		["v_shield_reset_level", "Shields reset", "SHIELDS", "RESET", "shield"],
 	]),
 	...section("shipops", "Doors and ports", [
 		["v_toggle_all_doors", "Doors open / close", "DOORS", "TOGGLE", "door"],
@@ -91,16 +69,12 @@ export const COMMANDS: GameCommand[] = [
 	]),
 	...section("shipops", "Docking and comms", [
 		["v_toggle_docking_request", "Request landing / docking", "DOCKING", "REQUEST", "dock"],
-		["v_dock_toggle_view", "Docking camera", "DOCK CAM", "TOGGLE", "eye"],
 		["v_target_hail", "Hail target", "HAIL", "TARGET", "hail"],
-		["v_horn", "Horn (vehicle)", "HORN", "HONK", "horn", { hold: true }],
 	]),
 	...section("shipops", "Lights", [
 		["v_lights", "Lights toggle", "LIGHTS", "TOGGLE", "light"],
 		["v_lights_on", "Lights on", "LIGHTS", "ON", "light"],
 		["v_lights_off", "Lights off", "LIGHTS", "OFF", "light"],
-		["v_toggle_running_lights", "Running lights", "RUN LIGHTS", "TOGGLE", "light"],
-		["v_toggle_cabin_lights", "Cabin lights", "CABIN", "LIGHTS", "light"],
 		["v_light_amplification_toggle", "Night vision toggle", "NIGHT VIS", "TOGGLE", "nightvision"],
 		["v_light_amplification_on", "Night vision on", "NIGHT VIS", "ON", "nightvision"],
 		["v_light_amplification_off", "Night vision off", "NIGHT VIS", "OFF", "nightvision"],
@@ -115,15 +89,11 @@ export const COMMANDS: GameCommand[] = [
 	...section("modes", "Seat modes", [
 		["v_set_flight_mode", "Flight mode", "MODE", "FLIGHT", "mode"],
 		["v_set_guns_mode", "Guns mode", "MODE", "GUNS", "mode"],
-		["v_set_missile_mode", "Missile mode", "MODE", "MISSILE", "mode"],
 		["v_set_quantum_mode", "Quantum mode", "MODE", "QUANTUM", "quantum"],
 		["v_set_scan_mode", "Scan mode", "MODE", "SCAN", "scan"],
 		["v_set_mining_mode", "Mining mode", "MODE", "MINING", "pick"],
 		["v_set_salvage_mode", "Salvage mode", "MODE", "SALVAGE", "salvage"],
 		["v_set_refuel_mode", "Refuel mode", "MODE", "REFUEL", "mode"],
-		["v_toggle_quantum_mode", "Quantum mode toggle", "QUANTUM", "MODE", "quantum"],
-		["v_toggle_scan_mode", "Scan mode toggle", "SCAN", "MODE", "scan"],
-		["v_cycle_industrial_mode", "Industrial mode cycle", "INDUSTRY", "CYCLE", "pick"],
 		["v_operator_mode_cycle_back", "Operator mode back", "OPERATOR", "BACK", "mode"],
 	]),
 	...section("modes", "Scanning", [
@@ -131,43 +101,16 @@ export const COMMANDS: GameCommand[] = [
 		["v_scanning_trigger_scan", "Scan (hold)", "SCAN", "HOLD", "scan", { hold: true }],
 		["v_inc_scan_focus_level", "Scan focus +", "SCAN FOCUS", "+", "scan"],
 		["v_dec_scan_focus_level", "Scan focus -", "SCAN FOCUS", "-", "scan"],
-		["v_ui_prev_scan_tab", "Scan tab previous", "SCAN TAB", "PREV", "scan"],
-		["v_ui_next_scan_tab", "Scan tab next", "SCAN TAB", "NEXT", "scan"],
-		["v_ui_prev_scan_page", "Scan page previous", "SCAN PAGE", "PREV", "scan"],
-		["v_ui_next_scan_page", "Scan page next", "SCAN PAGE", "NEXT", "scan"],
-		["v_ui_prev_contact", "Contact previous", "CONTACT", "PREV", "radar"],
-		["v_ui_next_contact", "Contact next", "CONTACT", "NEXT", "radar"],
-		["v_ui_prev_contact_page", "Contact page previous", "CONTACTS", "PREV PG", "radar"],
-		["v_ui_next_contact_page", "Contact page next", "CONTACTS", "NEXT PG", "radar"],
 	]),
 	...section("modes", "HUD and screens", [
 		["mobiglas", "mobiGlas", "MOBIGLAS", "OPEN", "mobiglas"],
 		["v_starmap", "Starmap", "STARMAP", "OPEN", "map"],
 		["visor_wipe", "Wipe visor", "VISOR", "WIPE", "visor"],
-		["toggle_ar_mode", "AR markers", "AR MODE", "TOGGLE", "eye"],
-		["v_toggle_cursor_input", "Interaction cursor", "CURSOR", "TOGGLE", "cursor", { map: "vehicle_general" }],
-		["v_view_cycle_fwd", "Camera view cycle", "CAMERA", "CYCLE", "eye", { map: "spaceship_view" }],
-		["v_view_freelook_mode", "Freelook (hold)", "FREELOOK", "HOLD", "eye", { hold: true, map: "spaceship_view" }],
-		["v_view_look_behind", "Look behind (hold)", "LOOK", "BEHIND", "eye", { hold: true }],
-	]),
-	...section("modes", "Chat and social", [
-		["toggle_chat", "Chat window", "CHAT", "TOGGLE", "chat"],
-		["v_comm_open_chat", "Chat open (ship)", "CHAT", "OPEN", "chat"],
-		["toggle_contact", "Contacts / friends", "CONTACTS", "TOGGLE", "contacts"],
-		["notification_accept", "Accept invite", "INVITE", "ACCEPT", "check"],
-		["notification_decline", "Decline invite", "INVITE", "DECLINE", "cross"],
-		["v_comm_open_precanned", "Quick chat menu", "QUICK", "CHAT", "chat"],
-		["v_comm_select_precanned_1", "Quick chat 1", "QUICK CHAT", "1", "chat"],
-		["v_comm_select_precanned_2", "Quick chat 2", "QUICK CHAT", "2", "chat"],
-		["v_comm_select_precanned_3", "Quick chat 3", "QUICK CHAT", "3", "chat"],
-		["v_comm_select_precanned_4", "Quick chat 4", "QUICK CHAT", "4", "chat"],
-		["v_comm_select_precanned_5", "Quick chat 5", "QUICK CHAT", "5", "chat"],
 	]),
 
 	// ---- Industrial
 	...section("industrial", "Mining", [
 		["v_toggle_mining_laser_type", "Mining laser type", "LASER", "TYPE", "pick"],
-		["v_decrease_mining_throttle", "Mining power -", "MINE PWR", "-", "pick"],
 		["v_mining_use_consumable1", "Mining module 1", "MODULE", "1", "pick"],
 		["v_mining_use_consumable2", "Mining module 2", "MODULE", "2", "pick"],
 		["v_mining_use_consumable3", "Mining module 3", "MODULE", "3", "pick"],
@@ -175,10 +118,6 @@ export const COMMANDS: GameCommand[] = [
 		["v_jettison_volatile_cargo", "Jettison volatile cargo", "JETTISON", "CARGO", "cargo"],
 	]),
 	...section("industrial", "Salvage", [
-		["v_salvage_toggle_fire_left", "Salvage head left on/off", "SALV LEFT", "TOGGLE", "salvage"],
-		["v_salvage_toggle_fire_right", "Salvage head right on/off", "SALV RIGHT", "TOGGLE", "salvage"],
-		["v_salvage_toggle_fire_fracture", "Fracture beam on/off", "FRACTURE", "TOGGLE", "salvage"],
-		["v_salvage_toggle_fire_disintegrate", "Disintegrate beam on/off", "DISINTEG", "TOGGLE", "salvage"],
 		["v_salvage_focus_all_heads", "Focus all heads", "FOCUS", "ALL", "salvage"],
 		["v_salvage_focus_left", "Focus left head", "FOCUS", "LEFT", "salvage"],
 		["v_salvage_focus_right", "Focus right head", "FOCUS", "RIGHT", "salvage"],
@@ -196,28 +135,14 @@ export const COMMANDS: GameCommand[] = [
 	...section("industrial", "Tractor beam", [
 		["tractor_beam_vehicle_increase_distance", "Ship tractor distance +", "TRACTOR", "FARTHER", "tractor"],
 		["tractor_beam_vehicle_decrease_distance", "Ship tractor distance -", "TRACTOR", "CLOSER", "tractor"],
-		["tractor_beam_increase_distance", "Hand tractor distance +", "TRACTOR", "FARTHER", "tractor"],
-		["tractor_beam_decrease_distance", "Hand tractor distance -", "TRACTOR", "CLOSER", "tractor"],
-		["tractor_beam_detach", "Tractor detach", "TRACTOR", "DETACH", "tractor"],
 	]),
 
 	// ---- On Foot & Social
 	...section("social", "On foot", [
 		["toggle_flashlight", "Flashlight", "FLASHLIGHT", "TOGGLE", "flashlight"],
 		["toggleEquipHelmet", "Helmet on / off", "HELMET", "TOGGLE", "helmet"],
-		["toggleAttachHelmet", "Helmet attach to hip", "HELMET", "HIP", "helmet"],
-		["visor_next_mode", "Visor mode next", "VISOR", "NEXT", "visor"],
-		["visor_prev_mode", "Visor mode previous", "VISOR", "PREV", "visor"],
-		["consume", "Eat / drink held item (hold)", "CONSUME", "HOLD", "food", { hold: true }],
-		["thirdperson", "Third person", "3RD PERSON", "TOGGLE", "eye"],
-		["downedRevivalRequest", "Call for revive", "REVIVE", "REQUEST", "health", { hold: true }],
-		["dismiss_corpse_marker", "Dismiss body marker", "MARKER", "DISMISS", "cross"],
 	]),
 	...section("social", "Emotes", [
-		...[
-			["emote_cs_forward", "FORWARD"], ["emote_cs_left", "LEFT"], ["emote_cs_right", "RIGHT"], ["emote_cs_stop", "STOP"],
-			["emote_cs_yes", "YES"], ["emote_cs_no", "NO"],
-		].map(([a, v]) => [a, `Signal: ${v.toLowerCase()}`, "SIGNAL", v, "person"] as Row),
 		...("agree angry atease attention blah bored bow burp cheer chicken clap come cry dance disagree failure flex flirt gasp gloat " +
 			"greet laugh launch point rude salute sit sleep smell taunt threaten wait wave whistle")
 			.split(" ")

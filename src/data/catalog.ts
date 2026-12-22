@@ -130,7 +130,7 @@ const lit = (f: Frame, key: string) => {
  */
 // SHLD too: some ships never light RADR (Ironclad, 20 Dec 2026), so engines off looked like a dead ship. SHLD goes
 // off with ship power and stays lit with engines off.
-const shipPowered = (f: Frame) => ["radr", "thr", "shld"].some((k) => lit(f, k));
+export const shipPowered = (f: Frame) => ["radr", "thr", "shld"].some((k) => lit(f, k));
 
 /** State for a system that is off: orange when the ship is powered and the option is on, else gray. */
 const offState = (f: Frame, o: Opts): State => (o.bool("offOrange") && shipPowered(f) ? "warn" : "off");
@@ -911,7 +911,7 @@ export const ITEMS: Item[] = [
 	},
 ];
 
-/** Game actions per item (TriggerGameAction names; an action the game does not offer shows on the key when pressed). */
+/** Game actions per item (TriggerGameAction names). Only actions on the game's list for apps (5.0.4); combat actions such as countermeasures are never on it. */
 const COMMANDS: Record<string, Command> = {
 	// Prefer the G-safe toggle when the game offers it; otherwise send "off" when on, "on" when off.
 	"ifcs.ifcs_g_safe": {
@@ -932,8 +932,6 @@ const COMMANDS: Record<string, Command> = {
 	"ship.doorlocks": { action: "v_toggle_all_doorlocks", confirm: `${V}.doors.lock_state` },
 	"ship.nightvision": { action: "v_light_amplification_toggle", confirm: `${V}.flight.settings.flight_light_amplification` },
 	"weapons.gimbals": { action: "v_weapon_gimbals_state_toggle", confirm: "weapons.settings.gimbals_locked" },
-	"cm.decoy": { action: "v_weapon_countermeasure_decoy_launch", confirm: "weapons.countermeasures" },
-	"cm.noise": { action: "v_weapon_countermeasure_noise_launch", confirm: "weapons.countermeasures" },
 	"ifcs.ifcs_coupled": { action: "v_ifcs_vector_decoupling_toggle", confirm: `${V}.flight.settings.ifcs_coupled` },
 	"ifcs.ifcs_speed_limiter": { action: "v_ifcs_speed_limiter_toggle", confirm: `${V}.flight.settings.ifcs_speed_limiter` },
 	"ifcs.ifcs_esp": { action: "v_ifcs_toggle_esp", confirm: `${V}.flight.settings.ifcs_esp` },

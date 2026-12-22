@@ -91,6 +91,30 @@ export class DeathCounter extends EventEmitter {
 		this.#changed();
 	}
 
+	#health: number | undefined;
+	#zeroTimer: NodeJS.Timeout | undefined;
+
+	/**
+	 * Backup for a missed downed event (the game sometimes skips it): health reaching 0 counts as a down when neither
+	 * a downed nor a dead event arrives within 2.5 s (a dead event means an instant death, not an incap).
+	 */
+	health(f: unknown): void {
+		const h = (f as { actor?: { vitals?: { health?: { current?: number; max?: number } } } })?.actor?.vitals?.health;
+		const v = h && typeof h.current === "number" && typeof h.max === "number" && h.max > 0 ? h.current / h.max : undefined;
+		const was = this.#health;
+		this.#health = v;
+		if (v === undefined || was === undefined || !(was > 0) || v > 0) return;
+		const at = Date.now();
+		clearTimeout(this.#zeroTimer);
+		this.#zeroTimer = setTimeout(() => {
+			const seen = (k: string) => (this.#last[k] ?? 0) >= at - 3000;
+			if (seen("downed") || seen("dead")) return;
+			this.log("info", "death counter: health reached 0 without a downed event from the game; counting a down");
+			this.gameEvent("GAME_EVENT_TYPE_ACTOR_DOWNED", at);
+		}, 2500);
+		this.#zeroTimer.unref?.();
+	}
+
 	reset(reason: "user" | "timer"): void {
 		const now = Date.now();
 		this.#s = { deaths: 0, downs: 0, since: now, lastDeathAt: null, lastDownAt: null, lastInGameAt: this.#inGame ? now : this.#s.lastInGameAt };

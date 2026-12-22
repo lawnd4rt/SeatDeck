@@ -967,19 +967,38 @@
 			w: 420, h: 70, name: "Scene director (switches OBS scenes)", nopanel: true,
 			build: (p) => {
 				const map = { foot: q.get("foot"), ship: q.get("ship"), landing: q.get("landing"), combat: q.get("combat") };
-				const info = el(`<div style="font-size:16px;letter-spacing:2px;color:var(--dim)"></div>`); p.appendChild(info);
-				const obs = window.obsstudio; let lastCtx = "", since = 0, pending = false, current = "";
-				if (obs && obs.getCurrentScene) obs.getCurrentScene((sc) => (current = (sc && sc.name) || current));
+				const info = el(`<div style="font-size:15px;line-height:1.25;letter-spacing:1px;color:var(--dim);overflow-wrap:anywhere"></div>`); p.appendChild(info);
+				const obs = window.obsstudio; let lastCtx = "", since = 0, pending = false, current = "", level = -1, scenes = null, last = "";
+				// Inside OBS the director shows its status for its first 30 s, whenever something is wrong, and always with
+				// &status=show (hide it with &status=hide). OBS permission levels: 4 = Advanced (needed to change scenes).
+				const showAlways = q.get("status") === "show", hideAlways = q.get("status") === "hide", t0 = Date.now();
+				const say = (txt, bad) => { if (hideAlways) { info.textContent = ""; return; } info.textContent = (showAlways || bad || Date.now() - t0 < 30000) ? txt : ""; info.style.color = bad ? C.bad : ""; };
+				if (obs) {
+					if (obs.getControlLevel) obs.getControlLevel((l) => (level = l)); else level = 99;
+					if (obs.getCurrentScene) obs.getCurrentScene((sc) => (current = (sc && sc.name) || current));
+					if (obs.getScenes) obs.getScenes((list) => (scenes = Array.isArray(list) ? list : null));
+				}
 				addEventListener("obsSceneChanged", (e) => { const n = e.detail && (e.detail.name || e.detail); if (typeof n === "string") current = n; });
+				const LEVELS = ["none", "read OBS", "read user", "basic", "advanced", "all"];
 				return (f) => {
 					const c = context(f), scene = map[c];
 					if (!obs) { info.textContent = `CONTEXT: ${c.toUpperCase()} → ${scene || "(no scene set)"} (preview: switches only inside OBS)`; return; }
-					info.textContent = "";
+					if (level >= 0 && level < 4) return say(`NO PERMISSION (${LEVELS[level] || level}): set Page permissions to Advanced access, then Refresh cache`, true);
+					const missing = Object.values(map).filter((n) => n && scenes && !scenes.includes(n));
+					if (missing.length) return say(`SCENE NOT FOUND: ${missing.join(", ")} (names must match exactly)`, true);
+					if (last) say(last, true); else say(`${c.toUpperCase()} → ${scene || "(no scene set)"} · now ${current || "?"}`);
 					// Switch only when the situation changes (and has lasted 1.5 s), so manual scene changes are left alone.
 					if (c !== lastCtx) { lastCtx = c; since = Date.now(); pending = true; return; }
 					if (!pending || Date.now() - since < 1500) return;
 					pending = false;
-					if (scene && scene !== current) { obs.setCurrentScene(scene); current = scene; }
+					if (scene && scene !== current) {
+						obs.setCurrentScene(scene);
+						const want = scene;
+						setTimeout(() => obs.getCurrentScene && obs.getCurrentScene((sc) => {
+							const now = sc && sc.name; if (now) current = now;
+							last = now === want ? "" : `OBS DID NOT SWITCH to ${want} (now ${now || "?"})`;
+						}), 800);
+					}
 				};
 			},
 		},
@@ -1041,6 +1060,8 @@
 		if (q.has("demo")) { window.__scDemo = (f) => (latestD = f); link("DEMO DATA", "info"); }
 		else {
 			const es = openFeed();
+			window.__scFeed = es; // for the dashboard's landing-call speaker (voice.js)
+			window.dispatchEvent(new Event("sc-feed"));
 			es.addEventListener("frame", (e) => (latestD = JSON.parse(e.data)));
 			es.addEventListener("status", (e) => { const s2 = JSON.parse(e.data); link(LINK[s2.state] || s2.state.toUpperCase(), s2.state === "live" ? "ok" : "warn"); if (s2.state !== "live") latestD = undefined; linkState(s2.state); });
 			es.addEventListener("event", (e) => each("event", JSON.parse(e.data)));

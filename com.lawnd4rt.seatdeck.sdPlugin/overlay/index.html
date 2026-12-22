@@ -126,6 +126,78 @@
 	</div>
 </div>
 
+<h2 id="voice">VOICE CALLS</h2>
+<div class="card" style="max-width:1100px">
+	<h3 style="margin-top:0">Where voice calls play</h3>
+	<div class="themes" style="max-width:760px">
+		<label for="v-device">Play on</label><span><select class="wide" id="v-device"><option value="default">Windows default playback device</option></select> <button class="alt" id="v-refresh">Refresh devices</button></span>
+		<label for="v-on">Voice calls</label><span><input type="checkbox" id="v-on" /> On (master switch)</span>
+		<label for="v-voice">Voice</label><select class="wide" id="v-voice"></select>
+		<label for="v-vol">Volume</label><span><input type="range" id="v-vol" min="0" max="100" step="5" style="width:220px;vertical-align:middle" /> <span id="v-vol-n" class="hrs"></span></span>
+	</div>
+	<div class="btns"><button id="v-test">Test voice</button></div>
+	<p class="note">Key calls play on this device: choose any Windows playback device, such as a Wave Link channel (names as Windows lists them, up to 31 letters). Until you pick one they play on Windows' default device (in Wave Link: SYSTEM). Tick the calls you want in each key's settings, under <b>Voice calls</b>. The same settings are in the Telemetry Link key's settings; changing either changes both.</p>
+	<h3 style="margin:18px 0 6px">Landing calls</h3>
+	<div class="themes" style="max-width:760px">
+		<label for="v-target">Spoken by</label><select class="wide" id="v-target"><option value="off">Off</option><option value="plugin">SeatDeck (same output as key calls)</option><option value="web">The Web dashboard</option></select>
+		<label for="v-heights">Heights (m)</label><input class="wide" id="v-heights" placeholder="500, 100, 50, 40, 30, 20, 10" style="background:#0b1117;color:#cfe3f5;border:1px solid #2a3b4b;border-radius:4px;padding:5px" />
+		<label for="v-approach">Approach alerts (m)</label><input class="wide" id="v-approach" placeholder="Off, or heights such as 3000, 2000" style="background:#0b1117;color:#cfe3f5;border:1px solid #2a3b4b;border-radius:4px;padding:5px" />
+		<label for="v-gearat">Check gear at (m)</label><span><input id="v-gearat" placeholder="35" style="width:80px;background:#0b1117;color:#cfe3f5;border:1px solid #2a3b4b;border-radius:4px;padding:5px" /> <input type="checkbox" id="v-gear" /> Call CHECK GEAR (descending through this height with the gear up)</span>
+		<label for="v-sink">Also call</label><span><input type="checkbox" id="v-sink" /> SINK RATE (below 20 m, faster than a FIRM landing) &nbsp; <input type="checkbox" id="v-rating" /> the landing rating</span>
+	</div>
+	<div class="btns"><button id="v-test-l">Test landing call</button></div>
+	<p class="note">Landing calls are spoken either by <b>SeatDeck</b>, on the same Play on output as the key calls (nothing else needed), or by the <b>Web dashboard</b> (it must be open; click <b>CLICK FOR CALLS</b> in its header and pick its output there). The iCUE widget plays no page sound, so it isn't offered. Heights are called with the gear down: 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10, 5. Approach alerts are called in any gear position and say the height for 10000, 7500, 5000, 4000, 3000, 2500, 2000, 1500, 1000, 750, 500, 400, 300, 200 and 100; other heights say "Approaching". <span id="v-status"></span></p>
+</div>
+<script>
+(() => {
+	const $ = (id) => document.getElementById(id);
+	let loaded = false;
+	const save = (body) => fetch("/voicecfg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+		.then((r) => { $("v-status").textContent = r.ok ? "Saved." : "Not saved."; })
+		.catch(() => { $("v-status").textContent = "SeatDeck not reachable."; });
+	async function load() {
+		let d; try { d = await (await fetch("/voicecfg", { cache: "no-store" })).json(); } catch (_) { $("v-status").textContent = "SeatDeck not reachable."; return; }
+		const s = d.settings || {};
+		const sel = $("v-device"); sel.length = 1;
+		(d.devices || []).forEach((n) => sel.add(new Option(n, n)));
+		if (s.voiceDevice && s.voiceDevice !== "default" && ![...sel.options].some((o) => o.value === s.voiceDevice)) sel.add(new Option(s.voiceDevice + " (not found now)", s.voiceDevice));
+		sel.value = s.voiceDevice || "default";
+		const vs = $("v-voice"); vs.length = 0;
+		for (const [k, n] of Object.entries(d.voices || {})) vs.add(new Option(n, k));
+		vs.value = s.voice || "kathleen";
+		$("v-on").checked = s.voiceOn !== false;
+		$("v-vol").value = s.voiceVolume ?? 80; $("v-vol-n").textContent = $("v-vol").value + "%";
+		$("v-target").value = s.landingCalls || "off";
+		$("v-heights").value = s.landingHeights || "";
+		$("v-approach").value = s.approachAlert ?? "";
+		$("v-gearat").value = s.checkGearAt ?? "";
+		$("v-gear").checked = s.checkGearCall === true;
+		$("v-sink").checked = s.sinkRateCall === true;
+		$("v-rating").checked = s.landingRatingCall === true;
+		loaded = true;
+	}
+	const on = (id, ev, f) => $(id).addEventListener(ev, () => loaded && f());
+	on("v-device", "change", () => save({ voiceDevice: $("v-device").value }));
+	on("v-on", "change", () => save({ voiceOn: $("v-on").checked }));
+	on("v-voice", "change", () => save({ voice: $("v-voice").value }));
+	$("v-vol").addEventListener("input", () => ($("v-vol-n").textContent = $("v-vol").value + "%"));
+	on("v-vol", "change", () => save({ voiceVolume: Number($("v-vol").value) }));
+	on("v-target", "change", () => save({ landingCalls: $("v-target").value }));
+	on("v-heights", "change", () => save({ landingHeights: $("v-heights").value.trim() }));
+	on("v-approach", "change", () => save({ approachAlert: $("v-approach").value.trim() }));
+	on("v-gearat", "change", () => save({ checkGearAt: $("v-gearat").value.trim() }));
+	on("v-gear", "change", () => save({ checkGearCall: $("v-gear").checked }));
+	on("v-sink", "change", () => save({ sinkRateCall: $("v-sink").checked }));
+	on("v-rating", "change", () => save({ landingRatingCall: $("v-rating").checked }));
+	$("v-refresh").onclick = () => { loaded = false; load(); };
+	const test = (what) => fetch("/voicecfg/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what }) })
+		.then((r) => { $("v-status").textContent = r.ok ? (what === "landing" ? "Playing where landing calls are spoken." : "Playing.") : what === "landing" ? "Landing calls are Off." : "Not played."; }).catch(() => {});
+	$("v-test").onclick = () => test("voice");
+	$("v-test-l").onclick = () => test("landing");
+	load();
+})();
+</script>
+
 <h2>SHIP DETAILS</h2>
 <div class="card" style="max-width:1100px">
 	<div style="display:flex;gap:16px;align-items:flex-start">
@@ -192,7 +264,7 @@
 	<div class="url"><input readonly id="director-url" /><button id="director-copy">Copy</button></div>
 	<ol style="color:#9fb3c4;line-height:1.6;margin:12px 0 0 18px;padding:0">
 		<li>In OBS, open one of those scenes and add a <b>Browser</b> source named <i>SeatDeck Director</i>. Leave <i>Local file</i> unticked and paste the URL above. Width 420, height 70.</li>
-		<li>In the same Properties window, set <b>Page permissions</b> to <b>Advanced access to OBS (Change scenes, ...)</b>.</li>
+		<li>In the same Properties window, set <b>Page permissions</b> to <b>Advanced access to OBS (Change scenes, ...)</b>, then click <b>Refresh cache of current page</b> (OBS only applies the new permission after a reload).</li>
 		<li>Untick <b>Shutdown source when not visible</b> and <b>Refresh browser when scene becomes active</b>, then OK.</li>
 		<li>Add the same source to each of the other scenes: Sources → + → Browser → <b>Add Existing</b> → <i>SeatDeck Director</i>.</li>
 		<li>Hide it on screen if you like (click the eye icon) — it keeps working while hidden.</li>

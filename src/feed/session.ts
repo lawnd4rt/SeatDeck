@@ -101,6 +101,11 @@ export function setLandingLimits(preset: unknown, custom: unknown): LandingLimit
 	return (limits = LANDING_PRESETS[typeof preset === "string" ? preset : ""] ?? LANDING_PRESETS.normal);
 }
 
+/** The landing limits in use (m/s): BUTTER, SMOOTH, FIRM, HARD upper bounds. */
+export function currentLimits(): LandingLimits {
+	return limits;
+}
+
 export function rateLanding(sink: number, l: LandingLimits = limits): { rating: string; score: number } {
 	if (sink < l[0]) return { rating: "BUTTER", score: 100 };
 	if (sink < l[1]) return { rating: "SMOOTH", score: 85 };

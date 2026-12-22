@@ -22,7 +22,7 @@ export type TriggerOutcome =
 type Log = (level: "info" | "warn" | "error", msg: string) => void;
 
 const NOTICE: Record<string, { text: string; state: "warn" | "bad" }> = {
-	TRIGGER_GAME_ACTION_STATUS_UNKNOWN_ACTION: { text: "NOT IN GAME", state: "bad" },
+	TRIGGER_GAME_ACTION_STATUS_UNKNOWN_ACTION: { text: "NOT OFFERED", state: "bad" },
 	TRIGGER_GAME_ACTION_STATUS_MAP_INACTIVE: { text: "NOT HERE", state: "warn" },
 	TRIGGER_GAME_ACTION_STATUS_RATE_LIMITED: { text: "WAIT", state: "warn" },
 	TRIGGER_GAME_ACTION_STATUS_FAILED: { text: "FAILED", state: "bad" },
@@ -113,6 +113,8 @@ export class GameActions extends EventEmitter {
 		if (this.actionsOff) return { ok: false, text: "ACTIONS OFF", state: "warn", detail: "Game Telemetry Actions is off in the game's Options" };
 		const info = this.#list.get(name);
 		const hold = info?.holdable && holdMs && holdMs >= 250 ? holdMs : undefined;
+		// For the voice calls: the change that follows is the player's own, not something to call out.
+		this.emit("sent", name);
 		try {
 			const res = await this.hub.trigger(name, hold);
 			this.log("info", `action ${name}${hold ? ` hold ${hold} ms` : ""} -> ${res.status.replace("TRIGGER_GAME_ACTION_STATUS_", "")}${res.message ? ` (${res.message})` : ""}`);

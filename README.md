@@ -42,6 +42,9 @@ Just the essentials to get keys and the dashboard working; everything else below
 - **Game actions**: command keys and ship-system keys run the game's own actions (CIG's
   `TriggerGameAction`), so they work without any keybinding. Status keys confirm the result with telemetry.
 - **Adjustable alerts**: warn and critical levels per key (e.g. hydration, health, heart rate).
+- **Voice calls** (all off by default): a key can speak when something happens to the ship ("Power plant offline", "Fuel low",
+  "Medic needed"...), and SeatDeck or the Web dashboard can call heights on the way down to land. SeatDeck's
+  own recorded voices; nothing else to install.
 - **Dashboard and OBS overlays** (optional): a full-screen dashboard and 40+ overlay widgets served from this PC only,
   with 13 themes, mode layouts (mining, salvage, combat) and a death counter. They go idle when the game isn't running.
 - **Ship details** (optional): ship names, roles and pictures from [FleetYards.net](https://fleetyards.net).
@@ -82,10 +85,10 @@ Link settings; a pasted passphrase is used instead of the game's. The passphrase
 | Pilot Vital | key | Health, oxygen, hunger, thirst, heart rate, body temperature, breathable air, outside temperature, gravity; new in 5.0: CrimeStat, armistice zone, location, operator mode. |
 | Combat | key | Decoys, noise, weapons ready, gimbals, boost reserves. |
 | Flight Assist | key | Coupled, speed limiter, G-safe, ESP, proximity assist: ON / STANDBY / OFF. |
-| Ship Ops | key | Power distribution (F5–F8), power and system on/off, shield faces, doors and door locks, docking ports, docking request, hail, lights, night vision, eject and self-destruct (press twice). |
-| Modes & HUD | key | Seat modes, radar ping and scan (held while the key is held), scan panel paging, mobiGlas, starmap, visor wipe, camera, freelook, chat, contacts, accept/decline invites. |
-| Industrial | key | Mining modules, laser type, jettison cargo, salvage heads, focus and modifiers, tractor distance. |
-| On Foot & Social | key | Flashlight, helmet, visor modes, eat/drink, revive request, signals and all 34 emotes. |
+| Ship Ops | key | Ship, engine, shield and weapons power on/off, doors and door locks, docking ports, docking request, hail, lights, night vision, eject and self-destruct (press twice). |
+| Modes & HUD | key | Seat modes, operator mode, radar ping and scan (held while the key is held), scan focus, mobiGlas, starmap, visor wipe. |
+| Industrial | key | Mining modules, laser type, jettison cargo, salvage focus, modifiers, beam spacing and gimbal, ship tractor distance. |
+| On Foot & Social | key | Flashlight, helmet on/off and all 34 emotes. |
 | Flight Instrument | dial | Turn to change instrument; press to switch m/s and km/h. |
 
 Pick what a key shows in its settings panel. The icon, colors and flashing follow the item
@@ -103,6 +106,46 @@ through SeatDeck's running key helper with Windows' built-in sound player; `.mp3
 separate player (Windows Media Foundation, or the Windows Media Player component), so they take about a
 second. Each playback is logged (`sound: ...` lines).
 
+### Voice calls
+
+Each key lists the calls it can make under **Voice calls** in its settings, all off by default. Tick the ones you
+want and use **Test voice**. For example: PLNT light "Power plant offline"; fuel,
+hull, shield level, health, oxygen, food and water at their warning and critical levels; "Power off"; "Medic needed"
+when downed (Death counter key); "Quantum travel complete" (Quantum key). SeatDeck doesn't repeat what the game
+already says itself (shields, missile lock, proximity, hits). The alarm sounds on Pilot Vital keys are separate and
+unchanged.
+
+Calls are for things that happen to the ship, not for what you just did:
+- nothing is said for 6 s after a SeatDeck key or dashboard button sends a game command;
+- no system calls ("Power plant offline" and the like) while quantum travel spools, aligns, travels or cools down, and 6 s after;
+- nothing for 5 s after taking or leaving a seat, spawning or respawning;
+- a change must last 1.5 s (systems and levels) before it's called, so flicker and the steps of a power-down stay quiet,
+  and a whole-ship power-down is one "Power off" (if ticked), not each system;
+- each call speaks once per change.
+The game doesn't say why something changed, so turning a system off with your own in-game keybind can still be called.
+A key only calls while it's on the Stream Deck's current page.
+
+**Choose where voice calls play:** in the Stream Deck app click the **Telemetry Link** key, pick the device under
+**Play on**, then press **Test voice**. The same settings are on the main page (http://127.0.0.1:2943/, **Voice calls**);
+changing either changes both. Until you pick one, calls play on Windows' default device (in Wave Link: SYSTEM).
+
+Voice, volume and output are in the **Telemetry Link** key's settings and on the main page: four voices (Kathleen, Ryan, LibriTTS 3,
+LibriTTS 20), and **Play on**: Windows' default playback device or any other one, such as a Wave Link channel (names as
+Windows lists them, up to 31 letters). SeatDeck plays the clips itself through Windows (waveOut, compiled by Windows
+PowerShell's own Add-Type in SeatDeck's sound helper); if that can't start, calls play on the default device.
+
+**Landing calls** (Telemetry Link settings and the main page): heights on the way down (with the gear down: 1000, 500, 400, 300, 200,
+100, 50, 40, 30, 20, 10, 5; default 500, 100, 50, 40, 30, 20, 10), approach alerts at the heights you list (for example
+"3000, 2000"; each says its height for 10000, 7500, 5000, 4000, 3000, 2500, 2000, 1500, 1000, 750, 500, 400, 300, 200
+and 100, otherwise "Approaching"; any gear position), SINK RATE (below 20 m, faster than a FIRM landing), CHECK GEAR
+(descending through your height with the gear up; default 35 m) and the landing rating.
+Choose who speaks them: **SeatDeck** (the same Play on output as the key calls; nothing else needed) or the **Web
+dashboard** (needs the dashboard feed on and the page open), one or the other. The iCUE widget plays no page sound, so
+it isn't offered. Over hills and buildings the height above ground can jump; a height passed in a jump isn't called, and
+calls only re-arm after 2 s back above their height. The Web dashboard shows **CLICK FOR CALLS** in its header: click it once to allow sound (browsers block sound until a page is clicked)
+and pick the output device; Chrome lists the device names after the page is allowed the microphone once (it's never
+used).
+
 ### Alert defaults (change per key)
 
 | Item | Warn | Critical |
@@ -119,7 +162,12 @@ second. Each playback is logged (`sound: ...` lines).
 
 Ship Ops, Modes & HUD, Industrial and On Foot & Social each run one game action, picked in the key's
 settings. The game decides which actions apps may run (`ListTriggerableActions`); combat actions are never
-offered.
+offered. SeatDeck lists only actions on the game's list (Star Citizen 5.0.4 offers 191).
+
+**Not on the list** (power distribution / power triangle, shield faces, quick chat, camera views, horn and
+more): the game doesn't let any app send these, so SeatDeck can't. Use Stream Deck's own **Hotkey** action
+with your in-game keybind instead, see [Keys for commands the game doesn't offer](#keys-for-commands-the-game-doesnt-offer).
+A key that still has one of the removed commands shows **NOT OFFERED** and does nothing.
 
 - **Blue** key: the game offers this action. **Grey**: it doesn't. **ACTIONS OFF**: turn on Game Telemetry
   Actions in the game's options.
@@ -132,16 +180,33 @@ offered.
 
 After a press the key shows a checkmark, or briefly: **NOT HERE** (not available where you are, e.g. a ship
 action on foot), **BLOCKED** (the game blocks it right now, e.g. in a menu), **WAIT** (pressed too often),
-**NOT IN GAME** (the game doesn't offer it), **NO LINK** or **ERROR**. Ship-system keys also show
+**NOT OFFERED** (the game doesn't let apps send it), **NO LINK** or **ERROR**. Ship-system keys also show
 **NO CHANGE** when telemetry didn't confirm the change. Untick **"Pressing sends the game command"** on a
 status key to make it display-only.
 
+### Keys for commands the game doesn't offer
+
+Star Citizen only lets apps run the actions on its list. For anything else, such as weapons power +1 /
+max, use Stream Deck's built-in **Hotkey** action with your in-game keybind. It presses the keys you choose,
+the same as pressing them on your keyboard. This is Stream Deck's own feature, not SeatDeck, and needs nothing
+else installed.
+
+1. In Star Citizen: **Options → Keybindings**, find the command (for power distribution, search for "power")
+   and note its keyboard key. Bind one if it has none.
+2. In the Stream Deck app: **System → Hotkey**, drag it onto a key, click the **Hotkey** box and press that
+   key (with Shift / Ctrl / Alt if the bind uses them).
+3. Press and hold on one key (for example +1 on a press, max when held): right-click a key → **Create Key
+   Logic Action** (Stream Deck 7.0 or newer). Put a Hotkey in **Press** and another in **Press and hold**
+   (Key Logic also has **Double press**).
+
+Hotkeys only reach the game while its window is in front, and they follow your keybinds: if you change a bind
+in the game, change the Hotkey too. A Hotkey key shows no live status.
+
 ### Dashboard feed (optional)
 
-Off by default. Tick **Share live data with local dashboard pages** in the Telemetry Link key's settings
-and SeatDeck serves the live telemetry as Server-Sent Events at `http://127.0.0.1:2943/events` (link
-status plus the latest frame, up to 4 per second). It listens on this PC only, and only pages opened
-from a local file or from localhost can read it.
+Off by default. Tick **Share live data with local dashboards and OBS overlays** in the Telemetry Link key's settings
+and SeatDeck serves its local pages and live data (WebSocket at `ws://127.0.0.1:2943/ws`) on this PC only. Only pages
+SeatDeck itself serves can read it.
 
 ### Idle when the game isn't running
 
@@ -299,7 +364,8 @@ from your scene names. Then in OBS:
 
 1. Add a **Browser** source named *SeatDeck Director* to one of those scenes; leave *Local file* unticked,
    paste the URL, width 420, height 70.
-2. Set **Page permissions** to **Advanced access to OBS (Change scenes, ...)**.
+2. Set **Page permissions** to **Advanced access to OBS (Change scenes, ...)**, then click **Refresh cache of current page**
+   (OBS only applies a new permission after the page reloads).
 3. Untick **Shutdown source when not visible** and **Refresh browser when scene becomes active**.
 4. Add the same source to every other scene (Sources → + → Browser → **Add Existing**). It can be hidden
    with the eye icon and keeps working.
@@ -339,6 +405,9 @@ Star Citizen artwork.
   with FleetYards*, using a read-only sign-in token kept in `%APPDATA%\SeatDeck\fleetyards`. No game data is sent.
 - **Adds one certificate** (localhost only) to your Windows user certificate store, only when the https option is on
   and you confirm the Windows prompt; unticking removes it.
+- **Plays sound** (alarms, voice calls) through one hidden Windows PowerShell helper it starts: Windows' sound player,
+  plus a small waveOut player (C# source in `src/audio/winmm-player.ts`, compiled by PowerShell's Add-Type) for choosing
+  the output device. Sound only; no keys, no other windows.
 - **Writes** only inside the plugin's own folder (`cache\`, `logs\`) and `%APPDATA%\SeatDeck` (dashboard layouts,
   death counter, FleetYards cache, localhost certificate, your own pages).
 
@@ -427,6 +496,8 @@ SeatDeck is an independent project and is neither endorsed nor supported by RSI 
 - Telemetry protocol and documentation: Star Citizen SDK by Cloud Imperium Games (Star Citizen Developer Terms and Licence).
 - Elgato Stream Deck SDK (`@elgato/streamdeck`, MIT) and `sdpi-components`.
 - Fonts (SIL Open Font License), node-forge, jSquash WebP decoder and pngjs: see `THIRD-PARTY-NOTICES.txt`.
+- Voice clips made with [Piper](https://github.com/rhasspy/piper): Kathleen (CC0), LibriTTS (CC BY 4.0), Ryan
+  (CC BY-NC-SA 4.0); see `THIRD-PARTY-NOTICES.txt`.
 
 ## Support
 

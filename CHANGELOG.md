@@ -2,6 +2,45 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.29.1 (beta)
+
+- **Voice calls, all off by default.** Keys can speak when something happens to the ship: "Power plant
+  offline", "Quantum drive offline", "Radar offline", "Power off", fuel, quantum fuel, hull, shield level, health, oxygen, food and
+  water at their warning and critical levels, "Medic needed" when downed, "Quantum travel complete". Tick them under
+  **Voice calls** in each key's settings. No calls for what you just did: quiet for 6 s after a SeatDeck key or
+  dashboard button sends a command, during quantum travel, and after a seat change. SeatDeck's own recorded voices
+  (Kathleen, Ryan, LibriTTS 3, LibriTTS 20, made with Piper); voice, volume and output device (any Windows playback
+  device, Wave Link channels included) in the Telemetry Link settings and on the main page. Nothing else to install.
+  No calls for what the game already says (shields, missile lock, proximity, hits). Alarm sounds are unchanged.
+- **Landing calls**, spoken by SeatDeck (same output as key calls) or by the Web dashboard: heights on the way down with the gear down,
+  approach alerts at the heights you list (e.g. "3000, 2000"; each says its height), SINK RATE, CHECK GEAR at your
+  height (default 35 m) and the landing rating. Heights passed in a terrain jump aren't called. The dashboard picks the output device.
+- **Height above ground is cleaned up** everywhere (keys, dial, dashboard, OBS, landing rating): blank in space instead
+  of a huge number, never below 0, a single bad frame held, the game's 5-20 s jumps to sea-level height over high
+  ground bridged, and the parked reading of each ship taken off so a parked ship reads 0.
+- **Countermeasures in gunner and turret seats show "—"** instead of 0 and a red EMPTY (the game doesn't send them there).
+- **Health reads like the game after an injury**: the game lowers the health maximum too, so SeatDeck showed 100% while
+  the game showed 95%. Health is now on a fixed scale of 100 (keys, dashboard, OBS, voice calls).
+- Sound helper: file paths and device names with accents or other languages now work (alarm sounds too).
+- **A missed downed event is counted from health**: if health reaches 0 and the game sends neither a downed nor a dead
+  event within 2.5 s, the death counter counts a down.
+- **Scene director shows its status inside OBS** for its first 30 s and whenever something is wrong: missing
+  permission, a scene name OBS doesn't have, or OBS not switching. `&status=show` keeps it on, `&status=hide` turns it off.
+- Setup steps now say to click *Refresh cache of current page* after setting Page permissions.
+- **User Guide updated** for 0.28 and 0.29: voice calls (with *Choose where voice calls play* up front), Mk II look, on foot
+  layout, dashboard sizes and screen preview, new panels and themes, scene director status, and keys for commands the game
+  doesn't offer.
+- **Only commands the game lets apps send.** Command keys list only actions on Star Citizen's list for apps (5.0.4
+  offers 191). Removed, because the game refuses them from any app: power distribution (+1 / -1 / max / min / reset),
+  power and cooler throttle, shield faces, horn, docking camera, running and cabin lights, missile mode, quantum / scan /
+  industrial mode toggles, scan and contact paging, AR markers, interaction cursor, camera views, freelook, look behind,
+  chat, contacts, invites, quick chat, mining power -, salvage head and beam on/off, hand tractor, helmet to hip, visor
+  modes, eat / drink, third person, call for revive, body marker, hand signals, and pressing Decoy / Noise keys (they still
+  show the count). A key set up with a removed command shows **NOT OFFERED** and does nothing. The game's refusal now
+  reads **NOT OFFERED** instead of NOT IN GAME.
+- New in the README and User Guide: **Keys for commands the game doesn't offer**, using Stream Deck's own Hotkey action
+  with your keybind, and Key Logic for press / hold on one key.
+
 ## 0.28.2 (beta)
 
 - **Fix: engines off no longer shows Weapons, Shields and Coolers as OFF** on ships that never light RADR (Ironclad).

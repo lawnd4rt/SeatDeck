@@ -1,5 +1,6 @@
-import { action, KeyDownEvent, SingletonAction, WillAppearEvent } from "@elgato/streamdeck";
-import { hub } from "../shared";
+import streamDeck, { action, KeyDownEvent, SendToPluginEvent, SingletonAction, WillAppearEvent } from "@elgato/streamdeck";
+import type { JsonValue } from "@elgato/utils";
+import { hub, landing, voice } from "../shared";
 import { mfdKey } from "../ui/mfd";
 import type { LinkStatus } from "../telemetry/hub";
 
@@ -19,6 +20,20 @@ export class LinkStatusAction extends SingletonAction {
 		hub.stop();
 		hub.start();
 		await ev.action.showOk();
+	}
+
+	/** The settings panel: playback device list (sdpi datasource) and the test buttons. */
+	override async onSendToPlugin(ev: SendToPluginEvent<JsonValue, Record<string, never>>): Promise<void> {
+		const p = ev.payload as { event?: string; request?: string } | null;
+		if (p?.event === "voiceDevices") {
+			const names = await voice.devices();
+			const items = [{ value: "default", label: "Windows default playback device" }, ...names.map((n) => ({ value: n, label: n }))];
+			if (!names.length) items.push({ value: "default", label: "(device list unavailable: default only)" } as { value: string; label: string });
+			await streamDeck.ui.sendToPropertyInspector({ event: "voiceDevices", items });
+			return;
+		}
+		if (p?.request === "testVoice") voice.say("test", "test button", true);
+		if (p?.request === "testLanding" && !landing.test()) streamDeck.logger.info("voice: landing test skipped (Landing calls is Off)");
 	}
 
 	#renderAll(): void {

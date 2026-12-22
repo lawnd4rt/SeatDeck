@@ -46,6 +46,55 @@
 		<sdpi-item label="Custom limits">
 			<sdpi-textfield setting="landingCustom" global placeholder="e.g. 1.5, 3, 5, 8"></sdpi-textfield>
 		</sdpi-item>
+		<sdpi-item label="Voice calls">
+			<sdpi-checkbox setting="voiceOn" global default="true" label="On (master switch). Pick the calls in each key's settings"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="Voice">
+			<sdpi-select setting="voice" global default="kathleen">
+				<option value="kathleen">Kathleen</option>
+				<option value="ryan">Ryan</option>
+				<option value="libritts3">LibriTTS 3</option>
+				<option value="libritts20">LibriTTS 20</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Voice volume">
+			<sdpi-range setting="voiceVolume" global default="80" min="0" max="100" step="5" showlabels></sdpi-range>
+		</sdpi-item>
+		<sdpi-item label="Play on">
+			<sdpi-select setting="voiceDevice" global default="default" datasource="voiceDevices" loading="Finding playback devices..."></sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="">
+			<sdpi-button onclick="sdTest('testVoice')">Test voice</sdpi-button>
+			<sdpi-button onclick="document.querySelector('[setting=voiceDevice]').refresh()">Refresh devices</sdpi-button>
+		</sdpi-item>
+		<sdpi-item label="Landing calls">
+			<sdpi-select setting="landingCalls" global default="off">
+				<option value="off">Off</option>
+				<option value="plugin">Spoken by SeatDeck (same output as key calls)</option>
+				<option value="web">Spoken by the Web dashboard</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Heights (m)">
+			<sdpi-textfield setting="landingHeights" global placeholder="500, 100, 50, 40, 30, 20, 10"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Approach alerts (m)">
+			<sdpi-textfield setting="approachAlert" global placeholder="Off, or heights such as 3000, 2000"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Check gear at (m)">
+			<sdpi-textfield setting="checkGearAt" global placeholder="35"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Also call">
+			<sdpi-checkbox setting="sinkRateCall" global label="SINK RATE (below 20 m, faster than a FIRM landing)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="">
+			<sdpi-checkbox setting="checkGearCall" global label="CHECK GEAR (through the height above with the gear up)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="">
+			<sdpi-checkbox setting="landingRatingCall" global label="The landing rating (BUTTER ... CALL A MEDIC)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="">
+			<sdpi-button onclick="sdTest('testLanding')">Test landing call</sdpi-button>
+		</sdpi-item>
 		<sdpi-item label="https pages">
 			<sdpi-checkbox setting="dashboardHttps" global label="Also serve them at https://localhost:2944 (for the iCUE web widget)"></sdpi-checkbox>
 		</sdpi-item>
@@ -80,7 +129,28 @@
 					never learns which one you fly), keeps it on this PC and refreshes it weekly. Nothing from the game is sent.
 					Adds key items (model, maker, role, crew, cargo, speed) and a Ship details panel. Not affiliated with FleetYards.net.
 				</p>
+				<p>
+					Voice calls: SeatDeck's own recorded voices (Piper), played by SeatDeck on this PC. Nothing else is needed.
+					Each key lists the calls it can make under "Voice calls" in its settings, all off by default. A key only calls
+					while it's on the Stream Deck's current page. Calls are for things that happen to the ship, not for what you just
+					did: nothing is said for 6 s after a SeatDeck key or dashboard button sends a game command, during quantum travel,
+					or for 5 s after taking or leaving a seat. The game doesn't say why something changed, so turning something off
+					with your own in-game keybind can still be called. Play on: Windows' default playback device or any other one,
+					such as a Wave Link channel (names as Windows lists them, up to 31 letters).
+				</p>
+				<p>
+					Landing calls: heights on the way down (gear down only), approach alerts at your heights (they say the height for
+					10000, 7500, 5000, 4000, 3000, 2500, 2000, 1500, 1000, 750, 500, 400, 300, 200 and 100, else "Approaching"),
+					SINK RATE, CHECK GEAR (default 35 m) and the landing rating. The same settings are on the main page (Voice calls). They are spoken by the dashboard page you choose (needs "Share live data" on and that dashboard open), on
+					the output picked with the speaker button on that page. Heights available: 1000, 500, 400, 300, 200, 100, 50, 40,
+					30, 20, 10, 5.
+				</p>
 			</details>
 		</sdpi-item>
+		<script>
+			function sdTest(request) {
+				SDPIComponents.streamDeckClient.send("sendToPlugin", { request });
+			}
+		</script>
 	</body>
 </html>

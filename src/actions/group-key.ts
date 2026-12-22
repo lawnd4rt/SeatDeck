@@ -3,7 +3,8 @@ import type { JsonValue } from "@elgato/utils";
 import { BUILT_IN_ALARM, playSound } from "../audio/player";
 import { GROUPS, ITEM_BY_ID, ITEMS, resolveOptions, type Display, type GroupId, type Item, type KeySettings } from "../data/catalog";
 import streamDeck from "@elgato/streamdeck";
-import { actions, deaths, hub } from "../shared";
+import { actions, deaths, hub, voice } from "../shared";
+import { CallTracker, VOICE_CALLS } from "../voice/calls";
 import { pick } from "../telemetry/hub";
 import { mfdKey } from "../ui/mfd";
 import { alternateAction, alternates } from "./alternate";
@@ -19,6 +20,8 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 	readonly #notice = new Map<string, { until: number; value: string; state: "bad" | "warn" | "info" }>();
 	/** Whether each key was critical last time, so the alarm plays once per alert. */
 	readonly #critical = new Map<string, boolean>();
+	/** Voice calls being watched on each key (reset when the key shows another item). */
+	readonly #calls = new Map<string, { item: string; tracker: CallTracker }>();
 
 	constructor(private readonly group: GroupId | undefined) {
 		super();
@@ -43,6 +46,7 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 	override onWillDisappear(ev: WillDisappearEvent<KeySettings>): void {
 		this.#settings.delete(ev.action.id);
 		this.#critical.delete(ev.action.id);
+		this.#calls.delete(ev.action.id);
 		this.#lastImage.delete(ev.action.id);
 	}
 
@@ -113,6 +117,15 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 
 	override onSendToPlugin(ev: SendToPluginEvent<JsonValue, KeySettings>): void {
 		const p = ev.payload as { request?: string; settings?: KeySettings } | null;
+		if (p?.request === "testVoice") {
+			// The first ticked call of this key, else a plain voice check, in the chosen voice and output.
+			const settings = p.settings ?? this.#settings.get(ev.action.id) ?? {};
+			const item = this.#item(settings);
+			const o = resolveOptions(item, settings);
+			const c = (VOICE_CALLS[item.id] ?? []).find((x) => o.bool(x.key));
+			voice.say(c?.phrase ?? "test", "test button", true);
+			return;
+		}
 		if (p?.request !== "testSound") return;
 		const settings = p.settings ?? this.#settings.get(ev.action.id) ?? {};
 		// With "Off" (or no file entered), the test plays the built-in alarm so the audio path can still be checked.
@@ -120,6 +133,17 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 			streamDeck.logger.info("alarm test: no sound selected, playing the built-in alarm");
 			void playSound(BUILT_IN_ALARM, 80, (level, msg) => streamDeck.logger[level](msg));
 		}
+	}
+
+	/** Speaks this key's ticked voice calls when their state changes (see voice/calls.ts). */
+	#voiceCalls(id: string, item: Item, settings: KeySettings, d: Display | undefined): void {
+		const calls = VOICE_CALLS[item.id];
+		if (!calls) return void this.#calls.delete(id);
+		let w = this.#calls.get(id);
+		if (!w || w.item !== item.id) this.#calls.set(id, (w = { item: item.id, tracker: new CallTracker() }));
+		const o = resolveOptions(item, settings);
+		const live = hub.status.state === "live" ? hub.latest : undefined;
+		for (const c of w.tracker.update(calls, (k) => o.bool(k), d, live, voice)) voice.call(c.phrase, c.kind, `${item.label} key`);
 	}
 
 	#showNotice(id: string, value: string, state: "bad" | "warn" | "info", alert?: Promise<void>): void {
@@ -147,6 +171,7 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 		const critical = d?.state === "bad";
 		if (critical && !this.#critical.get(id)) this.#playAlarm(item, settings);
 		this.#critical.set(id, critical);
+		this.#voiceCalls(id, item, settings, d);
 		const dim = !!d?.blink && Math.floor(Date.now() / 500) % 2 === 1;
 		const notice = this.#notice.get(id);
 		if (notice && notice.until <= Date.now()) this.#notice.delete(id);

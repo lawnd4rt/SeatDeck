@@ -190,6 +190,8 @@ export class DashboardFeed {
 		this.#deaths = d;
 		d.on("change", (st) => this.#broadcast("deaths", { ...st, resetAfterMinutes: d.resetAfterMinutes }));
 	}
+	/** Voice settings for the main page (set by the plugin): read, save, test. */
+	voiceApi?: { get(): Promise<unknown>; save(body: Record<string, unknown>): boolean; test(what: string): boolean };
 	/** Called when the main page saves a layout (null: back to the default), so the plugin can keep it. */
 	onLayoutSaved?: (store: DashboardStore | null) => void;
 
@@ -307,6 +309,7 @@ export class DashboardFeed {
 		if (this.hub.latest) send("frame", this.hub.latest);
 		send("stats", this.session.stats);
 		if (this.#deaths) send("deaths", { ...this.#deaths.state, resetAfterMinutes: this.#deaths.resetAfterMinutes });
+		send("voice", { target: this.#voiceTarget });
 		this.#ws.add(c);
 		c.onclose = () => this.#ws.delete(c);
 	}
@@ -338,6 +341,34 @@ export class DashboardFeed {
 				this.session.reset();
 				this.#broadcast("stats", this.session.stats);
 				res.writeHead(204, cors).end();
+				return;
+			}
+			if (req.url === "/voicecfg" && req.method === "GET" && this.voiceApi) {
+				void this.voiceApi.get().then(
+					(data) => res.writeHead(200, { ...cors, "Content-Type": "application/json", "Cache-Control": "no-cache" }).end(JSON.stringify(data)),
+					() => res.writeHead(500, cors).end(),
+				);
+				return;
+			}
+			if ((req.url === "/voicecfg" || req.url === "/voicecfg/test") && req.method === "POST" && this.voiceApi) {
+				// JSON only, from this PC's pages only (checked above), like /layout.
+				if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return void res.writeHead(415, cors).end();
+				let body = "";
+				req.on("data", (c: Buffer) => {
+					body += c;
+					if (body.length > 8192) req.destroy();
+				});
+				req.on("end", () => {
+					let parsed: Record<string, unknown>;
+					try {
+						parsed = JSON.parse(body);
+					} catch {
+						return void res.writeHead(400, cors).end();
+					}
+					if (!parsed || typeof parsed !== "object") return void res.writeHead(400, cors).end();
+					const ok = req.url === "/voicecfg/test" ? this.voiceApi!.test(String(parsed.what ?? "")) : this.voiceApi!.save(parsed);
+					res.writeHead(ok ? 204 : 409, cors).end();
+				});
 				return;
 			}
 			if (req.url === "/layout" && req.method === "GET") {
@@ -484,13 +515,17 @@ export class DashboardFeed {
 
 	/** Static files from the overlay folder only (no paths outside it). */
 	async #serveFile(url: string, res: http.ServerResponse): Promise<void> {
-		const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".json": "application/json", ".mp4": "video/mp4", ".webm": "video/webm" };
+		const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".json": "application/json", ".mp4": "video/mp4", ".webm": "video/webm", ".wav": "audio/wav" };
 		let rel = safeDecode(url.split("?")[0] ?? "/");
 		if (rel === undefined) return void res.writeHead(400).end();
 		if (rel === "/" || rel === "/overlay" || rel === "/overlay/") rel = "/index.html";
 		// Your own pages (for example a personal Xeneon Edge page): put them in %APPDATA%\SeatDeck\pages, open /my/<file>.
 		let root = path.resolve(this.overlayDir!);
-		if (rel === "/my" || rel.startsWith("/my/")) {
+		// SeatDeck's voice clips, for landing calls spoken by a dashboard page.
+		if (rel.startsWith("/voice/")) {
+			root = path.resolve(this.overlayDir!, "..", "sounds", "voice");
+			rel = rel.slice(6);
+		} else if (rel === "/my" || rel.startsWith("/my/")) {
 			root = path.resolve(USER_PAGES);
 			rel = rel.slice(3) || "/index.html";
 			if (rel === "/") rel = "/index.html";
@@ -515,6 +550,24 @@ export class DashboardFeed {
 		this.#server = undefined;
 		if (this.#tls) this.#stopTls();
 		this.log("info", "dashboard feed off");
+	}
+
+	#voiceTarget: "off" | "plugin" | "web" = "off";
+	/** Which dashboard speaks landing calls (Telemetry Link settings); that page shows its speaker button. */
+	setVoiceTarget(t: "off" | "plugin" | "web"): void {
+		if (t === this.#voiceTarget) return;
+		this.#voiceTarget = t;
+		this.#broadcast("voice", { target: t });
+	}
+
+	/** Sends a voice clip to the dashboard pages; only the page for `target` (web or icue) plays it. */
+	say(data: { url: string; phrase: string; target: "web"; volume: number }): void {
+		this.#broadcast("say", data);
+	}
+
+	/** Whether any dashboard page is connected to the live feed. */
+	get pages(): number {
+		return this.#ws.size + this.#clients.size;
 	}
 
 	#broadcast(event: string, data: unknown): void {

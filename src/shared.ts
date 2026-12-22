@@ -12,6 +12,9 @@ import { FleetYardsAccount } from "./fleetyards/account";
 import { DeathCounter } from "./feed/deaths";
 import { readFileSync } from "node:fs";
 import { pick } from "./telemetry/hub";
+import { Voice } from "./voice/voice";
+import { LandingCalls } from "./voice/landing";
+import { cleanFrame } from "./telemetry/clean";
 
 const log = (level: "info" | "warn" | "error", msg: string) => streamDeck.logger[level](msg);
 const cacheDir = fileURLToPath(new URL("../cache/", import.meta.url));
@@ -58,9 +61,22 @@ const version = (() => { try { return String(JSON.parse(readFileSync(fileURLToPa
 export const ships = new ShipCatalog(version, log);
 /** Death counter (GAME_EVENT_TYPE_ACTOR_DEAD / _DOWNED), kept on this PC. */
 export const deaths = new DeathCounter(log);
+/** Voice callouts (sound helper on this PC; landing calls go to a dashboard). */
+export const voice = new Voice(sound, log);
+actions.on("sent", (name: string) => voice.commandSent(name));
+let downs = deaths.state.downs;
+deaths.on("change", (st: { downs: number }) => {
+	if (st.downs > downs) voice.downed();
+	downs = st.downs;
+});
 hub.on("gameEvent", (t: string) => {
 	log("info", `game event: ${t}`); // one-off events only (spawn, seat, death, downed); rare, so always logged
 	deaths.gameEvent(t);
+	voice.gameEvent(t);
+});
+hub.on("raw", (f) => {
+	voice.frame(f);
+	deaths.health(f);
 });
 hub.on("status", (st: { state: string }) => deaths.link(st.state));
 feed.deaths = deaths;
@@ -70,6 +86,7 @@ export const fyAccount = new FleetYardsAccount(version, log);
 void fyAccount.load();
 
 hub.enrich = (f) => {
+	cleanFrame(f);
 	(f as Record<string, unknown>).sc_deaths = deaths.state;
 	const acct = fyAccount.data;
 	if (acct) {
@@ -89,5 +106,9 @@ hub.enrich = (f) => {
 };
 feed.ships = ships;
 feed.account = fyAccount;
+
+/** Landing calls: decided here, spoken by the chosen dashboard page. */
+export const landing = new LandingCalls(feed, voice, log);
+hub.on("raw", (f) => landing.frame(f));
 
 setFastWavPlayer((file) => sound.playWav(file));

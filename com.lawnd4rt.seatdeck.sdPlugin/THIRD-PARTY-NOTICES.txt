@@ -2267,3 +2267,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+----
+Voice callout clips in sounds/voice were made by SeatDeck with Piper text-to-speech (https://github.com/rhasspy/piper,
+MIT License) from these voice models (rhasspy/piper voices v0.0.2). The clips are SeatDeck's own recordings of short
+phrases; no voice model or Piper code is included.
+
+- sounds/voice/kathleen: Piper voice "en_US-kathleen-low", trained on the Kathleen dataset
+  (https://github.com/rhasspy/dataset-voice-kathleen), CC0 1.0 (public domain).
+- sounds/voice/libritts3 and sounds/voice/libritts20: Piper voice "en_US-libritts-high" (speakers 3 and 20), trained on
+  LibriTTS (http://www.openslr.org/60/) by Heiga Zen et al., derived from LibriVox recordings, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+- sounds/voice/ryan: Piper voice "en_US-ryan-high", trained on RyanSpeech (https://www.kaggle.com/datasets/roholazandie/ryanspeech)
+  by Rohola Zandie et al., CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). These clips are
+  shared under the same licence, for non-commercial use only. SeatDeck is free.

@@ -46,6 +46,9 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 		const c = COMMAND_BY_ACTION.get(name);
 		if (c && c.group === this.group) return c;
 		if (name && !c && actions.has(name)) return generic(name, this.group);
+		// A command SeatDeck no longer offers (removed in 0.29: the game doesn't let apps send it). Never fall back
+		// to another command, so an old key can't do something different from what its owner set up.
+		if (name && !c) return { ...generic(name, this.group), label: "COMMAND", value: "NOT OFFERED", gone: true };
 		return COMMAND_BY_ACTION.get(COMMAND_GROUPS[this.group].defaultCommand) ?? COMMANDS[0]!;
 	}
 
@@ -88,6 +91,7 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 		if (!ev.action.isKey()) return;
 		const id = ev.action.id;
 		const cmd = this.#command(ev.payload.settings);
+		if (cmd.gone) return this.#showNotice(id, "NOT OFFERED", "bad");
 		if (cmd.confirm) {
 			const armedAt = this.#armed.get(id);
 			if (!armedAt || Date.now() - armedAt > 2000) {
@@ -137,6 +141,8 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 		let image: string;
 		if (notice && notice.until > Date.now()) {
 			image = mfdKey({ icon: cmd.icon, label: cmd.label, value: notice.value, state: notice.state });
+		} else if (cmd.gone) {
+			image = mfdKey({ icon: cmd.icon, label: cmd.label, value: "NOT OFFERED", state: "off" });
 		} else if (!actions.connected) {
 			image = mfdKey({ icon: cmd.icon, label: cmd.label, value: cmd.value, state: "idle" });
 		} else if (actions.actionsOff) {

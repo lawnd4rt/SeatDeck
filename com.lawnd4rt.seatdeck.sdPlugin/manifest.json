@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "SeatDeck",
-	"Version": "0.28.2.0",
+	"Version": "0.29.1.0",
 	"URL": "https://github.com/LawnD4rt/seatdeck",
 	"Author": "LawnD4rt",
 	"Description": "Star Citizen ship and pilot status on your Stream Deck, from the game's local telemetry service, plus keys that run game actions. SeatDeck is an independent project and is neither endorsed nor supported by RSI or Cloud Imperium Games.",
