@@ -11,7 +11,9 @@
 	header { display: flex; align-items: center; gap: 18px; padding: 0.6vh 1.2vw; font-family: var(--font-head); letter-spacing: 3px; color: var(--dim); font-size: clamp(11px, 1.4vh, 18px); }
 	header b { color: var(--text); }
 	header #which { color: var(--text); opacity: 0.75; }
-	header #link { margin-left: auto; }
+	header #clock { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+	header #clock:empty { display: none; }
+	header #clock:empty + #link { margin-left: auto; }
 	main { flex: 1; display: grid; gap: 0.8vmin; padding: 0 1vmin 1vmin; min-height: 0; }
 	main > div { position: relative; min-width: 0; min-height: 0; }
 	#alerts { position: fixed; left: 50%; top: 50%; width: 60vmin; height: 14vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
@@ -68,7 +70,7 @@
 </style>
 </head>
 <body>
-<header><b>SEATDECK</b> DASHBOARD <span id="which"></span> <span id="link">CONNECTING…</span></header>
+<header><b>SEATDECK</b> DASHBOARD <span id="which"></span> <span id="clock"></span> <span id="link">CONNECTING…</span></header>
 <main id="main">
 	<div data-widget="lights"></div>
 	<div data-widget="ship"></div>
@@ -124,10 +126,19 @@
 	}
 	if (profile && ctxQ === "foot" && profile.layouts.foot) { manual = "foot"; current = "foot"; }
 	else if (ctxQ === "pilot") manual = "normal";
+	// Panels that don't apply to the vehicle type (no quantum drive on ground vehicles, gravlevs and boats) are left out.
+	let vType = "";
+	const NOT_FOR = { ground: ["quantum", "fuel-qt"], gravlev: ["quantum", "fuel-qt"], boat: ["quantum", "fuel-qt"] };
 	const layoutOf = (m) => (profile && profile.layouts[m]) || null;
 	const usable = (l) => l && Array.isArray(l.panels) && l.panels.length;
 	if (usable(layoutOf(current))) apply(layoutOf(current));
 	window.__scDashTheme = (layoutOf(current) && layoutOf(current).theme) || {};
+	// Header clock: this PC's time, in Windows' own 12 / 24-hour format. &clock=0 hides it.
+	if (q.get("clock") !== "0") {
+		const ck = document.getElementById("clock"), fmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+		const tick = () => { ck.textContent = fmt.format(new Date()); setTimeout(tick, 1000 - (Date.now() % 1000)); };
+		tick();
+	}
 	const s = document.createElement("script"); s.src = "overlay.js"; s.onload = () => window.scFit && window.scFit(); document.body.appendChild(s);
 	// Layouts saved on the main page reload this page.
 	window.__scReloadOnLayout = !q.get("layout") && !q.has("demo"); // overlay.js reloads on "layout" over its one feed connection
@@ -158,6 +169,14 @@
 	}
 	// Called by overlay.js once a second with the latest frame.
 	window.scOnFrame = (f) => {
+		if (profile && f) {
+			const vt = f && window.scVehicleType ? window.scVehicleType(f) : "";
+			if (vt !== vType) {
+				const was = (NOT_FOR[vType] || []).join(), now2 = (NOT_FOR[vt] || []).join(); vType = vt;
+				const l = layoutOf(current);
+				if (was !== now2 && usable(l) && l.panels.some((p) => (NOT_FOR.ground).includes(p.id))) { apply(l); window.scRebuild && window.scRebuild(); window.scFit && window.scFit(); }
+			}
+		}
 		if (!profile || manual || !f) return;
 		const now = Date.now();
 		const om = String((f.actor && f.actor.state && f.actor.state.operator_mode) || "").replace("ACTOR_OPERATOR_MODE_", "");
@@ -184,7 +203,8 @@
 	};
 	window.scLayoutLabel = () => ({ count: modes().length, label: manual ? NAMES[manual] : current === "normal" ? "AUTO" : "AUTO · " + NAMES[current] });
 
-	function apply(l) {
+	function apply(l0) {
+		const skip = NOT_FOR[vType] || [], l = skip.length ? { ...l0, panels: l0.panels.filter((p) => !skip.includes(p.id)) } : l0;
 		const main = document.getElementById("main");
 		main.innerHTML = ""; main.className = "";
 		const al = document.getElementById("alerts"); if (al) al.style.display = l.alerts === false ? "none" : "";

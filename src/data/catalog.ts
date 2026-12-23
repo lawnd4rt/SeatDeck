@@ -271,7 +271,7 @@ function assist(key: string, label: string, name: string, icon: string): Item {
 	};
 }
 
-function deployment(key: string, label: string, name: string, icon: string): Item {
+function deployment(key: string, label: string, name: string, icon: string, upState: "ok" | "off" = "off"): Item {
 	return {
 		id: `deploy.${key}`,
 		icon,
@@ -285,7 +285,7 @@ function deployment(key: string, label: string, name: string, icon: string): Ite
 			if (s.endsWith("_DEPLOYED")) return { lines: [label, "DOWN"], state: "ok" };
 			if (s.endsWith("_DEPLOYING")) return { lines: [label, "LOWERING"], state: "warn", blink: o.bool("flash") };
 			if (s.endsWith("_RETRACTING")) return { lines: [label, "RAISING"], state: "warn", blink: o.bool("flash") };
-			if (s.endsWith("_RETRACTED")) return { lines: [label, "UP"], state: "off" };
+			if (s.endsWith("_RETRACTED")) return { lines: [label, "UP"], state: upState };
 			return { lines: [label, "—"], state: "off" };
 		},
 	};
@@ -379,9 +379,9 @@ export const ITEMS: Item[] = [
 	annunciator("prox", "PROX", "proximity", "threat", "PROXIMITY"),
 	annunciator("radr", "RADR", "radar", "system"),
 
-	deployment("gear", "GEAR", "Landing gear", "gear"),
-	deployment("vtol", "VTOL", "VTOL", "vtol"),
-	deployment("transformation", "TRANSFORM", "Transformation (ship mode change)", "mode"),
+	deployment("gear", "GEAR", "Landing gear", "gear", "ok"),
+	deployment("vtol", "VTOL", "VTOL", "vtol", "ok"),
+	deployment("transformation", "TRANSFORM", "Transformation (ship mode change)", "mode", "ok"),
 	fuel("ship.fuel.h2", "hydrogen_fuel", "H2 FUEL", "Hydrogen fuel", 25, 10),
 	fuel("ship.fuel.qt", "quantum_fuel", "QT FUEL", "Quantum fuel", 25, 10),
 	{

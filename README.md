@@ -85,10 +85,10 @@ Link settings; a pasted passphrase is used instead of the game's. The passphrase
 | Pilot Vital | key | Health, oxygen, hunger, thirst, heart rate, body temperature, breathable air, outside temperature, gravity; new in 5.0: CrimeStat, armistice zone, location, operator mode. |
 | Combat | key | Decoys, noise, weapons ready, gimbals, boost reserves. |
 | Flight Assist | key | Coupled, speed limiter, G-safe, ESP, proximity assist: ON / STANDBY / OFF. |
-| Ship Ops | key | Ship, engine, shield and weapons power on/off, doors and door locks, docking ports, docking request, hail, lights, night vision, eject and self-destruct (press twice). |
-| Modes & HUD | key | Seat modes, operator mode, radar ping and scan (held while the key is held), scan focus, mobiGlas, starmap, visor wipe. |
+| Ship Ops | key | Ship, engine, shield and weapons power on/off/toggle, flight ready, landing gear, VTOL and transform, doors and door locks, docking ports, landing / hangar request (ATC), loading area request, docking request, hail, lights, night vision, eject and self-destruct (press twice). |
+| Modes & HUD | key | Seat modes, operator mode, NAV / SCM, quantum drive engage, remote turrets, every flight assist (on, off, toggle), speed limit +/- (hold), throttle mode, G-meter reset, gimbals, staggered fire, weapon PIP settings, radar ping and scan (held while the key is held), scan focus, mobiGlas, starmap, visor wipe, advanced HUD, VR and head tracking, FOIP. |
 | Industrial | key | Mining modules, laser type, jettison cargo, salvage focus, modifiers, beam spacing and gimbal, ship tractor distance. |
-| On Foot & Social | key | Flashlight, helmet on/off and all 34 emotes. |
+| On Foot & Social | key | Flashlight, helmet on/off, personal inventory and all 34 emotes. |
 | Flight Instrument | dial | Turn to change instrument; press to switch m/s and km/h. |
 
 Pick what a key shows in its settings panel. The icon, colors and flashing follow the item
@@ -162,7 +162,14 @@ used).
 
 Ship Ops, Modes & HUD, Industrial and On Foot & Social each run one game action, picked in the key's
 settings. The game decides which actions apps may run (`ListTriggerableActions`); combat actions are never
-offered. SeatDeck lists only actions on the game's list (Star Citizen 5.0.4 offers 191).
+offered. SeatDeck lists every action on the game's list (Star Citizen 5.0.4 offers 191) and nothing else.
+
+**Known game-side quirks (5.0.4):** *Helmet on / off* takes the helmet off but the game doesn't put it back on (use a
+Hotkey with your keybind); night vision can read ON in ships without it (Corsair); each landing request is a new one,
+so pressing it after you have a hangar puts you back in the queue.
+
+**Docking request vs. landing request:** *Docking request* is for docking ports (ship to ship or station docking
+collars). To get a hangar or landing pad from ATC, use *Request landing / hangar (ATC)*.
 
 **Not on the list** (power distribution / power triangle, shield faces, quick chat, camera views, horn and
 more): the game doesn't let any app send these, so SeatDeck can't. Use Stream Deck's own **Hotkey** action
@@ -172,7 +179,7 @@ A key that still has one of the removed commands shows **NOT OFFERED** and does 
 - **Blue** key: the game offers this action. **Grey**: it doesn't. **ACTIONS OFF**: turn on Game Telemetry
   Actions in the game's options.
 - In the settings dropdown, ● marks actions the game offers and ○ those it doesn't. **More game actions**
-  lists everything else the game offers that SeatDeck has no curated key for.
+  lists anything a game update adds that SeatDeck doesn't list by name yet.
 - Holdable actions (radar ping, scan, ...): a quick tap is a tap; hold the key longer and the game holds the
   action for that long (sent when you let go, up to 10 seconds).
 - Eject, emergency exit and self-destruct are red and need a second press within 2 seconds.
@@ -242,9 +249,13 @@ start on (copies of Normal); Combat is off until you tick it. Each is either *Au
 mode: mining, salvage, or combat/turret/missile, back to Normal 5 s after) or *Tap only* (the Page controls LAYOUT
 button: Auto, Normal, then each mode layout). Each layout has its own panels, touch buttons and themes.
 
+**Clock.** The dashboard header shows this PC's time to the left of LIVE, in Windows' own 12 / 24-hour format
+(Web and iCUE). Add `&clock=0` to the address to hide it.
+
 **Touch buttons.** Add a *Touch buttons* panel (up to 12 game actions each, several panels allowed). A tap runs one
 action, the same official game actions as the command keys; holding a holdable action holds it; self-destruct,
-eject and emergency exit need a second tap within 2 s; sliding off a button cancels it. A *Page controls* panel adds
+eject and emergency exit need a second tap within 2 s; sliding off a button cancels it. Night vision buttons show
+ON or OFF and light up while it is on (the cockpit, or the turret in a turret seat). A *Page controls* panel adds
 Reset session stats (tap twice), Theme (Auto / Main / Second), Layout and Full screen. Tapping the iCUE widget does not take
 focus from the game.
 
@@ -306,7 +317,7 @@ each panel; *Cards* shows them as separate boxes with the Mk II frames. Works in
 
 **Themes.** Pick a theme for each dashboard layout and a separate one for OBS widgets, each with an optional second theme for
 a situation: under fire (hit, missile or proximity warning, held 10 s), in combat mode or under fire (also guns /
-missile operator mode), quantum travel, on foot, armistice zone, or set
+missile operator mode), quantum travel, on foot, in a ground vehicle, on a gravlev, in a boat, armistice zone, or set
 hours. Built in: MFD (default), Bureau, Bureau Dark, Vector, Command, Amber CRT, Blueprint, Kneeboard, Red Light, Glass, Hazard,
 Neon, High Contrast, Phosphor (green terminal), Tactical (red-orange HUD; both made for Mk II) and Soundings (navy and cyan; all three new in 0.28). All are original designs with open-licence fonts (SIL OFL, see `overlay/fonts`). Add
 `&theme=<id>` to any overlay or dashboard URL to force one. Stream Deck keys keep their current look for now.
@@ -330,10 +341,11 @@ unchanged. An address SeatDeck doesn't know shows **UNKNOWN WIDGET**: copy it ag
 | Widget | URL `?w=` | Size |
 |---|---|---|
 | Warning lights (all 10 / systems / threats) | `lights`, `lights-system`, `lights-threat` | 1300×96, 920×96, 420×96 |
-| Speed, altitude (above ground), G-load charts | `speed`, `altitude`, `gload` | 440×300 |
+| Speed (with thrust %), altitude (above ground), G-load charts | `speed`, `altitude`, `gload` | 440×300 |
 | Sea-level altitude chart (only near a planet) | `alt-sea` | 440×300 |
 | Fuel (hydrogen, quantum, boost bars) | `fuel` | 440×220 |
 | Hydrogen / quantum fuel charts | `fuel-h2`, `fuel-qt` | 440×300 |
+| Thrust output chart (BOOSTING while boost is on) | `thrust` | 440×300 |
 | Vertical speed / atmospheric density charts | `vsi`, `atmo` | 440×300 |
 | Flight assists and HUD settings (every IFCS setting) | `ifcs` | 760×300 |
 | Ship systems (every power switch, doors, locks, master mode, transformation, hull) | `systems` | 760×260 |

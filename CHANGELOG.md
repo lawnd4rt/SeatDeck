@@ -2,6 +2,18 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.29.3 (beta)
+
+- Dashboard header shows this PC's time to the left of LIVE (Web and iCUE; Windows' 12 / 24-hour format; `&clock=0` hides it)
+- Command keys list every action the game offers apps (191 in Star Citizen 5.0.4), with names: request landing / hangar (ATC), request loading area, landing gear up / down, VTOL and transform, NAV / SCM, quantum drive engage, remote turrets, every flight assist on / off / toggle, speed limit +/-, throttle mode, G-meter reset, gimbals, staggered fire, weapon PIP settings, advanced HUD, VR and head tracking, FOIP, personal inventory
+- "Request landing / docking" renamed "Docking request (docking ports)"; it never asked ATC for a hangar. Use "Request landing / hangar (ATC)" for that
+- Thrust output: THRUST % on the Speed panel, and a new Thrust output panel / OBS widget (`thrust`) with a BOOSTING line
+- Vehicle panel shows GROUND, GRAVLEV or BOAT when you're not in a spaceship; makers SeatDeck doesn't know show the game's own name
+- Dashboard leaves out the Quantum and Quantum fuel panels in ground vehicles, gravlevs and boats
+- Second theme can switch in a ground vehicle, on a gravlev or in a boat
+- Night vision touch buttons show ON / OFF and light up while it's on (cockpit, or turret in a turret seat)
+- GEAR, VTOL and TRANSFORM keys: UP now shows green (was grey); DOWN stays green
+
 ## 0.29.2 (beta)
 
 - **On foot layout now switches off in ground vehicles.** The game sends no vehicle data for ground vehicles (Spartan,
