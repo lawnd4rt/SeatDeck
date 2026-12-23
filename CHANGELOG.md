@@ -2,6 +2,15 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.29.2 (beta)
+
+- **On foot layout now switches off in ground vehicles.** The game sends no vehicle data for ground vehicles (Spartan,
+  checked 22 Dec), only that you're seated, so the dashboard, OBS `&show=`, the scene director and "On foot" themes
+  stayed on foot. Any real seat now counts as seated; chairs still read as on foot. The Vehicle and Ship panels name the
+  ground vehicle from its seat (e.g. SPARTAN, ANVIL · DRIVER · NO VEHICLE DATA) instead of ON FOOT. Speed, fuel and
+  lights stay blank in ground vehicles until the game sends them (reported to CIG).
+- User Guide: ground vehicles under *Readings worth knowing*.
+
 ## 0.29.1 (beta)
 
 - **Voice calls, all off by default.** Keys can speak when something happens to the ship: "Power plant

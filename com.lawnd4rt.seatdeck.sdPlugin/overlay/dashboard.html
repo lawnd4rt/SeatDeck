@@ -163,7 +163,9 @@
 		const om = String((f.actor && f.actor.state && f.actor.state.operator_mode) || "").replace("ACTOR_OPERATOR_MODE_", "");
 		const m = MODE_OF[om];
 		const auto = (k) => profile.modes[k] && profile.modes[k].auto && profile.layouts[k];
-		const inV = !!(f.vehicle && f.vehicle.state && f.vehicle.state.class_name);
+		// Seated: in a ship (vehicle data), or in any real seat. Ground vehicles (e.g. the Spartan) send no vehicle data,
+		// only the seat; chairs report on foot (checked 22 Dec).
+		const inV = !!(f.vehicle && f.vehicle.state && f.vehicle.state.class_name) || (f.actor && f.actor.state && f.actor.state.locomotion) === "ACTOR_LOCOMOTION_STATE_SEATED";
 		lastInV = inV;
 		let want = m && auto(m) ? m : null;
 		if (!want && f.actor && !inV && auto("foot")) want = "foot";

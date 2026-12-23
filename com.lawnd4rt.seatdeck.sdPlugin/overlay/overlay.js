@@ -82,7 +82,7 @@
 		if (when === "combat") return underFire();
 		if (when === "combatmode") return underFire() || /COMBAT|MISSILE/.test(String(pick(f, "actor.state.operator_mode") || ""));
 		if (when === "quantum") { const st = String(pick(f, `${V}.quantum_travel.state`) || ""); return /SPOOL|CALIBRAT|TRAVEL|ALIGN/.test(st) && !/IDLE|OFF|UNSPECIFIED/.test(st); }
-		if (when === "onfoot") return f.actor != null && pick(f, `${V}.class_name`) == null;
+		if (when === "onfoot") return f.actor != null && !seatedIn(f);
 		if (when === "armistice") return pick(f, "actor.state.location.armistice_zone") === true;
 		return false;
 	}
@@ -139,6 +139,15 @@
 	}
 	if (document.querySelector("[data-widget]") || document.getElementById("stage")) themeInit();
 	const V = "vehicle.state";
+	// In a seat: a ship (vehicle data) or any real seat; ground vehicles send only the seat, chairs report on foot.
+	// Seated with no vehicle data (ground vehicles): name it from the seat, e.g. ANVL_Spartan_SCItem_Seat_Driver_… -> SPARTAN.
+	const groundVehicle = (f) => {
+		const seat = String(pick(f, "actor.state.seat_name") || ""), m = seat.match(/^([A-Za-z0-9]+)_(.+?)_SCItem/);
+		if (!m) return { name: "SEATED", cls: "NO VEHICLE DATA" };
+		const code = m[1].toUpperCase(), role = /_Seat_([A-Za-z]+)/.exec(seat);
+		return { name: m[2].replace(/_/g, " ").toUpperCase(), cls: `${(MAKERS[code] || code)}${role ? " · " + role[1].toUpperCase() : ""} · NO VEHICLE DATA` };
+	};
+	const seatedIn = (f) => pick(f, "vehicle.state.class_name") != null || pick(f, "actor.state.locomotion") === "ACTOR_LOCOMOTION_STATE_SEATED";
 	const I = `${V}.flight.instruments`;
 	const pick = (o, p) => p.split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
 	const num = (o, p) => { const v = pick(o, p); return typeof v === "number" && Math.abs(v) < 1e30 ? v : undefined; };
@@ -329,8 +338,7 @@
 	let lastThreat = 0;
 	function context(f) {
 		if (!f) return "none";
-		const inV = pick(f, `${V}.class_name`) != null;
-		if (!inV) return "foot";
+		if (!seatedIn(f)) return "foot";
 		if (["hit", "misl", "prox"].some((k) => ann(f, k).includes("MINOR") || ann(f, k).includes("MAJOR"))) lastThreat = Date.now();
 		if (Date.now() - lastThreat < 20000) return "combat";
 		const ra = num(f, `${I}.radar_altitude`), gear = String(pick(f, `${V}.flight.state.gear`) ?? "");
@@ -479,8 +487,9 @@
 				const set = pills(p, [["power", "POWER"], ["ready", "FLIGHT"], ["gear", "GEAR"], ["ifcs_coupled", "COUPLED"], ["ifcs_g_safe", "G-SAFE"], ["ifcs_esp", "ESP"]]);
 				return (f) => {
 					const c = String(pick(f, `${V}.class_name`) ?? ""), inV = c !== "", code = c.split("_")[0].toUpperCase(), on = inV && powered(f);
-					name.textContent = inV ? (c.split("_").slice(MAKERS[code] ? 1 : 0).join(" ") || c).toUpperCase() : "ON FOOT";
-					cls.textContent = inV ? `${MAKERS[code] || code} · ${c}` : "NO VEHICLE";
+					const gv = !inV && seatedIn(f) ? groundVehicle(f) : null;
+					name.textContent = inV ? (c.split("_").slice(MAKERS[code] ? 1 : 0).join(" ") || c).toUpperCase() : gv ? gv.name : "ON FOOT";
+					cls.textContent = inV ? `${MAKERS[code] || code} · ${c}` : gv ? gv.cls : "NO VEHICLE";
 					set("power", !inV ? "—" : on ? "ON" : "OFF", !inV ? "off" : on ? "ok" : "off");
 					const ready = on && lit(f, "thr") && pick(f, `${V}.power.engines`) === true;
 					set("ready", !inV ? "—" : ready ? "READY" : on ? "NOT RDY" : "COLD", !inV ? "off" : ready ? "ok" : on ? "warn" : "off");
@@ -809,7 +818,7 @@
 					const y = f && f.fleetyards, seated = !!pick(f, `${V}.class_name`);
 					const pic = y && y.picture ? y.picture : null;
 					if (pic !== lastPic) { lastPic = pic; if (pic) { img.setAttribute("href", pic); img.style.display = ""; ph.style.display = "none"; credit.style.display = ""; } else { img.style.display = "none"; ph.style.display = ""; credit.style.display = "none"; } }
-					name.textContent = (y && y.name) || pick(f, `${V}.name`) || (seated ? "SHIP" : "NOT IN A SHIP");
+					name.textContent = (y && y.name) || pick(f, `${V}.name`) || (seated ? "SHIP" : seatedIn(f) ? groundVehicle(f).name : "NOT IN A SHIP");
 					const sh = pick(f, `${V}.shields`) || {}, faces = Array.isArray(sh.faces) ? sh.faces.map((v) => ratio(v) ?? 0) : [], level = ratio(sh.level);
 					arcsG.innerHTML = "";
 					if (seated) faceArcs(faces.length || 1).forEach(([a0, a1], i) => {

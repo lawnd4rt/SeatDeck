@@ -294,7 +294,8 @@ none; *Numbers*: solid, outlined). On an address: `&frame=`, `&head=`, `&bg=`, `
 (`notched|brackets|double|rounded|none`, `bar|inverted|ticks|plain`, `grid|scanlines|glow|none`, `solid|hollow`).
 
 **On foot layout.** The dashboard can switch to an on-foot layout when you leave your seat (2 s after you stand up,
-back 2 s after you sit down) on the same address, so the iCUE widget on a Xeneon Edge follows you. It's on by default,
+back 2 s after you sit down; a ground vehicle's seat counts, a chair doesn't) on the same address, so the iCUE widget on a
+Xeneon Edge follows you. It's on by default,
 also for layouts saved before 0.28: on foot shows *Suit vitals* (health, heart rate, body temperature), *Sustenance* (oxygen,
 hunger, thirst), environment, location, contract and player; in a seat a *Vitals strip* stays on top of the flight
 panels (with nothing saved). Change its panels or turn it off on the main page's **On foot** layout tab.
