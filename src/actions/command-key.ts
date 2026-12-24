@@ -3,6 +3,7 @@ import type { JsonValue } from "@elgato/utils";
 import { COMMAND_BY_ACTION, COMMAND_GROUPS, COMMANDS, type CommandGroupId, type GameCommand } from "../data/commands";
 import { ITEMS } from "../data/catalog";
 import { actions } from "../shared";
+import { borderColor, playSweep, sweeping } from "../ui/sweep";
 import { mfdKey, type State } from "../ui/mfd";
 import { alternateAction } from "./alternate";
 
@@ -117,16 +118,26 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 	}
 
 	async #run(id: string, cmd: GameCommand, holdMs?: number): Promise<void> {
+		const pressColor = borderColor(this.#lastImage.get(id));
 		const res = await actions.trigger(holdMs === undefined ? alternateAction(id, cmd.action) : cmd.action, holdMs);
 		if (!res.ok) return this.#showNotice(id, res.text, res.state);
-		const a = this.actions.find((x) => x.id === id);
-		if (a?.isKey()) await a.showOk();
+		await this.#confirmed(id, pressColor);
 	}
 
 	#showNotice(id: string, value: string, state: State, ms = 2500): void {
 		this.#notice.set(id, { until: Date.now() + ms, value, state });
 		this.#renderOne(id);
 		setTimeout(() => this.#renderOne(id), ms + 100);
+	}
+
+	/** Press confirmation: the border sweep (see ui/sweep.ts), or Stream Deck's check if it can't play. */
+	async #confirmed(id: string, pressColor?: string): Promise<void> {
+		const a = this.actions.find((x) => x.id === id);
+		if (!a?.isKey()) return;
+		if (await playSweep(id, a, this.#lastImage.get(id), pressColor)) {
+			this.#lastImage.delete(id);
+			this.#renderOne(id);
+		} else await a.showOk();
 	}
 
 	#renderAll(): void {
@@ -151,7 +162,7 @@ abstract class CommandKey extends SingletonAction<CommandSettings> {
 			const offered = actions.has(cmd.action);
 			image = mfdKey({ icon: cmd.icon, label: cmd.label, value: cmd.value, state: offered ? (cmd.confirm ? "bad" : "info") : "off" });
 		}
-		if (this.#lastImage.get(id) === image) return;
+		if (sweeping(id) || this.#lastImage.get(id) === image) return;
 		this.#lastImage.set(id, image);
 		const a = this.actions.find((x) => x.id === id);
 		if (a?.isKey()) void a.setImage(image);

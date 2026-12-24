@@ -6,6 +6,7 @@ import streamDeck from "@elgato/streamdeck";
 import { actions, deaths, hub, voice } from "../shared";
 import { CallTracker, VOICE_CALLS } from "../voice/calls";
 import { pick } from "../telemetry/hub";
+import { borderColor, playSweep, sweeping } from "../ui/sweep";
 import { mfdKey } from "../ui/mfd";
 import { alternateAction, alternates } from "./alternate";
 
@@ -63,6 +64,7 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 		const settings = ev.payload.settings;
 		const item = this.#item(settings);
 		const opts = resolveOptions(item, settings);
+		const pressColor = borderColor(this.#lastImage.get(ev.action.id));
 		if (item.press === "deathsReset") {
 			if (!opts.bool("pressReset")) return;
 			const id = ev.action.id, now = Date.now();
@@ -72,7 +74,7 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 			}
 			this.#armed.delete(id);
 			deaths.reset("user");
-			return void (await ev.action.showOk());
+			return void (await this.#confirmed(ev.action.id, pressColor));
 		}
 		if (!item.command || !opts.bool("sendCommand")) return;
 		const id = ev.action.id;
@@ -85,18 +87,18 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 				: alternateAction(id, item.command.action);
 		if (alternates(item.command.action)) {
 			const r = await actions.trigger(gameAction);
-			return r.ok ? void (await ev.action.showOk()) : this.#showNotice(id, r.text, r.state === "bad" ? "bad" : "warn");
+			return r.ok ? void (await this.#confirmed(ev.action.id, pressColor)) : this.#showNotice(id, r.text, r.state === "bad" ? "bad" : "warn");
 		}
 		const before = hub.status.state === "live" ? JSON.stringify(pick(hub.latest, confirm ?? "")) : undefined;
 		const res = await actions.trigger(gameAction);
 		if (!res.ok) return this.#showNotice(id, res.text, res.state === "bad" ? "bad" : "warn");
-		if (!confirm || before === undefined) return void (await ev.action.showOk());
+		if (!confirm || before === undefined) return void (await this.#confirmed(ev.action.id, pressColor));
 		// Confirm with telemetry: the watched value should change within 3 s.
 		for (let waited = 0; waited < 3000; waited += 100) {
 			await new Promise((r) => setTimeout(r, 100));
 			if (hub.status.state === "live" && JSON.stringify(pick(hub.latest, confirm)) !== before) {
 				streamDeck.logger.info(`action ${gameAction}: confirmed after ${waited + 100} ms`);
-				return void (await ev.action.showOk());
+				return void (await this.#confirmed(ev.action.id, pressColor));
 			}
 		}
 		streamDeck.logger.warn(`action ${gameAction}: no change seen in telemetry`);
@@ -153,6 +155,16 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 		setTimeout(() => this.#renderOne(id), 2600);
 	}
 
+	/** Press confirmation: the border sweep (see ui/sweep.ts), or Stream Deck's check if it can't play. */
+	async #confirmed(id: string, pressColor?: string): Promise<void> {
+		const a = this.actions.find((x) => x.id === id);
+		if (!a?.isKey()) return;
+		if (await playSweep(id, a, this.#lastImage.get(id), pressColor)) {
+			this.#lastImage.delete(id);
+			this.#renderOne(id);
+		} else await a.showOk();
+	}
+
 	#renderAll(): void {
 		for (const id of this.#settings.keys()) this.#renderOne(id);
 	}
@@ -180,7 +192,7 @@ abstract class CatalogKey extends SingletonAction<KeySettings> {
 			: d
 			? mfdKey({ icon: item.icon, label: d.lines[0], value: d.lines.slice(1).join(" "), state: d.state, dim })
 			: mfdKey({ icon: item.icon, label: item.label, value: "—", state: "idle" });
-		if (this.#lastImage.get(id) === image) return;
+		if (sweeping(id) || this.#lastImage.get(id) === image) return;
 		this.#lastImage.set(id, image);
 		const a = this.actions.find((x) => x.id === id);
 		if (a?.isKey()) void a.setImage(image);

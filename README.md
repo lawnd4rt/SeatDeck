@@ -164,6 +164,9 @@ Ship Ops, Modes & HUD, Industrial and On Foot & Social each run one game action,
 settings. The game decides which actions apps may run (`ListTriggerableActions`); combat actions are never
 offered. SeatDeck lists every action on the game's list (Star Citizen 5.0.4 offers 191) and nothing else.
 
+**Press confirmation.** When the game accepts a command, a bright comet runs once around the key's border in the
+border's colour. WAIT, BLOCKED, NOT OFFERED and NO CHANGE show on the key instead when it doesn't go through.
+
 **Known game-side quirks (5.0.4):** *Helmet on / off* takes the helmet off but the game doesn't put it back on (use a
 Hotkey with your keybind); night vision can read ON in ships without it (Corsair); each landing request is a new one,
 so pressing it after you have a hangar puts you back in the queue.
