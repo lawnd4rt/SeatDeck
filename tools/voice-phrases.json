@@ -29,6 +29,9 @@
 			"licence": "CC-BY-4.0"
 		}
 	},
+	"phraseSettings": {
+		"check_gear": { "noiseScale": 0.333, "noiseW": 0.4 }
+	},
 	"phrases": {
 		"test": "Voice check.",
 		"power_off": "Power off.",
@@ -73,7 +76,7 @@
 		"alt_5": "Five.",
 		"approaching": "Approaching.",
 		"sink_rate": "Sink rate. Sink rate.",
-		"check_gear": "Check gear.",
+		"check_gear": "Check, gear.",
 		"land_butter": "Butter.",
 		"land_smooth": "Smooth landing.",
 		"land_firm": "Firm landing.",

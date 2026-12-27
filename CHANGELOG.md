@@ -2,6 +2,10 @@
 
 All notable changes to SeatDeck. Versions follow `0.x.y` during the public beta.
 
+## 0.29.5 (beta)
+
+- "Check gear" voice call said more clearly (it sounded like "Chev gear"), all four voices
+
 ## 0.29.4 (beta)
 
 - Key press confirmation: a bright comet runs once around the key's border in the colour the key had when pressed (green, blue or yellow), instead of Stream Deck's green check (command keys and status keys that send a command)

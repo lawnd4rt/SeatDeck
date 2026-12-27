@@ -1,7 +1,7 @@
 """Makes SeatDeck's voice callout clips with Piper (https://github.com/rhasspy/piper).
 
     pip install piper-tts numpy
-    python tools/make_voice.py <folder with the Piper voice models>
+    python tools/make_voice.py <folder with the Piper voice models> [phrase ids to remake]
 
 The models (.onnx + .onnx.json) come from the rhasspy/piper GitHub releases (voices v0.0.2):
 en_US-kathleen-low, en_US-ryan-high, en_US-libritts-high. Phrases and voices: tools/voice-phrases.json.
@@ -42,8 +42,13 @@ for vid, v in spec["voices"].items():
     voice = PiperVoice.load(find(v["model"]))
     folder = os.path.join(OUT, vid)
     os.makedirs(folder, exist_ok=True)
-    cfg = SynthesisConfig(speaker_id=v["speaker"], length_scale=v["lengthScale"])
+    only = sys.argv[2:]  # optional: phrase ids to remake, e.g. check_gear
     for pid, text in spec["phrases"].items():
+        if only and pid not in only:
+            continue
+        extra = spec.get("phraseSettings", {}).get(pid, {})  # crisper takes for phrases that blur (noiseScale, noiseW)
+        cfg = SynthesisConfig(speaker_id=v["speaker"], length_scale=v["lengthScale"],
+                              noise_scale=extra.get("noiseScale"), noise_w_scale=extra.get("noiseW"))
         tmp = os.path.join(folder, f"{pid}.tmp.wav")
         with wave.open(tmp, "wb") as w:
             voice.synthesize_wav(text, w, syn_config=cfg)
@@ -55,4 +60,4 @@ for vid, v in spec["voices"].items():
             w.setsampwidth(2)
             w.setframerate(rate)
             w.writeframes(tidy(pcm, rate))
-    print(vid, len(spec["phrases"]), "clips")
+    print(vid, len(only) if only else len(spec["phrases"]), "clips")
